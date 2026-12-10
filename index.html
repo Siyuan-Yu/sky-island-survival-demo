@@ -386,7 +386,7 @@ html.game-full { overflow:hidden;overscroll-behavior:none; }
     <section class="game-column" aria-label="游戏场景">
       <div class="map-panel">
         <div class="map-title"><strong id="location">云岬岛</strong><span id="location-note">公共区域</span></div>
-        <div class="map-legend"><button type="button" id="atlas" class="chart-button">手绘地图 <kbd>M</kbd></button><button type="button" id="fullscreen" class="chart-button" aria-pressed="false">全屏</button></div>
+        <div class="map-legend"><button type="button" id="notes" class="chart-button">手记</button><button type="button" id="atlas" class="chart-button">地图 <kbd>M</kbd></button><button type="button" id="fullscreen" class="chart-button" aria-pressed="false">全屏</button></div>
         <div class="viewport">
           <canvas id="map" width="1100" height="690" tabindex="0" aria-label="空岛场景。用 WASD 移动，鼠标瞄准，E 交互。"></canvas>
           <div id="energy-ring" class="energy-ring" role="meter" aria-label="瞬时精力" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div>
@@ -406,14 +406,14 @@ html.game-full { overflow:hidden;overscroll-behavior:none; }
           <div class="action-buttons">
             <button class="button secondary touch-control" id="sprint" aria-pressed="false">冲刺</button>
             <button class="button secondary touch-control" id="dodge">闪避</button>
-            <button class="button secondary touch-control" id="attack" title="轻点攻击，拖动后松开可瞄准">攻击</button>
+            <button class="button secondary touch-control" id="attack" title="轻点攻击，拖动后松开可瞄准">出拳</button>
             <button class="button primary" id="interact" disabled><kbd>E</kbd><span id="interact-label">交互</span></button>
           </div>
         </div>
       </div>
 
       <section class="kit" aria-label="快捷栏和背包">
-        <div class="kit-heading"><h2>随身装备</h2><div><button class="text-button" id="plans">随身图纸 <kbd>C</kbd></button>　<button class="text-button" id="journal">物资与天赋</button></div></div>
+        <div class="kit-heading"><h2>随身装备</h2><div><button class="text-button" id="plans" title="随身图纸">图纸 <kbd>C</kbd></button>　<button class="text-button" id="journal" title="随身物资与天赋">物资</button></div></div>
         <div id="hotbar" class="hotbar"></div>
         <div class="inventory-strip" id="inventory"></div>
       </section>
@@ -662,10 +662,10 @@ if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.Isla
 const world=typeof module!=="undefined"&&module.exports?require("./world"):root.IslandWorld;
 const DAY=480, ROD_LIFE=3, CORPSE_LIFE=150;
 const ITEMS={wood:"木材",stone:"碎石",food:"口粮",water:"净水",scrap:"云铁",coins:"岛币",
-  rod:"粗钓竿",knife:"石刀",axe:"石斧",flask:"水壶",cloth:"精织帆布",pack:"挎包"};
+  rod:"粗钓竿",knife:"石刀",axe:"石斧",flask:"水壶",cloth:"精织帆布",pack:"挎包",club:"短木棍"};
 // Integer grams keep exchange and storage checks exact.
-const MASS={wood:750,stone:650,food:400,water:650,scrap:1400,coins:20,rod:600,knife:450,axe:1050,flask:300,cloth:850,pack:350};
-const RECIPES={rod:{wood:1},knife:{wood:1,stone:1},axe:{wood:1,stone:2},flask:{wood:2},pack:{cloth:1,wood:1}};
+const MASS={wood:750,stone:650,food:400,water:650,scrap:1400,coins:20,rod:600,knife:450,axe:1050,flask:300,cloth:850,pack:350,club:650};
+const RECIPES={rod:{wood:1},knife:{wood:1,stone:1},axe:{wood:1,stone:2},club:{wood:1},flask:{wood:2},pack:{cloth:1,wood:1}};
 function empty(){return Object.fromEntries(Object.keys(ITEMS).map(k=>[k,0]));}
 function loadout(bag,spear=false){
   const grams=Object.entries(MASS).reduce((sum,[k,m])=>sum+m*(bag[k]||0),spear?850:0);
@@ -736,7 +736,8 @@ const WIDTH = 1100;
 const HEIGHT = 690;
 const CAST_LIMIT = 2;
 const WALK_SPEED=205, SPRINT_SPEED=335;
-const ENERGY={max:100,sprintPerSecond:40,woodenClub:30,spear:42,dodge:35,delay:.7,recovery:32};
+const ENERGY={max:100,sprintPerSecond:40,dodge:35,delay:.7,recovery:32};
+const MELEE={fist:{reach:43,damage:19,energy:30},club:{reach:78,damage:23,energy:30},spear:{reach:119,damage:34,energy:42}};
 const world=typeof module!=="undefined"&&module.exports?require("./world"):root.IslandWorld;
 const rules=typeof module!=="undefined"&&module.exports?require("./survival"):root.SurvivalRules;
 const {ITEMS,RECIPES,DAY,ROD_LIFE,CORPSE_LIFE}=rules;
@@ -828,6 +829,13 @@ class Game {
     this.p.energy ??= ENERGY.max;
     this.p.energyDelay ??= 0;
     this.p.winded ??= false;
+    this.p.bag.club ??= 0;
+    this.p.stash.club ??= 0;
+    for(const npc of this.s.npcs)npc.bag.club ??= 0;
+    if(!MELEE[this.p.swingWeapon]){
+      this.p.swingWeapon=this.weapon(this.p.queuedSlot);
+      if(this.p.attack>0)this.p.attackRange=MELEE[this.p.swingWeapon].reach;
+    }
     this.sprinting=false;
     this.flash = null;
     this.revision = 0;
@@ -889,6 +897,10 @@ class Game {
   }
 
   get p() { return this.s.player; }
+  weapon(slot=this.p.slot){
+    if(slot===2&&this.p.spear)return "spear";
+    return slot===1&&this.p.bag.club?"club":"fist";
+  }
   get time() {return (this.s.day-1)*DAY+this.s.elapsed;}
   get nodes() {return this.s.zone==="trial"?TRIAL_NODES:this.fieldNodes;}
   present(node){return node.kind!=="branch"||!(this.s.field.branches[node.id]>this.s.day);}
@@ -1031,17 +1043,19 @@ class Game {
       if (!p.bag[key]) { this.alert(food?"口粮不足。":"净水不足。"); return false; }
       p.bag[key]--;
       if (food) {p.hunger=clamp(p.hunger+30,0,100);p.stamina=clamp(p.stamina+24,0,100);}
-      else p.thirst=clamp(p.thirst+34,0,100);
+      else {p.thirst=clamp(p.thirst+34,0,100);this.s.field.drank=true;}
       return this.report("consume",p,food?"吃下口粮":"喝下净水",(food?"饱腹 ":"水分 ")+Math.round(food?p.hunger:p.thirst)+" / 100",{[key]:-1});
     }
     if (slot===2&&!p.spear) { this.alert("先回营地制作长矛。"); return false; }
     if (p.cooldown>0||p.dodge>0) return false;
     if(p.stamina<10)return this.deny("力气不足，吃些口粮才能恢复。");
-    if(!this.spendEnergy(slot===2?ENERGY.spear:ENERGY.woodenClub))return false;
+    const weapon=this.weapon(slot);
+    if(!this.spendEnergy(MELEE[weapon].energy))return false;
+    p.swingWeapon=weapon;
     p.stamina-=10;
     p.attack=slot===2?.20:.16;
     p.cooldown=slot===2?.60:.47;
-    p.attackRange=slot===2?119:78;
+    p.attackRange=MELEE[weapon].reach;
     p.queuedSlot=slot;
     p.aimAngle=p.facing;
     return true;
@@ -1093,7 +1107,7 @@ class Game {
 
   fish(node) {
     if(!this.p.bag.rod||!this.p.rodUses)return this.deny("还没有钓竿。捡一份落枝，在随身图纸里制作粗钓竿。");
-    if (this.s.casts>=CAST_LIMIT) { this.alert("今天已用完两次垂钓。在营地或路边宿营地休息可进入下一日。"); return false; }
+    if (this.s.casts>=CAST_LIMIT) { this.alert("今天已用完两次垂钓。可以去找水源、做工具，明天再来。"); return false; }
     this.s.casts++;
     this.s.fished++;
     const reward=this.fishReward(node.id);
@@ -1101,9 +1115,11 @@ class Game {
     if(broken)this.p.bag.rod=0;
     const carried=this.canChange(reward);
     if(carried)changeBag(this.p.bag,reward);else this.dropStock(reward);
-    this.s.recentFinds.unshift({day:this.s.day, pool:node.name, text:itemsText(reward)});
+    const catchName=reward.food?"可食用的鱼 ×"+reward.food:itemsText(reward);
+    this.s.recentFinds.unshift({day:this.s.day, pool:node.name, text:catchName});
     this.s.recentFinds.length=Math.min(this.s.recentFinds.length,8);
-    return this.report("fish",node,"收竿 · "+node.name,(broken?"钓竿已折断":"钓竿耐久 "+this.p.rodUses+"/"+ROD_LIFE)+" · 今日剩 "+(CAST_LIMIT-this.s.casts)+" 次"+(carried?"":" · 带不下，钓获放在脚边"),carried?reward:{},"在"+node.name+"钓到 "+itemsText(reward)+"。");
+    const result=reward.food?"钓到一尾鱼":"收竿 · "+node.name;
+    return this.report("fish",node,result,(broken?"钓竿已折断":"钓竿耐久 "+this.p.rodUses+"/"+ROD_LIFE)+" · 今日剩 "+(CAST_LIMIT-this.s.casts)+" 次"+(carried?"":" · 带不下，钓获放在脚边"),carried?reward:{},"在"+node.name+"钓到 "+catchName+"。");
   }
 
   gather(node) {
@@ -1150,6 +1166,7 @@ class Game {
     merchant.relation++;
     merchant.status="完成交换";
     this.s.traded++;
+    if(reward.food)this.s.field.otherFood=true;
     const changes={...reward};
     for(const [id,amount] of Object.entries(cost))changes[id]=(changes[id]||0)-amount;
     return this.report("trade",at,"与"+merchant.name+"交换","已换得"+itemsText(reward),changes,"和"+merchant.name+"交换，付出"+itemsText(cost)+"，得到"+itemsText(reward)+"。");
@@ -1402,9 +1419,10 @@ class Game {
       target.relation=-3;
       this.s.fought=true;
     }
-    target.hp-=p.queuedSlot===2?34:23;
+    const damage=MELEE[p.swingWeapon].damage;
+    target.hp-=damage;
     this.lastHit={x:target.x,y:target.y,time:.31};
-    this.effect("hit",target,"−"+(p.queuedSlot===2?34:23),{onPlayer:false,actor:target});
+    this.effect("hit",target,"−"+damage,{onPlayer:false,actor:target});
     if (target.hp>0) {
       this.alert("命中，剩余生命 "+Math.ceil(target.hp)+"。");
       return;
@@ -1456,7 +1474,7 @@ class Game {
     if(!this.p.bag.knife)return this.deny("需要石刀分解。随身图纸需要一份木材、一份碎石。");
     const amount=b.type==="boar"?2:1;
     if(!this.fits({food:amount}))return false;
-    b.removed=true;this.p.bag.food+=amount;
+    b.removed=true;this.p.bag.food+=amount;this.s.field.otherFood=true;
     return this.report("gather",b,"分解"+b.name,"取下可食用的肉。",{food:amount});
   }
 
@@ -1869,9 +1887,10 @@ function poseFor(game,actor,walk,heading){
   }
   return pose;
 }
-function weapon(ctx,p,pose){
-  const strike=pose.action==="strike", spear=strike?p.queuedSlot===2:p.slot===2;
-  if(!strike&&!spear)return;
+function weapon(ctx,game,pose){
+  const p=game.p,strike=pose.action==="strike",held=strike?p.swingWeapon:game.weapon();
+  if(held==="fist")return;
+  const spear=held==="spear";
   const side=pose.side,frame=pose.frame,grips=[[141,137],[91,43],[219,101],[173,159]];
   const hand=atHand(p.x,p.y,side,strike?grips[frame]:[160,145]);
   const facing=pose.angle,delta=strike?(spear?[-.65,-.48,0,.10]:[-.9,-2.12,0,.77])[frame]:-.72;
@@ -1891,7 +1910,7 @@ function draw(ctx,actor,game,pose){
   const foot=sheet===hero?HERO_BASE:.965;
   ctx.drawImage(sheet,w*pose.frame,h*pose.row,w,h,-pose.size/2,-foot*pose.size,pose.size,pose.size);
   ctx.restore();
-  if(actor===game.p&&(pose.action==="strike"||pose.action==="idle"||pose.action==="walk"))weapon(ctx,actor,pose);
+  if(actor===game.p&&(pose.action==="strike"||pose.action==="idle"||pose.action==="walk"))weapon(ctx,game,pose);
   return true;
 }
 root.ActorMotion={poseFor,draw,rod,recentWork};
@@ -2368,6 +2387,7 @@ function shadeHorizon(ctx,p,view){
 }
 function character(ctx,actor,kind,color,heading,walk,game) {
   const player=kind==="player", hostile=kind==="hostile";
+  const held=player?(actor.attack>0?actor.swingWeapon:game.weapon()):null;
   const x=actor.x,y=actor.y;
   const mechanical=actor===game.s.trial.guard;
   const index=player?3:actor.id===4||hostile?5:4;
@@ -2399,10 +2419,10 @@ function character(ctx,actor,kind,color,heading,walk,game) {
   }
   if(root.ActorMotion.draw(ctx,actor,game,root.ActorMotion.poseFor(game,actor,walk,heading)))return;
   if(!mechanical&&fx.sprite(ctx,index,x,y+4,player?40:35,player?54:50,.96,Math.cos(heading)<0)){
-    if(player&&(actor.spear||actor.attack>0)){
-      const dx=Math.cos(heading),dy=Math.sin(heading),length=actor.spear?34:21;
+    if(player&&held!=="fist"){
+      const dx=Math.cos(heading),dy=Math.sin(heading),length=held==="spear"?34:21;
       line(ctx,[[x+7*dx,y-18+5*dy],[x+dx*length,y-18+dy*length]],"#62452d",3);
-      if(actor.spear)line(ctx,[[x+dx*length,y-18+dy*length],[x+dx*(length+5),y-18+dy*(length+5)]],"#e9e7c9",2);
+      if(held==="spear")line(ctx,[[x+dx*length,y-18+dy*length],[x+dx*(length+5),y-18+dy*(length+5)]],"#e9e7c9",2);
     }
     return;
   }
@@ -2411,9 +2431,9 @@ function character(ctx,actor,kind,color,heading,walk,game) {
   if(player){line(ctx,[[x-6,y-4],[x+6,y+4]],"#967249",2.6);oval(ctx,x+7,y+3,3.3,3.2,"#8b653f");}
   oval(ctx,x-1,y-8,6.7,6.7,player?"#f2d9af":hostile?"#f0b8a0":"#e7c79e");
   line(ctx,[[x-5,y-9],[x+4,y-10]],player?"#233538":"#524847",3);
-  if(player||hostile){
+  if((player&&held!=="fist")||hostile){
     const dx=Math.cos(heading),dy=Math.sin(heading);
-    const weapon=actor.spear?30:21;
+    const weapon=held==="spear"?30:21;
     line(ctx,[[x+8*dx,y+8*dy],[x+weapon*dx,y+weapon*dy]],player?"#fbe2a3":"#e5a184",2.8);
   }
 }
@@ -2528,7 +2548,7 @@ function createRenderer(canvas) {
       if(kind==="player"&&s.day===1&&!s.fished&&game.s.zone==="island"&&game.canSee(world.nodeById.home))fx.words(ctx,"你",p.x,p.y-55,"#e9ffe5",12);
       if(kind==="hostile"&&!actor.down)bar(ctx,actor.x,actor.y-(actor===s.trial.guard?24:52),actor.hp,trial?80:60,"#ffae87");
     }
-    if(p.attack>0){
+    if(p.attack>0&&p.swingWeapon!=="fist"){
       ctx.beginPath();ctx.arc(p.x,p.y,p.attackRange*.58,p.aimAngle-.90,p.aimAngle+.90);
       ctx.strokeStyle="#fdefbacc";ctx.lineWidth=3;ctx.stroke();
     }
@@ -2606,7 +2626,7 @@ const keys=new Set();
 const controls={up:["w","arrowup"],down:["s","arrowdown"],left:["a","arrowleft"],right:["d","arrowright"]};
 const motionKeys=Object.values(controls).flat();
 const slotNames=[
-  {icon:"╱",name:"短木棍",hint:"近战 · 快速"},
+  {icon:"○",name:"空手",hint:"贴身出拳"},
   {icon:"↑",name:"木柄长矛",hint:"近战 · 长距"},
   {icon:"◆",name:"口粮",hint:"恢复饱腹"},
   {icon:"●",name:"净水",hint:"恢复水分"}
@@ -2810,10 +2830,25 @@ function carrying(){
   const l=game.loadout();
   return (game.p.bag.pack?"挎包":"无背包")+" · "+(l.grams/1000).toFixed(2)+" / "+l.maxGrams/1000+" kg · "+l.slots+"/"+l.maxSlots+" 类";
 }
+
+function restOutlook(){
+  const remaining=Math.max(0,rules.DAY-game.s.elapsed);
+  const after={hp:game.p.hp,hunger:game.p.hunger,thirst:game.p.thirst};
+  rules.needs(after,remaining,false);
+  const loss=Math.round(game.p.hp-after.hp);
+  return "此刻睡到天亮，预计饱腹 "+Math.round(after.hunger)+"、水分 "+Math.round(after.thirst)+
+    (after.hp<=0?"，途中可能倒下。":loss?"，损失约 "+loss+" 点生命。":"。");
+}
 function modalData(page) {
   const s=game.s,p=game.p;
+  if(page==="notes"){
+    const tip=fieldAdvice();
+    return ["行路手记","<section><h3>"+escape(tip.title)+"</h3><p>"+escape(tip.desc)+"</p></section>"+
+      "<section><h3>电台通告</h3><p>东岗补给箱的位置已标在手绘地图上。其他幸存者也能取用，是否前往由你决定。</p></section>"+
+      options([actionButton("plans","查看随身图纸"),actionButton("atlas","看手绘地图","",s.zone!=="island")])];
+  }
   if(page==="plans"){
-    const hints={rod:"每根可下竿三次",axe:"砍树获得木材",knife:"趁尸体新鲜分解取肉",flask:"木制水壶可装两份水",pack:"容量提升到 9.5 kg、七类物资"};
+    const hints={rod:"每根可下竿三次",axe:"砍树获得木材",knife:"趁尸体新鲜分解取肉",club:"占一个携带位，第一栏改用木棍",flask:"木制水壶可装两份水",pack:"容量提升到 9.5 kg、七类物资"};
     return ["随身图纸",'<p>'+carrying()+'</p>'+options(Object.entries(rules.RECIPES).map(([id,cost])=>{
       const materials=Object.entries(cost).map(([k,v])=>ITEMS[k]+" "+p.bag[k]+"/"+v).join(" · ");
       return actionButton("make-"+id,p.bag[id]?ITEMS[id]+" · 已有":"制作"+ITEMS[id],materials+"　"+hints[id],Boolean(p.bag[id])||!has(p.bag,cost));
@@ -2837,14 +2872,14 @@ function modalData(page) {
     return ["你的营地",'<p>在这里制作、储藏物资或休息至下一日。休息会消耗一部分饱腹与水分。</p>'+options([
       actionButton("plans","打开随身图纸","粗钓竿、石刀、石斧与容器。"),
       actionButton("craft",p.spear?"木柄长矛已备好":"制作木柄长矛",itemsText(price),p.spear||!has(p.bag,price)),
-      actionButton("camp-rest","休息至下一日","恢复垂钓机会，推进区域幸存者的每日行动。"),
+      actionButton("camp-rest","休息至下一日",restOutlook()),
       actionButton("storage","打开营地储物箱","保护少量储备，战败时仍留在营地。"),
       ...(p.talent==="artisan"?[actionButton("meal","领取营地口粮","木材 ×1，每日可换一次。",!p.bag.wood||s.mealDay===s.day)]:[])
     ])];
   }
   if(page==="shelter"){
     return [game.near()?.name||"宿营地",'<p>棚下能避风过夜。醒来时仍在此地，可接着走明天的路。</p>'+options([
-      actionButton("camp-rest","在这里过夜","消耗剩余夜间的饱腹与水分，天亮后恢复每日钓次。")
+      actionButton("camp-rest","在这里过夜",restOutlook())
     ])];
   }
   if(page==="storage") {
@@ -3020,30 +3055,47 @@ function updateRegion() {
   el.scrollTop=scroll;
 }
 
-function updateGoals() {
+function fieldAdvice() {
   const s=game.s,p=game.p;
   const reeling=game.receipt?.kind==="fish"&&game.worldClock-game.receipt.time<.9;
-  const goals=[
-    [s.field.madeRod||p.bag.wood>0,"沿小径找一根风折落枝","昨夜营地"+world.compass(game.branchSites[0].x-world.byId.home.x,game.branchSites[0].y-world.byId.home.y)+"边有树枝被吹落。沿那条小径留意地面，靠近按 E 拾取。"],
-    [s.field.madeRod,"做一根粗钓竿","打开随身图纸（C），用一份木材制竿，在哪里都能做。"],
-    [s.fished>1||s.fished>0&&!reeling,"完成第一次垂钓","营地西南的小径通往苔岸池。走近池边按 E。"],
-    [s.field.drank,"去泉边喝水","营地向西偏南有石缝泉。空手也能喝，有水壶还能带走。"],
+  const home=world.byId.home,branch=game.branchSites.find(n=>n.region==="home"&&game.present(n));
+  const branchClue=branch?"沿营地"+world.compass(branch.x-home.x,branch.y-home.y)+"边的小径找落枝，靠近后拾取。":
+    "营地附近的落枝已被拾走。有斧头可以砍树，也可以过桥寻找另一片林地。";
+  const daytime=s.day===1&&s.elapsed<325;
+  const provisions=p.bag.food||p.stash.food;
+  const foodAdvice=p.bag.food?"随身有口粮，可以现在吃一份。":p.stash.food?"营地储物箱里有口粮，取出来吃一份。":
+    p.bag.rod&&s.casts<CAST_LIMIT?"今天还有钓次，去池边试钓。也可以带石刀分解新鲜的猎物。":"留意新鲜猎物。分解需要石刀，木材和碎石各一份。也可以找人换口粮。";
+  const firstMeal=s.field.otherFood?[[true,"取得第一份口粮","",6]]:[
+    [s.field.madeRod||p.bag.wood>0,"沿小径找一根风折落枝",branchClue,6,"move"],
+    [s.field.madeRod,"做一根粗钓竿","打开随身图纸，用一份木材制竿，在哪里都能做。",6,"plans"],
+    [s.fished>1||s.fished>0&&!reeling,"完成第一次垂钓","营地西南的小径通往苔岸池。靠近池边交互。",1]
+  ];
+  const goals=[...firstMeal,
+    [s.field.drank,"去泉边喝水","营地向西偏南有石缝泉。空手也能喝，有水壶还能带走。",1],
 
-    [s.day>=2,"找一处营地过夜","家园和野外宿营地都能过夜。醒来后继续赶路。"],
-    [s.trial.cleared,"恢复旧补给站的观风台","沿北线经赤砂岭抵达北望断层。在旧站南侧供电，再去东侧启动观风台。"],
+    [!daytime,provisions?"为今晚留点补给":"留一份今晚的口粮",provisions?
+      "把口粮留到饿时。想远行可以备水、腾出携带位置。东岗补给的位置在地图上。":foodAdvice,6],
+    [s.day>=2,"决定在哪里过夜","看好饱腹和水分再休息。可以回家，也可以继续赶路到野外棚屋。",0],
+    [s.trial.cleared,"选择今天的去向","可以留在附近钓鱼、狩猎或做工具。若想远行，北望断层还有一座待修的观风台。",7],
     [s.trial.claimed,"选一项长期天赋","成长会保留。在物资与天赋面板可以查看。"]
   ];
-  const signature=goals.map(g=>Number(g[0])).join("")+"|"+[p.bag.wood,p.bag.stone,s.casts].join("/");
-  if(signature===journalSignature) return;
-  journalSignature=signature;
+  const urgent=p.thirst<=20?["先补充水分",p.bag.water?"水壶里有净水，喝一份再出发。":"就近找泉眼喝水。云岬岛营地以西有石缝泉，空手也能喝。"]:
+    p.hunger<=20?["先找点吃的",foodAdvice]:null;
+  if(urgent)goals.unshift([false,...urgent,1]);
   const next=goals.findIndex(([done])=>!done);
   const title=next<0?"自由探索":goals[next][1];
   const desc=next<0?"打开手绘地图，选一条还没走过的路。":goals[next][2];
-  const controls=next===0?(matchMedia("(pointer:coarse)").matches?"点按地面移动，靠近后点交互":"WASD 移动 · E 交互"):"";
-  const materials=next===1?'<button class="text-button" data-goal-plans>打开随身图纸</button>':"";
+  return {goals,next,title,desc,iconIndex:goals[next]?.[3]??3,action:goals[next]?.[4]};
+}
+function updateGoals() {
+  const {goals,next,title,desc,iconIndex,action}=fieldAdvice();
+  const signature=goals.map(g=>g[0]?"1":g[1]).join("|")+desc;
+  if(signature===journalSignature)return;
+  journalSignature=signature;
+  const controls=action==="move"?(matchMedia("(any-pointer:coarse)").matches?"摇杆移动 · 靠近后点交互":"WASD 移动 · E 交互"):"";
+  const materials=action==="plans"?'<button class="text-button" data-goal-plans>打开随身图纸</button>':"";
   $("current-goal").innerHTML='<canvas id="goal-image" width="192" height="142" aria-hidden="true"></canvas><h3>'+title+'</h3><p>'+desc+'</p>'+materials+(controls?'<small class="first-controls">'+controls+'</small>':"");
   const icon=$("goal-image").getContext("2d");
-  const iconIndex=[6,6,1,1,0,7,3][next]??3;
   FieldPresentation.sprite(icon,iconIndex,97,135,151,124,1);
   $("objectives").innerHTML=goals.map(([done,title,desc],i)=>
     '<li class="'+(done?"done":i===next?"next":"")+'"><span class="objective-marker" aria-hidden="true">'+(done?"✓":i===next?"◆":"◇")+
@@ -3100,10 +3152,14 @@ function hud() {
   const currentBar=[p.slot,p.spear,p.rodUses,...Object.values(p.bag)].join("/");
   if (currentBar!==barSignature) {
     barSignature=currentBar;
-    $("hotbar").innerHTML=slotNames.map((slot,i)=>{
+    const weapon=game.weapon(p.slot===2?2:1);
+    $("attack").textContent={fist:"出拳",club:"挥棍",spear:"刺击"}[weapon];
+    $("hotbar").innerHTML=slotNames.map((base,i)=>{
       const id=i+1;
-      const hint=id===2&&!p.spear?"待制作":id===3||id===4?slot.hint+" · "+p.bag[id===3?"food":"water"]:slot.hint;
-      return '<button type="button" class="slot '+(p.slot===id?"active":"")+'" data-slot="'+id+'" aria-pressed="'+(p.slot===id)+'">'+
+      const slot=id===1&&p.bag.club?{icon:"╱",name:"短木棍",hint:"近战 · 快速"}:
+        id===2&&!p.spear?{icon:"—",name:"武器空位",hint:"营地可制矛"}:base;
+      const hint=id===3||id===4?slot.hint+" · "+p.bag[id===3?"food":"water"]:slot.hint;
+      return '<button type="button" class="slot '+(p.slot===id?"active":"")+'" data-slot="'+id+'" '+(id===2&&!p.spear?"disabled ":"")+'aria-pressed="'+(p.slot===id)+'">'+
         '<span class="slot-icon" aria-hidden="true">'+slot.icon+'</span><strong>'+slot.name+'</strong><kbd>'+id+'</kbd><small>'+hint+'</small></button>';
     }).join("");
     $("inventory").innerHTML='<strong>'+carrying()+'</strong>'+(p.bag.rod?'<span>竿耐久 <b>'+p.rodUses+'/3</b></span>':"")+Object.entries(ITEMS).filter(([id])=>p.bag[id]&&id!=="rod").map(([id,name])=>'<span>'+name+'<b>'+p.bag[id]+'</b></span>').join("");
@@ -3199,6 +3255,7 @@ $("help").addEventListener("click",()=>open("help"));
 $("plans").addEventListener("click",()=>open("plans"));
 $("current-goal").addEventListener("click",e=>{if(e.target.closest("[data-goal-plans]"))open("plans");});
 $("journal").addEventListener("click",()=>open("journal"));
+$("notes").addEventListener("click",()=>open("notes"));
 $("news-tab").addEventListener("click",()=>pickRegion("news"));
 $("rank-tab").addEventListener("click",()=>pickRegion("rank"));
 $("close-dialog").addEventListener("click",close);
