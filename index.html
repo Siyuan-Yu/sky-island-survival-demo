@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#182d28">
   <meta name="description" content="空岛生存策略游戏试玩。垂钓、制作，在其他幸存者中寻找自己的生路。">
   <title>全民空岛求生 · 网页 Demo</title>
   <style>
@@ -316,6 +319,49 @@ body { background:radial-gradient(ellipse at 52% -20%,#35473c,transparent 62%),v
   .vital {grid-template-columns:26px 29px 20px;gap:3px;font-size:.66rem;}
 }
 
+/* Keep the playfield and controls together in native and in-page fullscreen. */
+html.game-full { overflow:hidden;overscroll-behavior:none; }
+.game-full body {
+  --top:max(4px,env(safe-area-inset-top)); --left:max(10px,env(safe-area-inset-left));
+  --right:max(10px,env(safe-area-inset-right)); --bottom:max(10px,env(safe-area-inset-bottom));
+  position:fixed;inset:0;height:100%;height:100dvh;overflow:hidden;background:#182d28;
+}
+.game-full .workspace,.game-full .game-column,.game-full .map-panel,.game-full .kit,.game-full .actionbar {display:contents;}
+.game-full .topbar,.game-full .sidebar,.game-full .map-title,.game-full .kit-heading h2,
+.game-full .inventory-strip,.game-full .map-note,.game-full .map-legend kbd,.game-full .kit-heading kbd {display:none;}
+.game-full .viewport {
+  position:absolute;inset:calc(var(--top) + 48px) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  align-self:stretch;justify-self:stretch;margin:0;border:0;overflow:hidden;
+}
+.game-full #map {position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;max-height:none;}
+.game-full .kit-heading,.game-full .map-legend {position:absolute;top:var(--top);height:44px;z-index:2;margin:0;padding:0;display:flex;align-items:center;}
+.game-full .kit-heading {left:var(--left);}
+.game-full .kit-heading>div {display:flex;gap:4px;font-size:0;}
+.game-full .map-legend {right:var(--right);gap:4px;}
+.game-full .kit-heading button,.game-full .map-legend button {min-height:44px;padding:4px 8px;font-size:.8rem;}
+.game-full .move-stick,.game-full .action-buttons,.game-full .nearby-info,.game-full .hotbar {position:absolute;z-index:2;margin:0;}
+.game-full .move-stick {left:var(--left);bottom:var(--bottom);width:88px;height:88px;background-color:#203d36;}
+.game-full .action-buttons {right:var(--right);bottom:var(--bottom);}
+.game-full .nearby-info {right:var(--right);bottom:calc(var(--bottom) + 101px);max-width:46vw;
+  padding:3px 7px;border-radius:5px;background:#192c25df;color:#edf4df;}
+.game-full .hotbar {bottom:var(--bottom);left:50%;width:min(34vw,310px);transform:translateX(-50%);gap:3px;}
+.game-full .hotbar .slot {display:flex;align-items:center;justify-content:center;min-height:44px;padding:3px;background:#1b332ff2;}
+.game-full .hotbar .slot.active {background:#32544af2;}
+.game-full .hotbar .slot strong {font-size:.78rem;white-space:nowrap;}
+.game-full .hotbar .slot :is(small,kbd,.slot-icon) {display:none;}
+.game-full #scene-result {bottom:calc(var(--bottom) + 105px);max-width:45%;}
+.game-full .vitals {top:6px;left:6px;}
+@media(any-pointer:coarse){
+  .game-full .action-buttons {display:grid;grid-template-columns:repeat(2,minmax(58px,1fr));gap:5px;}
+}
+@media(max-width:620px){
+  .game-full .hotbar {width:min(80vw,310px);bottom:calc(var(--bottom) + 128px);}
+  .game-full #scene-result {bottom:calc(var(--bottom) + 178px);max-width:70%;}
+}
+@media(max-width:365px){
+  .game-full .kit-heading button,.game-full .map-legend button {padding-inline:4px;}
+}
+
 </style>
 </head>
 <body>
@@ -340,7 +386,7 @@ body { background:radial-gradient(ellipse at 52% -20%,#35473c,transparent 62%),v
     <section class="game-column" aria-label="游戏场景">
       <div class="map-panel">
         <div class="map-title"><strong id="location">云岬岛</strong><span id="location-note">公共区域</span></div>
-        <div class="map-legend"><button type="button" id="atlas" class="chart-button">手绘地图 <kbd>M</kbd></button></div>
+        <div class="map-legend"><button type="button" id="atlas" class="chart-button">手绘地图 <kbd>M</kbd></button><button type="button" id="fullscreen" class="chart-button" aria-pressed="false">全屏</button></div>
         <div class="viewport">
           <canvas id="map" width="1100" height="690" tabindex="0" aria-label="空岛场景。用 WASD 移动，鼠标瞄准，E 交互。"></canvas>
           <div id="energy-ring" class="energy-ring" role="meter" aria-label="瞬时精力" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div>
@@ -690,7 +736,7 @@ const WIDTH = 1100;
 const HEIGHT = 690;
 const CAST_LIMIT = 2;
 const WALK_SPEED=205, SPRINT_SPEED=335;
-const ENERGY={max:100,sprintPerSecond:20,woodenClub:18,spear:25,dodge:22,delay:.7,recovery:32};
+const ENERGY={max:100,sprintPerSecond:40,woodenClub:30,spear:42,dodge:35,delay:.7,recovery:32};
 const world=typeof module!=="undefined"&&module.exports?require("./world"):root.IslandWorld;
 const rules=typeof module!=="undefined"&&module.exports?require("./survival"):root.SurvivalRules;
 const {ITEMS,RECIPES,DAY,ROD_LIFE,CORPSE_LIFE}=rules;
@@ -2240,9 +2286,11 @@ function paintTile(tx,ty){
   }
   return c;
 }
-function cameraFor(game) {
-  const trial=game.s.zone==="trial",z=compact.matches?2.08:trial?1.35:1.46,w=WIDTH/z,h=HEIGHT/z;
+function cameraFor(game,canvas=document.getElementById("map")) {
+  const trial=game.s.zone==="trial";
   const width=trial?WIDTH:WORLD_WIDTH,height=trial?HEIGHT:WORLD_HEIGHT;
+  const z=Math.max(compact.matches?2.08:trial?1.35:1.46,canvas.width/width,canvas.height/height);
+  const w=canvas.width/z,h=canvas.height/z;
   return {x:Math.max(0,Math.min(width-w,game.p.x-w*.5)),y:Math.max(0,Math.min(height-h,game.p.y-h*.52)),z};
 }
 function drawChart(ctx,game,x,y,w,h,large=false){
@@ -2307,7 +2355,7 @@ function drawChart(ctx,game,x,y,w,h,large=false){
   }
 }
 function drawMini(ctx,game){
-  const x=901,y=18,w=180,h=119;
+  const x=6,y=6,w=180,h=119;
   ctx.fillStyle="#172c30ee";ctx.beginPath();ctx.roundRect(x,y,w,h,8);ctx.fill();
   drawChart(ctx,game,x+5,y+5,w-10,h-26);
   ctx.fillStyle="#d3dfca";ctx.font="12px "+font;ctx.textAlign="left";ctx.fillText("附近地形",x+9,y+h-7);
@@ -2383,11 +2431,12 @@ function createRenderer(canvas) {
   let trialMap=paintStatic("trial");const tiles=new Map();
   landSheet.addEventListener("load",()=>{tiles.clear();trialMap=paintStatic("trial");},{once:true});
   const motion=new WeakMap();
-  const mini=document.createElement("canvas");mini.width=WIDTH;mini.height=HEIGHT;
+  const mini=document.createElement("canvas");mini.width=200;mini.height=140;
   let miniTime=-1,miniGame=null,miniPos={x:0,y:0};
   return function render(game) {
     const s=game.s,p=game.p,t=game.worldClock, trial=s.zone==="trial";
-    const camera=cameraFor(game),view={x0:camera.x,y0:camera.y,x1:camera.x+WIDTH/camera.z,y1:camera.y+HEIGHT/camera.z};
+    const {width,height}=canvas;
+    const camera=cameraFor(game,canvas),view={x0:camera.x,y0:camera.y,x1:camera.x+width/camera.z,y1:camera.y+height/camera.z};
     ctx.save();ctx.scale(camera.z,camera.z);ctx.translate(-camera.x,-camera.y);
     if(trial)ctx.drawImage(trialMap,0,0);
     else {
@@ -2520,21 +2569,21 @@ function createRenderer(canvas) {
     ctx.restore();
     const dawn=game.receipt;
     if(dawn?.kind==="dawn"&&dawn.zone===s.zone&&t-dawn.time<1.6&&fx.smooth){
-      const wash=ctx.createLinearGradient(0,0,WIDTH,HEIGHT);wash.addColorStop(0,"rgba(255,219,141,"+(.32*(1-(t-dawn.time)/1.6))+")");wash.addColorStop(1,"transparent");
-      ctx.fillStyle=wash;ctx.fillRect(0,0,WIDTH,HEIGHT);
+      const wash=ctx.createLinearGradient(0,0,width,height);wash.addColorStop(0,"rgba(255,219,141,"+(.32*(1-(t-dawn.time)/1.6))+")");wash.addColorStop(1,"transparent");
+      ctx.fillStyle=wash;ctx.fillRect(0,0,width,height);
     }
     const hit=game.effects.findLast(e=>e.kind==="hit"&&e.onPlayer&&e.zone===s.zone&&t-e.time<.52);
     if(hit&&fx.smooth){
-      const g=ctx.createRadialGradient(WIDTH/2,HEIGHT/2,HEIGHT*.3,WIDTH/2,HEIGHT/2,WIDTH*.62);
+      const g=ctx.createRadialGradient(width/2,height/2,Math.min(width,height)*.3,width/2,height/2,Math.max(width,height)*.62);
       g.addColorStop(0,"transparent");g.addColorStop(1,"rgba(176,48,27,"+(.46*(1-(t-hit.time)/.52))+")");
-      ctx.fillStyle=g;ctx.fillRect(0,0,WIDTH,HEIGHT);
+      ctx.fillStyle=g;ctx.fillRect(0,0,width,height);
     }
     if(!trial){
       if(miniGame!==game||Math.abs(t-miniTime)>.23||Math.hypot(p.x-miniPos.x,p.y-miniPos.y)>80){
-        const mc=mini.getContext("2d");mc.clearRect(895,12,200,140);drawMini(mc,game);
+        const mc=mini.getContext("2d");mc.clearRect(0,0,mini.width,mini.height);drawMini(mc,game);
         miniGame=game;miniTime=t;miniPos={x:p.x,y:p.y};
       }
-      ctx.drawImage(mini,895,12,200,140,895,12,200,140);
+      ctx.drawImage(mini,width-205,12);
     }
   };
 }
@@ -2605,6 +2654,62 @@ function clearMovement(){
   $("sprint").setAttribute("aria-pressed","false");
 }
 
+const page=document.documentElement, fullButton=$("fullscreen");
+let normalScroll=0,changingScreen=false;
+function nativeFullscreen(){return document.fullscreenElement||document.webkitFullscreenElement;}
+function fitMap(){
+  let w=WIDTH,h=HEIGHT;
+  if(page.classList.contains("game-full")){
+    const box=map.parentElement.getBoundingClientRect();
+    if(!box.width||!box.height)return;
+    const scale=Math.min(1.8,1600/Math.max(box.width,box.height));
+    w=Math.round(box.width*scale);h=Math.round(box.height*scale);
+  }
+  if(map.width!==w)map.width=w;
+  if(map.height!==h)map.height=h;
+}
+new ResizeObserver(fitMap).observe(map.parentElement);
+function setGameScreen(active){
+  if(page.classList.contains("game-full")===active)return;
+  if(active)normalScroll=window.scrollY;
+  page.classList.toggle("game-full",active);
+  fullButton.textContent=active?"退出全屏":"全屏";
+  fullButton.setAttribute("aria-pressed",String(active));
+  clearMovement();aim=null;manualAim=false;fitMap();
+  if(!active)window.scrollTo(0,normalScroll);
+}
+async function toggleGameScreen(){
+  if(changingScreen)return;
+  changingScreen=true;
+  try{
+    if(page.classList.contains("game-full")){
+      if(nativeFullscreen()){
+        try{await (document.exitFullscreen||document.webkitExitFullscreen).call(document);}
+        catch{if(nativeFullscreen()){game.alert("请用系统的退出全屏操作返回。");return;}}
+      }
+      setGameScreen(false);
+    }else{
+      const enter=page.requestFullscreen||page.webkitRequestFullscreen;
+      if(enter){
+        try{await enter.call(page);}catch{/* An embedded browser can restrict native fullscreen. */}
+      }
+      setGameScreen(true);
+      if(!nativeFullscreen()&&!navigator.standalone&&!matchMedia("(display-mode: standalone)").matches){
+        const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+        game.alert(apple?"已铺满页面。可在 Safari 分享菜单中添加到主屏幕，以网页 App 打开。":"已铺满当前浏览器窗口。");
+      }
+    }
+  }finally{changingScreen=false;}
+}
+fullButton.addEventListener("click",toggleGameScreen);
+for(const event of ["fullscreenchange","webkitfullscreenchange"]){
+  document.addEventListener(event,()=>setGameScreen(nativeFullscreen()===page));
+}
+window.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&!dialogue.open&&!nativeFullscreen())setGameScreen(false);
+});
+if(navigator.standalone||matchMedia("(display-mode: standalone)").matches)setGameScreen(true);
+
 function moveStick(event){
   const box=stick.getBoundingClientRect();
   const dx=event.clientX-box.left-box.width/2,dy=event.clientY-box.top-box.height/2;
@@ -2665,9 +2770,9 @@ function drawEnergyRing(){
     energyRing.style.setProperty("--sweep",(amount*3.6)+"deg");
   }
   if(visible){
-    const c=window.SkyIslandRenderer.cameraFor(game);
-    energyRing.style.left=((p.x-c.x)*c.z/WIDTH*100)+"%";
-    energyRing.style.top=((p.y-c.y)*c.z/HEIGHT*100)+"%";
+    const c=window.SkyIslandRenderer.cameraFor(game,map);
+    energyRing.style.left=((p.x-c.x)*c.z/map.width*100)+"%";
+    energyRing.style.top=((p.y-c.y)*c.z/map.height*100)+"%";
   }
 }
 
@@ -3029,12 +3134,12 @@ function pickRegion(tab) {
 
 function mapPoint(event) {
   const box=map.getBoundingClientRect();
-  return {x:(event.clientX-box.left)/box.width*WIDTH,y:(event.clientY-box.top)/box.height*HEIGHT};
+  return {x:(event.clientX-box.left)/box.width*map.width,y:(event.clientY-box.top)/box.height*map.height};
 }
 
 function worldPoint(point) {
   if(!point) return null;
-  const camera=window.SkyIslandRenderer.cameraFor(game);
+  const camera=window.SkyIslandRenderer.cameraFor(game,map);
   return {x:camera.x+point.x/camera.z,y:camera.y+point.y/camera.z};
 }
 
