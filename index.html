@@ -319,6 +319,9 @@ body { background:radial-gradient(ellipse at 52% -20%,#35473c,transparent 62%),v
   .vital {grid-template-columns:26px 29px 20px;gap:3px;font-size:.66rem;}
 }
 
+.fire-clock {pointer-events:auto;cursor:pointer;min-height:32px;border:1px solid #9e8b60;background:#363628;color:#ffdc9c;border-radius:5px;font:inherit;font-size:.76rem;padding:2px 5px;}
+.vital.warmth progress {accent-color:#e3a062;}
+@media(pointer:coarse){.fire-clock{min-height:40px;}}
 /* Keep the playfield and controls together in native and in-page fullscreen. */
 html.game-full { overflow:hidden;overscroll-behavior:none; }
 .game-full body {
@@ -391,9 +394,11 @@ html.game-full { overflow:hidden;overscroll-behavior:none; }
           <canvas id="map" width="1100" height="690" tabindex="0" aria-label="空岛场景。用 WASD 移动，鼠标瞄准，E 交互。"></canvas>
           <div id="energy-ring" class="energy-ring" role="meter" aria-label="瞬时精力" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div>
           <div class="vitals" aria-label="角色状态"><div class="survivor-heading"><canvas id="portrait" width="70" height="72" aria-hidden="true"></canvas><strong>你的状态</strong></div>
+            <button type="button" class="fire-clock" id="bivouac" title="营火与宿营"><span id="sky-clock">晨光</span> · 宿营</button>
             <div class="vital health"><span>生命</span><progress id="hp" value="100" max="100"></progress><b id="hp-value"></b></div>
             <div class="vital food"><span>饱腹</span><progress id="food" value="100" max="100"></progress><b id="food-value"></b></div>
             <div class="vital water"><span>水分</span><progress id="water" value="100" max="100"></progress><b id="water-value"></b></div>
+            <div class="vital warmth"><span>暖意</span><progress id="warmth" value="82" max="100"></progress><b id="warmth-value"></b></div>
             <div class="vital stamina"><span>体力</span><progress id="stamina" value="100" max="100"></progress><b id="stamina-value"></b></div>
           </div>
           <div class="map-note"><span class="map-note-icon" aria-hidden="true">◈</span><span id="map-context">在各钓池间选择路线</span></div>
@@ -552,7 +557,7 @@ function site(region,id,kind,name,dx,dy){
 }
 site("home","home","camp","你的营地",0,0);
 site("home","grove","wood","松石林",-370,-305);
-site("home","notice","dispatch","东岗补给箱",910,-365);
+site("pine","notice","dispatch","东岗补给箱",-1310,570);
 site("home","seep","water","石缝泉",-405,110);
 site("home","west","pool","苔岸池",-320,305);
 site("home","ridge","stone","风化石脊",525,-125);
@@ -596,6 +601,19 @@ for(const r of REGIONS){
     if(kind==="water"&&i>5){kind="stone";name="碎石滩";}
     site(r.id,r.id+"-wild-"+i,kind,name,dx,dy);
   }
+}
+// Placed on existing trails so every region offers reachable tinder and a striking stone.
+for(const r of REGIONS){
+  const stones=r.nodes.filter(n=>n.kind==="stone");
+  const gravel=(r.id==="home"?nodes.find(n=>n.id==="ridge"):stones[0])||r.nodes[1];
+  const woods=r.nodes.filter(n=>n.kind==="wood");
+  const timber=r.id==="home"?nodes.find(n=>n.id==="grove"):woods[0]||r.nodes[0];
+  const along=(n,f)=>[Math.round((n.x-r.x)*f),Math.round((n.y-r.y)*f)];
+  const [gravelX,gravelY]=along(gravel,.64);
+  site(r.id,r.id+"-flint","flint","黑纹燧石滩",gravelX-16,gravelY-48);
+  site(r.id,r.id+"-fuel","brushwood","干枯灌丛",...along(timber,.70));
+  const second=r.nodes.find(n=>n.id===r.id+"-wild-12");
+  site(r.id,r.id+"-fuel-far","brushwood","避风倒木",...along(second,.83));
 }
 const nodeById=Object.fromEntries(nodes.map(n=>[n.id,n]));
 for(const r of REGIONS){
@@ -662,9 +680,9 @@ if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.Isla
 const world=typeof module!=="undefined"&&module.exports?require("./world"):root.IslandWorld;
 const DAY=480, ROD_LIFE=3, CORPSE_LIFE=150;
 const ITEMS={wood:"木材",stone:"碎石",food:"口粮",water:"净水",scrap:"云铁",coins:"岛币",
-  rod:"粗钓竿",knife:"石刀",axe:"石斧",flask:"水壶",cloth:"精织帆布",pack:"挎包",club:"短木棍"};
+  rod:"粗钓竿",knife:"石刀",axe:"石斧",flask:"水壶",cloth:"精织帆布",pack:"挎包",club:"短木棍",fuel:"干柴束",flint:"打火石",lighter:"打火机"};
 // Integer grams keep exchange and storage checks exact.
-const MASS={wood:750,stone:650,food:400,water:650,scrap:1400,coins:20,rod:600,knife:450,axe:1050,flask:300,cloth:850,pack:350,club:650};
+const MASS={wood:750,stone:650,food:400,water:650,scrap:1400,coins:20,rod:600,knife:450,axe:1050,flask:300,cloth:850,pack:350,club:650,fuel:550,flint:240,lighter:180};
 const RECIPES={rod:{wood:1},knife:{wood:1,stone:1},axe:{wood:1,stone:2},club:{wood:1},flask:{wood:2},pack:{cloth:1,wood:1}};
 function empty(){return Object.fromEntries(Object.keys(ITEMS).map(k=>[k,0]));}
 function loadout(bag,spear=false){
@@ -690,7 +708,8 @@ function branchSites(seed){
       const subset=r.id==="home"&&i===0?ways.filter(n=>["west","grove","seep","ridge"].includes(n.id)):ways;
       const n=subset[Math.floor(rng()*subset.length)], f=i===0?.68+rng()*.17:.81+rng()*.11;
       ways.splice(ways.indexOf(n),1);
-      const x=Math.round(r.x+(n.approach[0]-r.x)*f),y=Math.round(r.y+(n.approach[1]-r.y)*f);
+      const reach=r.id==="home"&&i===0&&n.id==="ridge"?f*.70:f;
+      const x=Math.round(r.x+(n.approach[0]-r.x)*reach),y=Math.round(r.y+(n.approach[1]-r.y)*reach);
       out.push({kind:"branch",id:r.id+"-branch-"+i,name:"风折落枝",x,y,region:r.id});
     }
   }
@@ -702,8 +721,10 @@ function start(seed){
     if(rng()>=.53)continue;
     const start=world.npcStart(i),r=world.byId[i===2?"pine":"reed"],h=world.byId.home,n=world.nodeById.notice;
     const xy=({x,y})=>({x,y});
-    trips[i]={leg:0,points:[xy(r),xy(h),xy(n),xy(h),xy(r),xy(start)],priority:i===2?["cloth","scrap","flask"]:["flask","cloth","scrap"]};
+    const via=i===2?r:h;
+    trips[i]={leg:0,points:[xy(r),xy(via),xy(n),xy(via),xy(r),xy(start)],priority:i===2?["cloth","scrap","flask"]:["flask","cloth","scrap"]};
   }
+  if(stream(seed^712)() < .38)stock.lighter=1;
   const beasts=[];
   for(const r of world.REGIONS){
     const places=r.id==="home"?[world.nodeById.grove,world.nodeById.ridge,world.nodeById.orchard,r.nodes.find(n=>n.id.endsWith("wild-8"))]:r.nodes.filter(n=>n.kind==="wood"||n.kind==="stone").slice(0,3);
@@ -722,7 +743,24 @@ function needs(player,seconds,moving){
     player.hp-=Math.max(0,seconds-before/rate)*damage;
   }
 }
-const api={DAY,ROD_LIFE,CORPSE_LIFE,ITEMS,MASS,RECIPES,empty,loadout,issue,branchSites,start,needs};
+const DUSK=280,NIGHT=354,BURN=70;
+const WORK={branch:30,brushwood:54,flint:42,fish:64,dispatch:50};
+function climate(p,elapsed,dt,heat,sleeping){
+  const night=elapsed>=NIGHT,dusk=elapsed>=DUSK;
+  const target=heat?100:night?5:dusk?55:82;
+  const rate=heat?1.8:night?.62:.28;
+  const before=p.warmth;
+  p.warmth+=Math.sign(target-before)*Math.min(Math.abs(target-before),rate*dt);
+  if(night){
+    if(sleeping&&heat)p.stamina=Math.min(100,p.stamina+dt*.34);
+    else p.stamina=Math.max(0,p.stamina-dt*.19);
+    if(!heat){
+      const coldTime=Math.max(0,dt-Math.max(0,before-30)/rate);
+      p.hp-=coldTime*.16;
+    }
+  }
+}
+const api={DUSK,NIGHT,BURN,WORK,climate,DAY,ROD_LIFE,CORPSE_LIFE,ITEMS,MASS,RECIPES,empty,loadout,issue,branchSites,start,needs};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.SurvivalRules=api;
 })(typeof window==="undefined"?globalThis:window);
 
@@ -829,6 +867,16 @@ class Game {
     this.p.energy ??= ENERGY.max;
     this.p.energyDelay ??= 0;
     this.p.winded ??= false;
+    this.p.warmth ??= 82;
+    this.s.field.fires ??= [];
+    this.s.field.forage ??= {};
+    for(const bag of [this.p.bag,this.p.stash,...this.s.npcs.map(n=>n.bag)]){
+      for(const id of ["fuel","flint","lighter"])bag[id] ??= 0;
+    }
+    // Redirect any unfinished trips from a save made before the box moved across the bridge.
+    for(const trip of Object.values(this.s.field.trips)){
+      trip.points[2]={x:world.nodeById.notice.x,y:world.nodeById.notice.y};
+    }
     this.p.bag.club ??= 0;
     this.p.stash.club ??= 0;
     for(const npc of this.s.npcs)npc.bag.club ??= 0;
@@ -903,7 +951,10 @@ class Game {
   }
   get time() {return (this.s.day-1)*DAY+this.s.elapsed;}
   get nodes() {return this.s.zone==="trial"?TRIAL_NODES:this.fieldNodes;}
-  present(node){return node.kind!=="branch"||!(this.s.field.branches[node.id]>this.s.day);}
+  present(node){
+    if(node.kind==="branch")return !(this.s.field.branches[node.id]>this.s.day);
+    return !(this.s.field.forage[node.id]?.until>this.s.day);
+  }
   loadout(){return rules.loadout(this.p.bag,this.p.spear);}
   canChange(changes,spear=this.p.spear){
     const bag={...this.p.bag};
@@ -944,10 +995,15 @@ class Game {
     if(!node||node.kind!==kind||!["dispatch","pile"].includes(kind))return false;
     const stock=kind==="dispatch"?f.stock:node.stock;
     if(!ITEMS[item]||!stock[item]||!this.fits({[item]:1}))return false;
+    if(kind==="dispatch"&&!f.opened){
+      if(!this.work("dispatch"))return false;
+      f.opened=true;
+      if(!stock[item])return this.deny("整理货箱时，这件物资已被取走。");
+    }
     this.p.bag[item]++;stock[item]--;
     if(item==="rod")this.p.rodUses=node.rodUses;
     if(kind==="pile"&&!Object.values(stock).some(Boolean))f.drops=f.drops.filter(p=>p!==node);
-    return this.report("gather",node,"收起"+ITEMS[item],"已随身携带。",{[item]:1});
+    return this.report("gather",node,"收起"+ITEMS[item],kind==="dispatch"?"整理完毕，已随身携带。":"已随身携带。",{[item]:1});
   }
   spring(fill=false){
     const n=this.near();
@@ -963,7 +1019,7 @@ class Game {
   }
   canSee(target) {
     const p=this.p;
-    if(this.s.zone==="island")return world.visible(p.x,p.y,target.x,target.y);
+    if(this.s.zone==="island")return world.visible(p.x,p.y,target.x,target.y,this.sight());
     const dx=target.x-p.x,dy=target.y-p.y;
     if(Math.hypot(dx,dy)>world.SIGHT)return false;
     // Clip the sight segment against each solid wall.
@@ -986,7 +1042,7 @@ class Game {
     const span=Math.ceil(world.SIGHT/cell),cx=Math.floor(p.x/cell),cy=Math.floor(p.y/cell);
     for(let x=cx-span;x<=cx+span;x++)for(let y=cy-span;y<=cy+span;y++){
       const key=x+","+y;
-      if(!s.explored[key]&&world.visible(p.x,p.y,(x+.5)*cell,(y+.5)*cell))s.explored[key]=1;
+      if(!s.explored[key]&&world.visible(p.x,p.y,(x+.5)*cell,(y+.5)*cell,this.sight()))s.explored[key]=1;
     }
     for(const n of this.fieldNodes)if(this.present(n)&&!s.landmarks[n.id]&&this.canSee(n))s.landmarks[n.id]=true;
     const region=world.regionAt(p.x,p.y);
@@ -1113,6 +1169,8 @@ class Game {
     const reward=this.fishReward(node.id);
     const broken=--this.p.rodUses===0;
     if(broken)this.p.bag.rod=0;
+    const finished=this.work("fish");
+    if(!finished)return false;
     const carried=this.canChange(reward);
     if(carried)changeBag(this.p.bag,reward);else this.dropStock(reward);
     const catchName=reward.food?"可食用的鱼 ×"+reward.food:itemsText(reward);
@@ -1124,10 +1182,20 @@ class Game {
 
   gather(node) {
     if(node.kind==="water")return this.spring(true);
+    if(node.kind==="brushwood"||node.kind==="flint"){
+      const fuel=node.kind==="brushwood", id=fuel?"fuel":"flint";
+      if(!this.present(node)||!this.fits({[id]:1}))return false;
+      if(!this.work(node.kind))return false;
+      this.s.field.forage[node.id]={until:this.s.day+3};
+      this.p.bag[id]++;
+      return this.report("gather",node,fuel?"捆好一束干柴":"找到打火石",fuel?"可燃 70 秒 · 此处已捡净，林缘和避风倒木还能找柴":"可反复引火，生火还需一份干柴或木材",{[id]:1});
+    }
     if(node.kind==="wood"&&!this.p.bag.axe)return this.deny("这棵树要用斧头砍。留意小径上的风折落枝。");
     if(node.kind==="food"&&this.s.day<=1)return this.deny("果子还是青的，今天没法吃。");
     if(node.kind==="branch"){
       if(!this.present(node)||!this.fits({wood:1}))return false;
+      if(!this.work("branch"))return false;
+      if(!this.present(node))return this.deny("这处落枝已被附近的幸存者取走。");
       this.p.bag.wood++;this.s.field.branches[node.id]=this.s.day+3;this.s.harvests++;
       return this.report("gather",node,"拾起一根落枝","随身图纸可用木材 ×1 制作粗钓竿。",{wood:1});
     }
@@ -1241,7 +1309,7 @@ class Game {
       case "dispatch": case "pile": return node.kind;
       case "corpse": this.butcher(node);break;
       case "water": return "spring";
-      case "branch": case "wood": case "stone": case "food": case "scrap": this.gather(node); break;
+      case "brushwood": case "flint": case "branch": case "wood": case "stone": case "food": case "scrap": this.gather(node); break;
       case "cache": this.claimCache(); break;
       case "camp": return "camp";
       case "shelter": return "shelter";
@@ -1304,19 +1372,76 @@ class Game {
     return true;
   }
 
-  rest() {
-    if (!["camp","shelter"].includes(this.near()?.kind)) return false;
-    const remaining=Math.max(0,DAY-this.s.elapsed);
-    this.recoverEnergy(remaining);
-    rules.needs(this.p,remaining,false);
-    for(const key of Object.keys(this.s.field.trips)){
-      const i=Number(key);this.travelForStock(this.s.npcs[i],i,remaining);
+  localFire(){
+    if(this.s.zone!=="island")return null;
+    return this.s.field.fires.find(f=>f.until>this.time&&distance(this.p,f)<=95)||null;
+  }
+
+  sight(){
+    if(this.s.elapsed<rules.DUSK)return world.SIGHT;
+    const fog=clamp((this.s.elapsed-rules.DUSK)/(rules.NIGHT-rules.DUSK),0,1);
+    return world.SIGHT-fog*(this.localFire()?80:165);
+  }
+
+  fuelFire(id){
+    if(this.s.zone!=="island"||!world.regionAt(this.p.x,this.p.y))return this.deny("到岛上的实地再生火。");
+    const fire=this.localFire(),bag=this.p.bag;
+    if(!fire&&!bag.flint&&!bag.lighter)return this.deny("缺少火种，留意石滩的打火石或补给箱里的打火机。");
+    if(!["fuel","wood"].includes(id)||!bag[id])return this.deny("需要一束干柴或一份木材。");
+    bag[id]--;
+    if(fire)fire.until+=rules.BURN;
+    else this.s.field.fires.push({x:this.p.x,y:this.p.y,until:this.time+rules.BURN});
+    return this.report("campfire",this.p,fire?"添柴完成":"营火点燃",ITEMS[id]+"可燃 "+rules.BURN+" 秒，在火边可以暖身、睡觉。",{[id]:-1});
+  }
+
+  work(kind){
+    const started=this.time;
+    const finished=this.advanceTime(rules.WORK[kind]);
+    this.p.stamina=Math.max(0,this.p.stamina-(this.time-started)*.10);
+    return finished;
+  }
+
+  // Advance deliberate work and rest through the same needs, cold, fuel and day boundaries as walking.
+  advanceTime(seconds,sleeping=false){
+    let left=seconds;
+    while(left>.000001){
+      const s=this.s,fire=this.localFire(),t=s.elapsed;
+      const boundary=t<rules.DUSK?rules.DUSK:t<rules.NIGHT?rules.NIGHT:DAY;
+      const dt=Math.min(left,boundary-t,fire?fire.until-this.time:Infinity,.5);
+      rules.needs(this.p,dt,false);
+      if(s.zone==="island")rules.climate(this.p,t,dt,!!fire,sleeping);
+      this.recoverEnergy(dt);
+      this.worldClock+=dt;
+      const beforeHit=this.p.hp;
+      this.updateScene(dt);
+      this.wave(this.enemy(),dt);
+      const interrupted=this.p.hp<beforeHit;
+      s.elapsed+=dt;left-=dt;
+      this.s.field.fires=this.s.field.fires.filter(f=>f.until>this.time);
+      if(s.elapsed>=DAY-.000001)this.dawn();
+      if(this.p.hp<=0){this.defeat();return false;}
+      if(interrupted)return this.deny("受到袭击，动作中断。先脱离危险。");
     }
-    this.s.elapsed=DAY;
-    this.spoil();
-    this.dawn();
-    if(this.p.hp<=0)this.defeat();
     return true;
+  }
+
+  waitNight(){
+    if(!this.canBivouac()||this.s.elapsed>=rules.NIGHT)return false;
+    if(!this.advanceTime(rules.NIGHT-this.s.elapsed))return false;
+    return this.tell("夜风起来了。现在可以点火守夜。");
+  }
+
+  canBivouac(){return this.s.zone==="island"&&!!world.regionAt(this.p.x,this.p.y);}
+
+  rest(){
+    if(!this.canBivouac())return false;
+    const fire=this.localFire(),remaining=DAY-this.s.elapsed;
+    const seconds=fire?Math.min(remaining,fire.until-this.time):remaining;
+    const start=this.s.day,stamina=this.p.stamina;
+    if(!this.advanceTime(seconds,!!fire))return false;
+    const dawn=this.s.day>start,delta=Math.round(this.p.stamina-stamina);
+    return this.report(dawn?"dawn":"campfire",this.p,dawn?"第 "+this.s.day+" 日 · 天亮了":(this.s.elapsed>=rules.NIGHT?"火灭了，你被冻醒":"营火燃尽，你醒来了"),
+      (fire?"火边休息":"无火熬夜")+" · 体力 "+(delta>=0?"+":"")+delta+" · 暖意 "+Math.round(this.p.warmth)+(dawn?"":" · 可以重新生火"));
   }
 
   dawn() {
@@ -1400,8 +1525,8 @@ class Game {
   defeat() {
     const wasTrial=this.s.zone==="trial";
     if (this.p.bag.food>0) this.p.bag.food--;
-    const cause=this.p.hunger<=0?"饥饿":this.p.thirst<=0?"缺水":wasTrial?"机关攻击":"受伤";
-    this.p.hp=63;this.p.stamina=45;
+    const cause=this.p.hunger<=0?"饥饿":this.p.thirst<=0?"缺水":this.p.warmth<30?"受寒":wasTrial?"机关攻击":"受伤";
+    this.p.hp=63;this.p.stamina=45;this.p.warmth=Math.max(55,this.p.warmth);
     this.p.energy=ENERGY.max;this.p.energyDelay=0;this.p.winded=false;
     this.p.hunger=Math.max(28,this.p.hunger);
     this.p.thirst=Math.max(28,this.p.thirst);
@@ -1646,6 +1771,7 @@ class Game {
     const {dx=0,dy=0,aim}=input;
     dt=clamp(dt,0,.055);
     this.worldClock+=dt;
+    const startElapsed=s.elapsed,heated=!!this.localFire();
     s.elapsed+=dt;
     if (input.manualAim&&aim&&distance(p,aim)>8) p.facing=Math.atan2(aim.y-p.y,aim.x-p.x);
     const moveSize=Math.hypot(dx,dy);
@@ -1672,6 +1798,8 @@ class Game {
       if (p.attack===0) this.swing();
     }
     rules.needs(p,dt,moveSize>0);
+    if(s.zone==="island")rules.climate(p,startElapsed,dt,heated,false);
+    if(s.field.fires.length)s.field.fires=s.field.fires.filter(f=>f.until>this.time);
     this.updateScene(dt);
     this.survey();
     this.wave(this.enemy(),dt);
@@ -1711,7 +1839,7 @@ const sprites=[
 ];
 const smooth=!window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const font='"Microsoft YaHei UI","PingFang SC",sans-serif';
-const verbs={camp:"营地整备",shelter:"在此过夜",pool:"下竿",wood:"砍树",branch:"拾起落枝",corpse:"用石刀分解",dispatch:"查看公共补给",pile:"拾回物资",stone:"采集碎石",food:"采摘口粮",water:"汲取净水",scrap:"采掘云铁",trade:"与行商交谈",person:"交谈",track:"辨认足迹",cache:"查看物资",gate:"查看入口",exit:"返回主岛",relay:"检查机组",station:"调查观风台"};
+const verbs={flint:"挑选打火石 · 42秒",brushwood:"捆一束柴 · 54秒",camp:"营地整备",shelter:"在此过夜",pool:"下竿 · 64秒",wood:"砍树",branch:"整理落枝 · 30秒",corpse:"用石刀分解",dispatch:"查看公共补给",pile:"拾回物资",stone:"采集碎石",food:"采摘口粮",water:"汲取净水",scrap:"采掘云铁",trade:"与行商交谈",person:"交谈",track:"辨认足迹",cache:"查看物资",gate:"查看入口",exit:"返回主岛",relay:"检查机组",station:"调查观风台"};
 
 function prompt(game,node){
   if(!node)return "";
@@ -2199,10 +2327,11 @@ function paintBridge(ctx,b,view){
   }
   line(ctx,[a1,a2],"#e1c99a",3);line(ctx,[b1,b2],"#ddc296",3);
 }
+const gameRules=root.SkyIsland.rules;
 function paintNode(ctx,n,depleted=false,day=1){
   const {kind,x,y}=n;
   if(kind==="camp"){
-    if(fx.sprite(ctx,0,x-19,y-2,126,101,.82))return;
+    // The cold hearth stays dark until the player actually lights a fire.
     oval(ctx,x+1,y+6,48,26,"#aa986d",-.08);
     oval(ctx,x-15,y+12,38,13,"#c4ae78",-.25);
     hut(ctx,x,y);
@@ -2211,8 +2340,7 @@ function paintNode(ctx,n,depleted=false,day=1){
       oval(ctx,x-46+Math.cos(a)*9,y+13+Math.sin(a)*4.3,3.5,2.5,"#747866");
     }
     oval(ctx,x-46,y+13,7,3,"#634f3e");
-    fillPoly(ctx,[[x-51,y+13],[x-48,y+3],[x-46,y+8],[x-43,y-1],[x-40,y+13]],"#d27d47");
-    fillPoly(ctx,[[x-48,y+13],[x-45,y+6],[x-43,y+13]],"#ffe6a1");
+
     for(const [dx,dy] of [[-38,-1],[-43,3],[-36,5]])line(ctx,[[x+dx-7,y+dy],[x+dx+6,y+dy-3]],"#795c42",4);
     return;
   }
@@ -2233,6 +2361,23 @@ function paintNode(ctx,n,depleted=false,day=1){
   }
   if(kind==="wood"){drawTree(ctx,x,y,.92,0);return;}
   if(kind==="dispatch"||kind==="pile"){box(ctx,x,y,kind==="dispatch"?19:9,kind==="dispatch"?"#e4aa66":"#aa8764");return;}
+  if(kind==="flint"){
+    drawRock(ctx,x,y,1.15);
+    for(let i=0;i<3;i++)fillPoly(ctx,[[x-16+i*12,y+3],[x-10+i*12,y-14+i*3],[x-5+i*12,y]],i%2?"#d9e4d1":"#374750");
+    return;
+  }
+  if(kind==="brushwood"){
+    if(n.id.endsWith("-far")){
+      line(ctx,[[x-30,y+3],[x+16,y-9]],"#5f4b37",12);
+      line(ctx,[[x-29,y+1],[x+16,y-11]],"#9a7c55",4);
+      oval(ctx,x-30,y+3,5,6,"#c2a47a");
+    }
+    for(let i=0;i<7;i++){const dx=i*6-18;
+      line(ctx,[[x+dx*.5,y+4],[x+dx,y-8],[x+dx*1.45,y-18-i%3*5]],"#71553d",3);
+      line(ctx,[[x+dx,y-8],[x+dx+7,y-16]],"#c69b64",2);
+    }
+    return;
+  }
   if(kind==="branch"){
     if(fx.sprite(ctx,6,x,y,61,40,.73))return;
     for(const [dx,dy,h] of [[-9,-3,4],[8,4,5],[-1,9,3]]){
@@ -2474,14 +2619,7 @@ function createRenderer(canvas) {
     if(!trial){
       for(const n of nodes){
         paintNode(ctx,n,s.gathered[n.id]?.count>=2,s.day);
-        if(n.kind==="camp"&&fx.smooth){
-          for(let i=0;i<3;i++){
-            const rise=(t*.77+i/3)%1;
-            ctx.globalAlpha=(1-rise)*.75;
-            oval(ctx,n.x+4+Math.sin(rise*4+i)*3,n.y-4-rise*19,1.3,.9,"#ffdf84");
-          }
-          ctx.globalAlpha=1;
-        }
+
         if(n.kind==="pool"){
           const r=7+((t*13+(n.x%17))%15);
           ctx.beginPath();ctx.ellipse(n.x+8,n.y+3,r,r*.33,0,0,Math.PI*2);
@@ -2502,16 +2640,26 @@ function createRenderer(canvas) {
     if(!trial){
       const home=world.nodeById.home;
       if(game.canSee(home)){
-        fx.routeSign(ctx,home.x-91,home.y+61,"↙ 苔岸池",true);
-        fx.routeSign(ctx,home.x-87,home.y-59,"↖ 松石林",true);
+        fx.routeSign(ctx,home.x-91,home.y+61,"↙ 湿岸",true);
+        fx.routeSign(ctx,home.x-87,home.y-59,"↖ 林缘",true);
         fx.routeSign(ctx,home.x+111,home.y-21,"石脊 →",false);
       }
     }
-    if(!trial&&s.elapsed>112){
-      const dusk=Math.min(.17,(s.elapsed-112)/300);
-      ctx.fillStyle="rgba(85,68,104,"+dusk+")";ctx.fillRect(view.x0,view.y0,view.x1-view.x0,view.y1-view.y0);
-    }
     shadeHorizon(ctx,p,view);
+    if(!trial){
+      const sky=Math.min(1,Math.max(0,(s.elapsed-gameRules.DUSK)/(gameRules.NIGHT-gameRules.DUSK)));
+      if(sky){ctx.fillStyle="rgba(22,31,62,"+sky*.64+")";ctx.fillRect(view.x0,view.y0,view.x1-view.x0,view.y1-view.y0);}
+      for(const f of s.field.fires){
+        if(!onScreen(f.x,f.y,view,140)||!game.canSee(f))continue;
+        const x=f.x-8,y=f.y+11,glow=ctx.createRadialGradient(x,y,4,x,y,96);
+        glow.addColorStop(0,"#ffc773ab");glow.addColorStop(.5,"#eca35445");glow.addColorStop(1,"#f9ab4a00");
+        ctx.fillStyle=glow;ctx.fillRect(x-96,y-96,192,192);
+        line(ctx,[[x-9,y+3],[x+10,y-2]],"#684e40",5);
+        const flicker=fx.smooth?Math.sin(t*10)*3:0;
+        fillPoly(ctx,[[x-8,y],[x-5,y-13],[x-2,y-8],[x+2,y-22+flicker],[x+8,y-3],[x+4,y+2]],"#ee8b47");
+        fillPoly(ctx,[[x-3,y],[x+1,y-11],[x+4,y]],"#ffe7a3");
+      }
+    }
     const near=game.near();
     if(near)markSelected(ctx,near,t);
     const actors=trial?[
@@ -2832,15 +2980,25 @@ function carrying(){
 }
 
 function restOutlook(){
-  const remaining=Math.max(0,rules.DAY-game.s.elapsed);
+  const fire=game.localFire(), untilDawn=Math.max(0,rules.DAY-game.s.elapsed);
+  const remaining=fire?Math.min(fire.until-game.time,untilDawn):untilDawn;
   const after={hp:game.p.hp,hunger:game.p.hunger,thirst:game.p.thirst};
   rules.needs(after,remaining,false);
-  const loss=Math.round(game.p.hp-after.hp);
-  return "此刻睡到天亮，预计饱腹 "+Math.round(after.hunger)+"、水分 "+Math.round(after.thirst)+
-    (after.hp<=0?"，途中可能倒下。":loss?"，损失约 "+loss+" 点生命。":"。");
+  return (remaining+0.01<untilDawn?"预计火灭时醒来":"预计至次日清晨")+" · 饱腹 "+Math.round(after.hunger)+"、水分 "+Math.round(after.thirst)+(fire?"。有火的夜间睡眠恢复体力。":"。露宿会受寒、消耗体力。");
 }
 function modalData(page) {
   const s=game.s,p=game.p;
+  if(page==="bivouac"){
+    const fire=game.localFire(),night=s.elapsed>=rules.NIGHT,solid=game.canBivouac();
+    const time=night?"距天亮 "+Math.ceil(rules.DAY-s.elapsed)+" 秒":"距入夜 "+Math.ceil(rules.NIGHT-s.elapsed)+" 秒";
+    const status=fire?"营火还可燃烧 "+Math.ceil(fire.until-game.time)+" 秒":p.bag.flint?"随身有打火石":p.bag.lighter?"随身有打火机":"尚无火种。黑纹石滩能找到打火石，公共箱有时有打火机。";
+    const blocked=!solid||(!fire&&!p.bag.flint&&!p.bag.lighter);
+    return ["营火与宿营","<p>"+time+" · 暖意 "+Math.round(p.warmth)+" / 100</p><p>"+(solid?status:"吊桥和旧站无法扎营，到岛上的实地再停下。")+"</p>"+options([
+      ...["fuel","wood"].map(id=>actionButton("burn-"+id,(fire?"添火":"生火")+" · "+ITEMS[id],"随身 "+p.bag[id]+" · 可燃 "+rules.BURN+" 秒",blocked||!p.bag[id])),
+      ...(!night?[actionButton("wait-dark","在此等到入夜","再过 "+Math.ceil(rules.NIGHT-s.elapsed)+" 秒。等待照常消耗食水和燃料。",!solid)]:[]),
+      actionButton("camp-rest",fire?"在营火旁睡觉":"无火露宿到天亮",restOutlook(),!solid)
+    ])];
+  }
   if(page==="notes"){
     const tip=fieldAdvice();
     return ["行路手记","<section><h3>"+escape(tip.title)+"</h3><p>"+escape(tip.desc)+"</p></section>"+
@@ -2865,21 +3023,21 @@ function modalData(page) {
     const stock=page==="dispatch"?s.field.stock:game.near()?.stock||{};
     const available=Object.entries(stock).filter(([,n])=>n>0);
     return [page==="dispatch"?"东岗公共补给箱":"地上的物资",'<p>'+carrying()+'</p>'+
-      (available.length?options(available.map(([id,q])=>actionButton("take-"+id,"拿走一份"+ITEMS[id],"剩 "+q+" 份 · 每份 "+rules.MASS[id]/1000+" kg"+(game.canChange({[id]:1})?"":" · 随身带不下"),!game.canChange({[id]:1})))):'<p>这里已经空了。</p>')];
+      (available.length?options(available.map(([id,q])=>actionButton("take-"+id,"拿走一份"+ITEMS[id],"剩 "+q+" 份"+(page==="dispatch"&&!s.field.opened?" · 首次整理用时 50 秒":"")+" · 每份 "+rules.MASS[id]/1000+" kg"+(game.canChange({[id]:1})?"":" · 随身带不下"),!game.canChange({[id]:1})))):'<p>这里已经空了。</p>')];
   }
   if(page==="camp") {
     const price=game.craftCost();
     return ["你的营地",'<p>在这里制作、储藏物资或休息至下一日。休息会消耗一部分饱腹与水分。</p>'+options([
       actionButton("plans","打开随身图纸","粗钓竿、石刀、石斧与容器。"),
       actionButton("craft",p.spear?"木柄长矛已备好":"制作木柄长矛",itemsText(price),p.spear||!has(p.bag,price)),
-      actionButton("camp-rest","休息至下一日",restOutlook()),
+      actionButton("bivouac","营火与宿营","点火、添柴，或决定如何过夜。"),
       actionButton("storage","打开营地储物箱","保护少量储备，战败时仍留在营地。"),
       ...(p.talent==="artisan"?[actionButton("meal","领取营地口粮","木材 ×1，每日可换一次。",!p.bag.wood||s.mealDay===s.day)]:[])
     ])];
   }
   if(page==="shelter"){
     return [game.near()?.name||"宿营地",'<p>棚下能避风过夜。醒来时仍在此地，可接着走明天的路。</p>'+options([
-      actionButton("camp-rest","在这里过夜",restOutlook())
+      actionButton("bivouac","在这里扎营","查看火种、燃料和过夜预估。")
     ])];
   }
   if(page==="storage") {
@@ -2949,7 +3107,7 @@ function modalData(page) {
     '<section><h3>移动与行动</h3><p>WASD 或方向键移动。鼠标控制朝向，左键使用快捷栏当前物品。靠近黄绿标记、钓点或设施后用 E 交互。空格闪避，数字键 1 至 4 切换栏位。</p></section>'+
     '<section><h3>冲刺与精力</h3><p>移动时按住 Shift 冲刺。冲刺、攻击和闪避共用脚边的精力圈，停用片刻会自行回满。耗尽后要等整圈恢复。持续交战还会消耗体力，进食可补充体力。</p></section>'+
     '<section><h3>触控设备</h3><p>左手拖摇杆，右手点冲刺切换跑步，或点闪避、交互。轻点攻击朝面前出招，在攻击键上拖动再松手可指定方向。也可以点地面走到目标处。</p></section>'+
-    '<section><h3>进度</h3><p>按 C 查看随身图纸。一份路边落枝可做粗钓竿，每根耐久三次，每人每日可下竿两次。松树要用斧头砍。在营地休息可以推进至下一日。按 M 查阅自己的手绘地图。密林和岩壁会遮挡视线，泥地足迹能提供他人的行进方向。进度保存在当前浏览器。</p></section>'+
+    '<section><h3>进度</h3><p>按 C 查看随身图纸。一份路边落枝可做粗钓竿，每根耐久三次，每人每日可下竿两次。松树要用斧头砍。枯灌丛可捆柴，黑纹石滩可找到打火石。在岛上点「宿营」生火、添柴、睡觉；夜间有火才能睡暖。按 M 查阅自己的手绘地图。密林和岩壁会遮挡视线，泥地足迹能提供他人的行进方向。进度保存在当前浏览器。</p></section>'+
     options([actionButton("close","返回游戏"),actionButton("restart","开始新存档")])];
 }
 
@@ -2987,7 +3145,10 @@ function selectSlot(id) {
 
 function handleAction(key) {
   const beforeFlash=game.flash;
-  if(key.startsWith("make-")){
+  if(key.startsWith("burn-")){
+    if(game.fuelFire(key.slice(5)))modalReceiptId=game.receipt.id;
+    open("bivouac");
+  }else if(key.startsWith("make-")){
     if(game.make(key.slice(5)))modalReceiptId=game.receipt.id;
     open("plans");
   }else if(key.startsWith("take-")){
@@ -3011,7 +3172,8 @@ function handleAction(key) {
     switch (key) {
       case "travel-swap": if(game.trade("supplies"))close();else open("encounter");break;
       case "craft": if(game.craft())modalReceiptId=game.receipt.id;open("camp");break;
-      case "camp-rest": if(game.rest()){close();save();} break;
+      case "wait-dark": game.waitNight();open("bivouac");save();break;
+      case "camp-rest": game.rest();close();save();break;
       case "meal": game.campMeal();open("camp");break;
       case "clue": if(game.recordClue()) close();break;
       case "enter": if(game.enterTrial()){close();save();}break;
@@ -3057,25 +3219,17 @@ function updateRegion() {
 
 function fieldAdvice() {
   const s=game.s,p=game.p;
-  const reeling=game.receipt?.kind==="fish"&&game.worldClock-game.receipt.time<.9;
-  const home=world.byId.home,branch=game.branchSites.find(n=>n.region==="home"&&game.present(n));
-  const branchClue=branch?"沿营地"+world.compass(branch.x-home.x,branch.y-home.y)+"边的小径找落枝，靠近后拾取。":
-    "营地附近的落枝已被拾走。有斧头可以砍树，也可以过桥寻找另一片林地。";
-  const daytime=s.day===1&&s.elapsed<325;
-  const provisions=p.bag.food||p.stash.food;
+  if(s.day===1){
+    const fire=game.localFire(),night=s.elapsed>=rules.NIGHT;
+    const title=night?(fire?"火边可以睡了":"夜风开始夺走暖意"):s.elapsed>=rules.DUSK?"暮色已到":"看看小径两侧";
+    const desc=night?(fire?"点暖意条上方的宿营，可添柴或睡觉。":"点宿营生火。火种配干柴或木材；没备齐也可以露宿。"):s.elapsed>=rules.DUSK?"日光正在变短。一束柴可燃 70 秒，石滩里的打火石可以点火。":"干枯灌丛能捆柴，黑纹石滩有火种。一路留意落枝和水声，电台另标出了东岗。";
+    return {goals:[[false,title,desc]],next:0,title,desc,iconIndex:night?0:6,action:night?null:"move"};
+  }
+  const nearNight=s.elapsed>=rules.DUSK;
   const foodAdvice=p.bag.food?"随身有口粮，可以现在吃一份。":p.stash.food?"营地储物箱里有口粮，取出来吃一份。":
     p.bag.rod&&s.casts<CAST_LIMIT?"今天还有钓次，去池边试钓。也可以带石刀分解新鲜的猎物。":"留意新鲜猎物。分解需要石刀，木材和碎石各一份。也可以找人换口粮。";
-  const firstMeal=s.field.otherFood?[[true,"取得第一份口粮","",6]]:[
-    [s.field.madeRod||p.bag.wood>0,"沿小径找一根风折落枝",branchClue,6,"move"],
-    [s.field.madeRod,"做一根粗钓竿","打开随身图纸，用一份木材制竿，在哪里都能做。",6,"plans"],
-    [s.fished>1||s.fished>0&&!reeling,"完成第一次垂钓","营地西南的小径通往苔岸池。靠近池边交互。",1]
-  ];
-  const goals=[...firstMeal,
-    [s.field.drank,"去泉边喝水","营地向西偏南有石缝泉。空手也能喝，有水壶还能带走。",1],
-
-    [!daytime,provisions?"为今晚留点补给":"留一份今晚的口粮",provisions?
-      "把口粮留到饿时。想远行可以备水、腾出携带位置。东岗补给的位置在地图上。":foodAdvice,6],
-    [s.day>=2,"决定在哪里过夜","看好饱腹和水分再休息。可以回家，也可以继续赶路到野外棚屋。",0],
+  const goals=[
+    [!nearNight||!!game.localFire(),"留意天色","备好燃料；靠近营火休息可以恢复体力。",0],
     [s.trial.cleared,"选择今天的去向","可以留在附近钓鱼、狩猎或做工具。若想远行，北望断层还有一座待修的观风台。",7],
     [s.trial.claimed,"选一项长期天赋","成长会保留。在物资与天赋面板可以查看。"]
   ];
@@ -3125,7 +3279,9 @@ function showResult(){
 
 function hud() {
   const s=game.s,p=game.p;
-  $("phase").textContent="第 "+s.day+" 日 · "+(s.elapsed<110?"晨间":s.elapsed<325?"日间":s.elapsed<410?"暮色":"夜间");
+  $("phase").textContent="第 "+s.day+" 日 · "+(s.elapsed<110?"晨间":s.elapsed<rules.DUSK?"日间":s.elapsed<rules.NIGHT?"暮色":"夜间");
+  const night=s.elapsed>=rules.NIGHT;
+  $("sky-clock").textContent=(night?"天亮":s.elapsed>=rules.DUSK?"暮色":"入夜")+" "+Math.ceil((night?rules.DAY:rules.NIGHT)-s.elapsed)+"s";
   $("population").textContent="区域幸存者 "+(s.npcs.length+1);
   $("cast-count").textContent="今日钓次 "+(CAST_LIMIT-s.casts)+" / "+CAST_LIMIT;
   const isTrial=s.zone==="trial";
@@ -3133,18 +3289,19 @@ function hud() {
   $("location").textContent=isTrial?"旧补给站":region?.name||"跨屿吊桥";
   $("location-note").textContent=isTrial?"区域秘境":region?world.BIOMES[region.biome].name:"云海";
   $("atlas").disabled=isTrial;
-  for(const [field,value] of [["hp",p.hp],["food",p.hunger],["water",p.thirst],["stamina",p.stamina]]){
+  for(const [field,value] of [["hp",p.hp],["food",p.hunger],["water",p.thirst],["stamina",p.stamina],["warmth",p.warmth]]){
     $(field).value=Math.round(value);
     $(field+"-value").textContent=Math.round(value);
   }
   const node=game.near();
-  const actionLabel={dispatch:"查看补给",pile:"拾回",corpse:"分解",branch:"拾落枝",pool:p.bag.rod?"垂钓":"查看钓点",wood:"砍树",stone:"采集",food:"采集",water:"取水",scrap:"采矿",camp:"整备",shelter:"过夜",trade:"交谈",gate:"查看秘境",cache:"争取物资",exit:"回主岛",relay:"接通机组",station:"调查",person:"交谈",track:"辨认足迹"};
+  const actionLabel={brushwood:"捆柴 · 54秒",flint:"找火石 · 42秒",dispatch:"查看补给",pile:"拾回",corpse:"分解",branch:"拾枝 · 30秒",pool:p.bag.rod?"下竿 · 64秒":"查看钓点",wood:"砍树",stone:"采集",food:"采集",water:"取水",scrap:"采矿",camp:"整备",shelter:"过夜",trade:"交谈",gate:"查看秘境",cache:"争取物资",exit:"回主岛",relay:"接通机组",station:"调查",person:"交谈",track:"辨认足迹"};
   $("interact").disabled=!node;
   $("interact-label").textContent=node?.kind==="pool"&&s.casts>=CAST_LIMIT?"查看钓次":node?actionLabel[node.kind]:"交互";
   $("nearby").textContent=node?node.name:"暂无可交互目标";
   $("map-context").textContent=node?.kind==="pool"?(game.clue(node.id)||"今日余竿 "+(CAST_LIMIT-s.casts)+" / "+CAST_LIMIT):isTrial?
     (s.trial.cleared?"观风台已修复":s.trial.relayOn?"东侧观风台已供电":"先到南侧接通机组"):
     (node?.kind==="scrap"&&s.gathered[node.id]?.count>=2?"矿坑已空 · 明日再探":
+      region?.nodes.some(n=>n.kind==="water"&&Math.hypot(p.x-n.x,p.y-n.y)<380)?"附近石缝间传来水声":
       region&&Math.hypot(p.x-region.x,p.y-region.y)<220?
         region.neighbors.map(n=>world.compass(n.x-region.x,n.y-region.y)+"往"+n.name).join("　·　"):
         (region?"沿土径寻找岔路和水源":"沿桥前行可抵达另一处岛岸"));
@@ -3255,6 +3412,7 @@ $("help").addEventListener("click",()=>open("help"));
 $("plans").addEventListener("click",()=>open("plans"));
 $("current-goal").addEventListener("click",e=>{if(e.target.closest("[data-goal-plans]"))open("plans");});
 $("journal").addEventListener("click",()=>open("journal"));
+$("bivouac").addEventListener("click",()=>open("bivouac"));
 $("notes").addEventListener("click",()=>open("notes"));
 $("news-tab").addEventListener("click",()=>pickRegion("news"));
 $("rank-tab").addEventListener("click",()=>pickRegion("rank"));
