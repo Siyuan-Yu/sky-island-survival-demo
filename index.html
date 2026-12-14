@@ -110,7 +110,7 @@ progress::-moz-progress-bar { background: var(--bar); border-radius: 9px; }
 .energy-ring {
   --sweep:360deg; --energy:#95e571;
   position:absolute; width:25px; height:25px; border-radius:50%; pointer-events:none;
-  transform:translate(11px,-2px); opacity:.7; transition:opacity .22s ease-out;
+  transform:translate(11px,-2px); opacity:0; transition:opacity .22s ease-out;
   background:conic-gradient(from 0deg,var(--energy) 0deg var(--sweep),#24372e var(--sweep) 360deg);
   border:2px solid #22352e; box-shadow:0 1px 4px #152d25a8;
 }
@@ -319,7 +319,7 @@ body { background:repeating-linear-gradient(114deg,#e5e0bc 0 2px,#e3deba 2px 5px
 }
 
 .fire-clock {pointer-events:auto;cursor:pointer;min-height:32px;border:1px solid #9e8b60;background:#363628;color:#ffdc9c;border-radius:5px;font:inherit;font-size:.76rem;padding:2px 5px;}
-.vital.warmth progress {accent-color:#e3a062;}
+.vital.warmth {--bar:#e3a062;color:#f2dbbb;}
 @media(pointer:coarse){.fire-clock{min-height:40px;}}
 /* Keep the playfield and controls together in native and in-page fullscreen. */
 html.game-full { overflow:hidden;overscroll-behavior:none; }
@@ -369,6 +369,50 @@ html.game-full { overflow:hidden;overscroll-behavior:none; }
 .game-full #placement-bar {bottom:24%;}
 @media(pointer:coarse){#placement-bar button{min-height:40px;}}
 
+/* In-world feedback stays out of the touch and pointer hit areas. */
+#fire-supply {color:#eed5a1;font-size:.76rem;text-align:center;font-variant-numeric:tabular-nums;}
+#work-status {--bar:#ecd098;position:absolute;pointer-events:none;transform:translate(-50%,-100%);
+  padding:6px 10px;min-width:124px;white-space:nowrap;color:#ffefc8;background:#1b302df2;
+  border:1px solid #d8c596a8;border-radius:7px;box-shadow:0 2px 5px #19221d40;
+  text-align:center;font-size:.8rem;}
+#work-status progress {display:block;margin-top:4px;height:4px;}
+.action-buttons button:active:enabled {transform:translateY(1px);filter:brightness(1.23);}
+.action-buttons .recovering {opacity:.62;}
+.nearby-info.empty .small-label,.game-full .nearby-info.empty {display:none;}
+@media(max-width:650px) and (orientation:portrait){
+  html:not(.game-full) #map {aspect-ratio:1.1;}
+}
+@media(max-width:700px),(max-height:500px){
+  #fire-supply {font-size:.68rem;}
+  #work-status {font-size:.74rem;padding:4px 7px;}
+  #scene-result[data-kind="gather"] small {display:none;}
+  #scene-result .result-items {margin-top:2px;}
+  .game-full #scene-result {max-width:44%;bottom:calc(var(--bottom) + 90px);}
+  .game-full .toast {left:50%;top:5px;max-width:50%;width:max-content;font-size:.77rem;padding:6px 8px;}
+}
+@media(max-width:530px){
+  .game-full #scene-result {bottom:calc(var(--bottom) + 176px);max-width:80%;}
+  .game-full .toast {left:auto;right:5px;transform:none;top:50px;max-width:57%;}
+}
+
+#dodge.urgent {border-color:#ffcf9e;background:#893e2d;color:#fff7dc;box-shadow:0 0 0 2px #ffc79599;}
+@media (pointer:coarse), (max-width:650px){
+  .vitals .fire-clock {font-size:.7rem;min-height:32px;padding:2px 3px;}
+  .vitals .fire-clock kbd {display:none;}
+  .vitals {gap:2px;}
+  #scene-result {padding:5px 8px;}
+  #scene-result strong {font-size:.78rem;}
+  #scene-result small,#scene-result .result-items span {font-size:.72rem;}
+  #scene-result[data-kind="gather"] .result-items {display:none;}
+}
+
+.vital.low {--bar:#ef855e;color:#ffb396;}
+@media(prefers-reduced-motion:no-preference){
+  .vital progress::-webkit-progress-value {transition:width .22s ease-out;}
+}
+.nearby-info.urgent .small-label {display:none;}
+.nearby-info.urgent #nearby {color:#ffcc9f;}
+
 </style>
 </head>
 <body>
@@ -400,12 +444,14 @@ html.game-full { overflow:hidden;overscroll-behavior:none; }
           <div id="energy-ring" class="energy-ring" role="meter" aria-label="瞬时精力" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div>
           <div class="vitals" aria-label="角色状态"><div class="survivor-heading"><img id="portrait" src="data:image/webp;base64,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" alt="" width="36" height="36"><strong>你的状态</strong></div>
             <button type="button" class="fire-clock" id="build" title="选择建造图纸（B）"><span id="sky-clock">晨光</span> · 建造 <kbd>B</kbd></button>
+            <div id="fire-supply"></div>
             <div class="vital health"><span>生命</span><progress id="hp" value="100" max="100"></progress><b id="hp-value"></b></div>
             <div class="vital food"><span>饱腹</span><progress id="food" value="100" max="100"></progress><b id="food-value"></b></div>
             <div class="vital water"><span>水分</span><progress id="water" value="100" max="100"></progress><b id="water-value"></b></div>
             <div class="vital warmth"><span>暖意</span><progress id="warmth" value="82" max="100"></progress><b id="warmth-value"></b></div>
           </div>
           <div class="map-note"><span class="map-note-icon" aria-hidden="true">◈</span><span id="map-context">在各钓池间选择路线</span></div>
+          <div id="work-status" role="status" hidden><strong></strong><progress aria-label="动作进度" max="1"></progress></div>
           <div id="scene-result" class="result-card" role="status" aria-live="polite" hidden></div>
           <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
         </div>
@@ -792,6 +838,14 @@ const CAST_LIMIT = 2;
 const WALK_SPEED=205, SPRINT_SPEED=335;
 const ENERGY={max:100,sprintPerSecond:40,dodge:35,delay:.7,recovery:32};
 const INPUT_BUFFER=.12;
+// Animation time in seconds. WORK specifies the separate cost on the island clock.
+const FIELD_ACTIONS={
+  branch:["拾起落枝",.64], flint:["寻找打火石",.88], brushwood:["捆扎干柴",1.02],
+  pool:["垂钓",1.38], wood:["砍树",.92], stone:["收集碎石",.67],
+  food:["摘取果实",.64], scrap:["采掘云铁",.9], corpse:["分解猎物",1.04]
+};
+const ENEMY_ATTACK={boar:{radius:58,duration:.8},guard:{radius:66,duration:.66}};
+const MELEE_COS=.43;
 const MELEE={fist:{reach:43,damage:19,energy:30},club:{reach:78,damage:23,energy:30},spear:{reach:119,damage:34,energy:42}};
 const world=typeof module!=="undefined"&&module.exports?require("./world"):root.IslandWorld;
 const rules=typeof module!=="undefined"&&module.exports?require("./survival"):root.SurvivalRules;
@@ -904,6 +958,9 @@ class Game {
     this.revision = 0;
     this.worldClock = 0;
     this.touch = null;
+    this.focusNode=null;
+    this.fieldAction=null;
+    this.aimPreview=null;
     this.pendingAction=null;
     this.effects=[];
     this.effectId=0;
@@ -1175,6 +1232,7 @@ class Game {
     if (p.cooldown>0||p.dodge>0) return false;
     const weapon=this.weapon(slot);
     if(!this.spendEnergy(MELEE[weapon].energy))return false;
+    this.cancelFieldAction("");
     p.swingWeapon=weapon;
     p.attack=slot===2?.20:.16;
     p.cooldown=slot===2?.60:.47;
@@ -1188,6 +1246,7 @@ class Game {
     const p=this.p;
     const cost=p.talent==="steady"?ENERGY.dodge/2:ENERGY.dodge;
     if(p.dodge>0||p.attack>0||!this.spendEnergy(cost))return false;
+    this.cancelFieldAction("");
     p.facing=angle;p.dodge=.21;
     p.attack=0;
     return true;
@@ -1209,9 +1268,24 @@ class Game {
     return roll>.84?{wood:1}:{stone:1};
   }
 
+  // A deliberate tap wins over a second, slightly closer object only while in reach.
+  accessible(node){
+    if(!node||!this.present(node)||!this.canSee(node))return false;
+    if(node.kind==="person")return this.s.zone==="island"&&this.s.npcs.includes(node.person)&&!node.person.down;
+    if(node.kind==="corpse")return this.s.zone==="island"&&this.s.field.beasts.some(b=>b.id===node.id&&b.down&&!b.removed);
+    if(node.kind==="pile")return this.s.field.drops.includes(node)&&node.zone===this.s.zone;
+    return this.nodes.includes(node)&&!(node.kind==="cache"&&this.s.cacheDay===this.s.day);
+  }
+
+  inReach(node){
+    const reach={pool:86,corpse:58,pile:52,person:54}[node.kind]||67;
+    return distance(this.p,node)<=reach&&this.accessible(node);
+  }
+
   near() {
     const p=this.p;
     const f=this.s.field;
+    if(this.focusNode&&this.inReach(this.focusNode))return this.focusNode;
     const loose=f.drops.filter(n=>n.zone===this.s.zone&&distance(p,n)<52&&this.canSee(n));
     const corpses=this.s.zone==="island"?f.beasts.filter(b=>b.down&&!b.removed&&distance(p,b)<58&&this.canSee(b)):[];
     if(corpses.length)return {...corpses[0],kind:"corpse",name:corpses[0].name+"尸体"};
@@ -1219,8 +1293,8 @@ class Game {
       n.kind==="cache"&&this.s.cacheDay===this.s.day
     )).map(n=>({n,d:distance(p,n)}));
     candidates.sort((a,b)=>a.d-b.d);
-    const best=candidates[0];
-    if (best&&best.d<=(best.n.kind==="pool"?86:67))return best.n;
+    const best=candidates.find(({n,d})=>d<=(n.kind==="pool"?86:67));
+    if(best)return best.n;
     if(this.s.zone!=="island")return null;
     const person=this.s.npcs.find(n=>!n.down&&n.id!==4&&distance(p,n)<54&&this.canSee(n));
     if(person)return {id:"npc-"+person.id,kind:"person",name:person.name,x:person.x,y:person.y,person};
@@ -1228,15 +1302,21 @@ class Game {
     return track?{...track,id:"track",kind:"track",name:"泥地上的足迹"}:null;
   }
 
-  fish(node) {
-    if(!this.p.bag.rod||!this.p.rodUses)return this.deny("还没有钓竿。捡一份落枝，在随身图纸里制作粗钓竿。");
-    if (this.s.casts>=CAST_LIMIT) { this.alert("今天已用完两次垂钓。可以去找水源、做工具，明天再来。"); return false; }
+  fishingIssue(){
+    if(this.s.casts>=CAST_LIMIT)return "今天已用完两次垂钓，明天再来。";
+    if(!this.p.bag.rod||!this.p.rodUses)return "还缺钓竿。用一份木材在「图纸」里制作粗钓竿。";
+    return "";
+  }
+
+  fish(node,elapsed=0) {
+    const issue=this.fishingIssue();
+    if(issue)return this.deny(issue);
     this.s.casts++;
     this.s.fished++;
     const reward=this.fishReward(node.id);
     const broken=--this.p.rodUses===0;
     if(broken)this.p.bag.rod=0;
-    const finished=this.work("fish");
+    const finished=this.work("fish",elapsed);
     if(!finished)return false;
     const carried=this.canChange(reward);
     if(carried)changeBag(this.p.bag,reward);else this.dropStock(reward);
@@ -1247,36 +1327,33 @@ class Game {
     return this.report("fish",node,result,(broken?"钓竿已折断":"钓竿耐久 "+this.p.rodUses+"/"+ROD_LIFE)+" · 今日剩 "+(CAST_LIMIT-this.s.casts)+" 次"+(carried?"":" · 带不下，钓获放在脚边"),carried?reward:{},"在"+node.name+"钓到 "+catchName+"。");
   }
 
-  gather(node) {
+  gather(node,elapsed=0) {
     if(node.kind==="water")return this.spring(true);
+    const issue=this.harvestIssue(node);
+    if(issue)return this.deny(issue);
     if(node.kind==="brushwood"||node.kind==="flint"){
       const fuel=node.kind==="brushwood", id=fuel?"fuel":"flint";
-      if(!this.present(node)||!this.fits({[id]:1}))return false;
-      if(!this.work(node.kind))return false;
+      if(!this.present(node))return false;
+      if(!this.work(node.kind,elapsed))return false;
       this.s.field.forage[node.id]={until:this.s.day+3};
       this.p.bag[id]++;
       return this.report("gather",node,fuel?"捆好一束干柴":"找到打火石",fuel?"可燃 70 秒 · 此处已捡净，林缘和避风倒木还能找柴":"建一堆篝火需要木材 ×3、打火石 ×1",{[id]:1});
     }
-    if(node.kind==="wood"&&!this.p.bag.axe)return this.deny("这棵树要用斧头砍。留意小径上的风折落枝。");
-    if(node.kind==="food"&&this.s.day<=1)return this.deny("果子还是青的，今天没法吃。");
     if(node.kind==="branch"){
-      if(!this.present(node)||!this.fits({wood:1}))return false;
-      if(!this.work("branch"))return false;
+      if(!this.present(node))return false;
+      if(!this.work("branch",elapsed))return false;
       if(!this.present(node))return this.deny("这处落枝已被附近的幸存者取走。");
       this.p.bag.wood++;this.s.field.branches[node.id]=this.s.day+3;this.s.harvests++;
-      return this.report("gather",node,"拾起一根落枝","可送到篝火工地，也可按 C 制作工具。",{wood:1});
+      return this.report("gather",node,"拾起一根落枝","可送到篝火工地，或在「图纸」里制作工具。",{wood:1});
     }
     const state=this.s.gathered[node.id]||{day:this.s.day,count:0};
     if (state.day!==this.s.day) { state.day=this.s.day; state.count=0; }
-    if (state.count>=2) { this.alert(state.lastNpc?"矿坑里只剩新凿痕。今天的云铁已被取完。":"此处的可采资源今天已采完。明日再来。"); return false; }
-    const base=["wood","stone","water"].includes(node.kind)?2:1;
-    const extra=this.p.talent==="path"&&["stone","wood"].includes(node.kind)?1:0;
-    if(!this.fits({[node.kind]:base+extra}))return false;
-    this.p.bag[node.kind]+=base+extra;
+    const amount=this.yieldCount(node);
+    this.p.bag[node.kind]+=amount;
     state.count++; state.lastNpc=false;
     this.s.gathered[node.id]=state;
     this.s.harvests++;
-    return this.report("gather",node,node.name+" · "+(node.kind==="water"?"取水":"采集"),state.count===2?"此处已采完，明日恢复":"此处今日还可采 1 次",{[node.kind]:base+extra});
+    return this.report("gather",node,node.name+" · 采集",state.count===2?"此处已采完，明日恢复":"此处今日还可采 1 次",{[node.kind]:amount});
   }
 
   tradeCost(kind) {
@@ -1365,6 +1442,67 @@ class Game {
     this.p.bag.scrap++;
     this.p.bag.food++;
     return this.report("cache",this.p,"取得公共物资","物资已放入背包",{scrap:1,food:1});
+  }
+
+  // Browser input starts an interruptible gesture. The existing interaction
+  // methods remain the single place that settles time, durability and rewards.
+  beginInteraction(){
+    if(this.fieldAction||this.buildingSite)return null;
+    const n=this.near(),action=FIELD_ACTIONS[n?.kind];
+    if(!action)return this.interact();
+    if(this.p.attack>0||this.p.dodge>0){this.alert("动作结束后再试。");return null;}
+    const issue=n.kind==="pool"?this.fishingIssue():this.harvestIssue(n);
+    if(issue){this.alert(issue);return null;}
+    this.touch=null;this.pendingAction=null;
+    const [label,duration]=action;
+    const kind=n.kind==="pool"?"fish":"gather";
+    const cost=rules.WORK[kind==="fish"?"fish":n.kind]||0;
+    this.p.facing=Math.atan2(n.y-this.p.y,n.x-this.p.x);
+    this.fieldAction={node:n,kind,label,duration,cost,time:this.worldClock,zone:this.s.zone,
+      x:n.x,y:n.y,fromX:this.p.x,fromY:this.p.y};
+    this.flash=null;
+    return null;
+  }
+
+  yieldCount(node){
+    if(node.kind==="corpse")return node.type==="boar"?2:1;
+    return ["wood","stone"].includes(node.kind)?2+Number(this.p.talent==="path"):1;
+  }
+
+  harvestIssue(node){
+    if(node.kind==="wood"&&!this.p.bag.axe)return "砍树需要石斧。留意小径上的风折落枝。";
+    if(node.kind==="food"&&this.s.day<=1)return "果子还是青的，今天没法吃。";
+    if(node.kind==="corpse"&&!this.p.bag.knife)return "分解需要石刀。用一份木材和一份碎石制作。";
+    const state=this.s.gathered[node.id];
+    if(state?.day===this.s.day&&state.count>=2)return state.lastNpc?"矿坑里只剩新凿痕。今天的云铁已被取完。":"此处的资源今天已采完，明日再来。";
+    const item={branch:"wood",brushwood:"fuel",corpse:"food"}[node.kind]||node.kind;
+    const amount=this.yieldCount(node);
+    const bag={...this.p.bag,[item]:this.p.bag[item]+amount};
+    return rules.issue(bag,this.p.spear);
+  }
+
+  cancelFieldAction(message="动作已取消"){
+    if(!this.fieldAction)return;
+    this.fieldAction=null;
+    if(message)this.alert(message);
+  }
+
+  updateFieldAction(interrupted){
+    const task=this.fieldAction;
+    if(!task)return;
+    if(interrupted){this.cancelFieldAction("受到伤害，动作中断");return;}
+    if(!this.inReach(task.node)){this.cancelFieldAction("目标已离开或被拾走");return;}
+    const elapsed=this.worldClock-task.time;
+    if(elapsed<task.duration)return;
+    this.fieldAction=null;
+    const previous=this.receipt;
+    if(task.kind==="fish")this.fish(task.node,elapsed);
+    else if(task.node.kind==="corpse")this.butcher(task.node);
+    else this.gather(task.node,elapsed);
+    if(this.receipt!==previous&&this.receipt?.kind===task.kind){
+      this.receipt.performed=true;
+      this.receipt.cost=task.cost;
+    }
   }
 
   interact() {
@@ -1464,7 +1602,7 @@ class Game {
     const name=rules.BUILDINGS[project].name+"工地";
     const site={id:"build-"+this.s.field.nextStructure++,kind:"site",project,name,x,y,delivered:{},work:0};
     this.s.field.structures.push(site);this.fieldNodes.push(site);this.s.landmarks[site.id]=true;
-    this.report("craft",site,"已标出"+name,"靠近按 E 交材料，可分几趟搬来。");
+    this.report("craft",site,"已标出"+name,"点工地交材料，可分几趟搬来。");
     return site;
   }
 
@@ -1478,6 +1616,7 @@ class Game {
     }
     if(has(site.delivered,plan.cost)){
       this.buildingSite=site;
+      this.p.facing=Math.atan2(site.y-this.p.y,site.x-this.p.x);
       return this.report("craft",site,"开始搭建"+plan.name,"留在工地施工，移动会暂停。",paid);
     }
     if(Object.keys(paid).length)return this.report("gather",site,"材料已送到工地","剩余材料可以再搬来。",paid);
@@ -1498,7 +1637,11 @@ class Game {
   buildTick(dt,interrupted){
     const site=this.buildingSite;
     if(!site)return;
-    if(interrupted||this.s.zone!=="island"||distance(this.p,site)>67){this.buildingSite=null;return;}
+    if(interrupted||this.s.zone!=="island"||distance(this.p,site)>67){
+      this.buildingSite=null;
+      this.alert("施工暂停，进度已保留。回到工地可继续。");
+      return;
+    }
     const plan=rules.BUILDINGS[site.project];
     site.work=Math.min(plan.work,site.work+dt);this.revision++;
     if(site.work<plan.work)return;
@@ -1507,7 +1650,7 @@ class Game {
     if(site.kind==="hearth"){site.primed=true;site.until=0;}
     else{site.stock=rules.empty();site.rodUses=0;}
     delete site.project;delete site.delivered;delete site.work;
-    this.report("craft",site,plan.name+"建好了",site.kind==="hearth"?"靠近按 E 点燃。已掌握木箱图纸。":"靠近按 E 存取物资。");
+    this.report("craft",site,plan.name+"建好了",site.kind==="hearth"?"点篝火即可生火。已掌握木箱图纸。":"靠近按 E 存取物资。");
   }
 
   localHearth(){
@@ -1524,6 +1667,22 @@ class Game {
   localFire(){
     const hearth=this.localHearth();
     return hearth&&hearth.until>this.time?hearth:null;
+  }
+
+  // Step to the edge after lighting a hearth underfoot. Keep a clear path away.
+  clearFlames(fire,dt){
+    const p=this.p,dx=p.x-fire.x,dy=p.y-fire.y;
+    const d=Math.hypot(dx,dy);
+    if(d>=32||p.dodge>0)return;
+    const dir=d<1?0:Math.atan2(dy,dx);
+    for(const offset of [0,Math.PI/2,-Math.PI/2,Math.PI]){
+      const dirX=Math.cos(dir+offset),dirY=Math.sin(dir+offset);
+      const step=Math.min(32-d,200*dt);
+      if(!walkable(p.x+step*dirX,p.y+step*dirY,this.s.zone))continue;
+      this.moveActor(p,dirX,dirY,step,1);
+      if(!p.attack)p.facing=Math.atan2(fire.y-p.y,fire.x-p.x);
+      break;
+    }
   }
 
   sight(){
@@ -1546,8 +1705,8 @@ class Game {
     return this.report("campfire",hearth,burning?"添柴完成":"篝火重新点燃",ITEMS[id]+"可燃 "+rules.BURN+" 秒。",{[id]:-1});
   }
 
-  work(kind){
-    return this.advanceTime(rules.WORK[kind]);
+  work(kind,elapsed=0){
+    return this.advanceTime(Math.max(0,rules.WORK[kind]-elapsed));
   }
 
   // Advance deliberate work and rest through the same needs, cold, fuel and day boundaries as walking.
@@ -1585,12 +1744,14 @@ class Game {
     const fire=this.near();
     if(fire?.kind!=="hearth"||fire.until<=this.time||this.s.elapsed<rules.NIGHT)
       return this.deny("入夜后才能在燃烧的篝火旁睡下。");
-    const start=this.s.day;
+    const start=this.s.day,food=Math.round(this.p.hunger),water=Math.round(this.p.thirst);
     this.s.field.lastRest=fire.id;
     if(!this.advanceTime(Math.min(DAY-this.s.elapsed,fire.until-this.time)))return false;
-    const dawn=this.s.day>start;
-    return this.report(dawn?"dawn":"campfire",fire,dawn?"第 "+this.s.day+" 日 · 天亮了":"火灭了，你醒来了",
-      "火边休息 · 暖意 "+Math.round(this.p.warmth)+(dawn?"":" · 可添柴复燃"));
+    const detail="暖意 "+Math.round(this.p.warmth)+" · 饱腹 "+food+" → "+Math.round(this.p.hunger)+
+      " · 水分 "+water+" → "+Math.round(this.p.thirst);
+    // dawn() already announced the new day at the player's feet.
+    if(this.s.day>start){this.receipt.detail=detail;return true;}
+    return this.report("campfire",fire,"火灭了，你醒来了",detail+" · 可添柴复燃");
   }
 
   dawn() {
@@ -1626,7 +1787,7 @@ class Game {
     Object.assign(this.p,{x,y,attack:0,dodge:0,cooldown:0});
     this.s.zone=zone;
     this.buildingSite=null;this.placement=null;
-    this.touch=null;
+    this.touch=null;this.focusNode=null;this.fieldAction=null;this.aimPreview=null;
     this.effects=[];
     this.lastSurvey=null;
     this.survey();
@@ -1688,11 +1849,32 @@ class Game {
     return this.tell("你因"+cause+"倒下，在"+(last?"上次休息的篝火旁":"云岬岔路")+"醒来，损失至多一份随身口粮。");
   }
 
-  swing() {
+  inCombat(){
+    return this.p.attack>0||this.p.dodge>0||this.aimPreview!=null||!!this.threat()||
+      this.effects.some(e=>e.zone===this.s.zone&&(e.kind==="hit"||e.kind==="swing")&&this.worldClock-e.time<.78);
+  }
+
+  threat(){
+    const enemy=this.enemy();
+    const ready=a=>a&&!a.down&&a.windup>0&&this.canSee(a)&&
+      distance(a,this.p)<=ENEMY_ATTACK[a.type==="boar"?"boar":"guard"].radius;
+    if(ready(enemy))return enemy;
+    if(this.s.zone==="island")return this.s.field.beasts.find(ready);
+  }
+
+  meleeTarget(angle,reach,assist=false){
     const p=this.p,candidates=this.s.zone==="trial"?[this.s.trial.guard]:[...this.s.field.beasts,this.s.npcs[3]];
-    const target=candidates.filter(a=>!a.down&&distance(p,a)<=p.attackRange&&this.canSee(a)&&
-      Math.cos(Math.atan2(a.y-p.y,a.x-p.x)-p.aimAngle)>=.43).sort((a,b)=>distance(p,a)-distance(p,b))[0];
-    this.effect("swing",p,"",{weapon:p.swingWeapon,angle:p.aimAngle,reach:p.attackRange});
+    const inFront=a=>Math.cos(Math.atan2(a.y-p.y,a.x-p.x)-angle)>=MELEE_COS;
+    const nearby=candidates.filter(a=>!a.down&&distance(p,a)<=reach&&this.canSee(a))
+      .sort((a,b)=>distance(p,a)-distance(p,b));
+    if(!assist)return nearby.find(inFront);
+    // A tap can turn toward a close threat. Never steer it toward a neutral survivor.
+    return nearby.find(a=>a.type==="boar"||a===this.enemy())||nearby.find(a=>a.type&&inFront(a));
+  }
+
+  swing() {
+    const p=this.p,target=this.meleeTarget(p.aimAngle,p.attackRange);
+    this.effect("swing",p,"",{weapon:p.swingWeapon,angle:p.aimAngle,reach:p.attackRange,connected:!!target});
     if(!target)return;
     if (this.s.zone==="island"&&!target.type) {
       target.relation=-3;
@@ -1701,10 +1883,7 @@ class Game {
     const damage=MELEE[p.swingWeapon].damage;
     target.hp-=damage;
     this.effect("hit",target,"−"+damage,{onPlayer:false,actor:target});
-    if (target.hp>0) {
-      this.alert("命中，剩余生命 "+Math.ceil(target.hp)+"。");
-      return;
-    }
+    if(target.hp>0)return;
     target.down=true; target.windup=0;
     if(target.type){
       target.diedAt=this.time;
@@ -1732,7 +1911,7 @@ class Game {
       enemy.windup=Math.max(0,enemy.windup-dt);
       if (enemy.windup===0) {
         enemy.cooldown=1.15;
-        if (d<=66&&p.dodge===0&&this.canSee(enemy)) {
+        if (d<=ENEMY_ATTACK.guard.radius&&p.dodge===0&&this.canSee(enemy)) {
           p.hp-=trial?18:16;
           this.effect("hit",p,"−"+(trial?18:16),{onPlayer:true,actor:p});
           this.alert(trial?"被巡守机关击中。":"被砾舟击中。");
@@ -1742,14 +1921,14 @@ class Game {
     }
     if (d>185||!this.canSee(enemy)) return;
     if (d>47) this.moveActor(enemy,(p.x-enemy.x)/d,(p.y-enemy.y)/d,trial?81:92,dt);
-    else if (enemy.cooldown===0) enemy.windup=.66;
+    else if (enemy.cooldown===0) enemy.windup=ENEMY_ATTACK.guard.duration;
   }
 
   butcher(node){
     const b=this.s.field.beasts.find(a=>a.id===node.id);
     if(!b?.down||b.removed||this.time-b.diedAt>=CORPSE_LIFE)return this.deny("尸体已经腐坏。");
     if(!this.p.bag.knife)return this.deny("需要石刀分解。随身图纸需要一份木材、一份碎石。");
-    const amount=b.type==="boar"?2:1;
+    const amount=this.yieldCount({kind:"corpse",type:b.type});
     if(!this.fits({food:amount}))return false;
     b.removed=true;this.p.bag.food+=amount;this.s.field.otherFood=true;
     return this.report("gather",b,"分解"+b.name,"取下可食用的肉。",{food:amount});
@@ -1777,14 +1956,14 @@ class Game {
         b.windup=Math.max(0,b.windup-dt);
         if(!b.windup){
           b.cooldown=2.2;
-          if(d<58&&p.dodge<=0&&this.canSee(b)){
+          if(d<ENEMY_ATTACK.boar.radius&&p.dodge<=0&&this.canSee(b)){
             p.hp-=12;this.effect("hit",p,"−12",{onPlayer:true,actor:p});this.alert("幼野猪顶了你一下。");
           }
         }
       }else if(b.type==="hare"&&d<84&&d>0&&homeDist<170&&this.canSee(b)){
         this.moveActor(b,-dx/d,-dy/d,79,dt);
       }else if(b.type==="boar"&&d<(this.s.day<=7?72:100)&&homeDist<110&&this.canSee(b)){
-        if(d<44){if(!b.cooldown)b.windup=.8;}
+        if(d<=MELEE.fist.reach){if(!b.cooldown)b.windup=ENEMY_ATTACK.boar.duration;}
         else this.moveActor(b,dx/d,dy/d,49,dt);
       }else if(homeDist>4&&d>110){
         this.moveActor(b,(b.homeX-b.x)/homeDist,(b.homeY-b.y)/homeDist,27,dt);
@@ -1933,10 +2112,16 @@ class Game {
     const {dx=0,dy=0,aim}=input;
     dt=clamp(dt,0,.055);
     this.worldClock+=dt;
-    const startElapsed=s.elapsed,heated=!!this.localFire(),startHp=p.hp;
+    const startElapsed=s.elapsed,fire=this.localFire(),startHp=p.hp;
     s.elapsed+=dt;
     if (p.dodge<=0&&input.manualAim&&aim&&distance(p,aim)>8) p.facing=Math.atan2(aim.y-p.y,aim.x-p.x);
     const moveSize=Math.hypot(dx,dy);
+    if(moveSize>0)this.cancelFieldAction();
+    if(this.focusNode?.kind==="person"){
+      const {x,y}=this.focusNode.person;
+      Object.assign(this.focusNode,{x,y});
+    }
+    if(this.focusNode&&!this.inReach(this.focusNode))this.focusNode=null;
     this.sprinting=false;
     if (p.dodge>0) this.moveActor(p,Math.cos(p.facing),Math.sin(p.facing),498,Math.min(dt,p.dodge));
     else if (moveSize>0) {
@@ -1951,18 +2136,20 @@ class Game {
         this.drainEnergy(ENERGY.sprintPerSecond*moved/SPRINT_SPEED);
       }
     }
+    if(fire&&!moveSize)this.clearFlames(fire,dt);
     if(!this.sprinting)this.recoverEnergy(dt);
     this.advanceCombat(dt);
     const next=this.pendingAction;
     if(next&&p.dodge<=0&&(next.action==="dodge"?p.attack:p.cooldown)<=0)this.requestAction(next.action,next.angle);
     rules.needs(p,dt,moveSize>0);
-    if(s.zone==="island")rules.climate(p,startElapsed,dt,heated);
+    if(s.zone==="island")rules.climate(p,startElapsed,dt,!!fire);
     this.updateScene(dt);
     this.survey();
     this.wave(this.enemy(),dt);
     this.buildTick(dt,moveSize>0||p.hp<startHp||p.dodge>0||p.attack>0);
     if(s.elapsed>=DAY)this.dawn();
-    if (p.hp<=0) this.defeat();
+    if (p.hp<=0)this.defeat();
+    else this.updateFieldAction(p.hp<startHp);
   }
 
   standings() {
@@ -1973,7 +2160,7 @@ class Game {
   }
 }
 
-const api = {Game,rules,WIDTH,HEIGHT,WORLD_WIDTH,WORLD_HEIGHT,world,ITEMS,ISLAND_NODES,TRIAL_NODES,POOLS,TERRAINS,WALLS,TALENTS,ACTIVE,CAST_LIMIT,walkable,inPoly,distance,has,itemsText};
+const api = {Game,rules,MELEE,MELEE_COS,ENEMY_ATTACK,WIDTH,HEIGHT,WORLD_WIDTH,WORLD_HEIGHT,world,ITEMS,ISLAND_NODES,TRIAL_NODES,POOLS,TERRAINS,WALLS,TALENTS,ACTIVE,CAST_LIMIT,walkable,inPoly,distance,has,itemsText};
 if (typeof module!=="undefined"&&module.exports) module.exports=api;
 else root.SkyIsland=api;
 })(typeof window==="undefined"?globalThis:window);
@@ -2067,7 +2254,7 @@ function cast(ctx,g,e,age){
     const a=j*Math.PI/3;ctx.fillStyle="#e0fff0";
     ctx.fillRect(e.x+Math.cos(a)*age*14,e.y-6+Math.sin(a)*age*8,2.7,3.6);
   }
-  words(ctx,returning?"收线":"抛竿",e.x,e.y-32,returning?"#fff1b7":"#d0fffc");
+
 }
 function swingTrail(ctx,event,age){
   const progress=smooth?age/.145:.68;
@@ -2109,41 +2296,72 @@ function gatherPickup(ctx,game,e,age){
   else{ctx.moveTo(-4,3);ctx.lineTo(-2,-3);ctx.lineTo(3,-5);ctx.lineTo(5,1);ctx.lineTo(1,4);ctx.closePath();}
   ctx.fill();ctx.stroke();ctx.restore();
 }
+function aimSector(ctx,game){
+  if(game.aimPreview==null)return;
+  const p=game.p,angle=game.aimPreview,arc=Math.acos(root.SkyIsland.MELEE_COS);
+  const range=root.SkyIsland.MELEE[game.weapon(p.slot===2?2:1)].reach;
+  const target=game.meleeTarget(angle,range);
+  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle);
+  ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,range,-arc,arc);ctx.closePath();
+  ctx.fillStyle=target?"#ffd99555":"#f9f4da34";ctx.fill();
+  ctx.lineWidth=1.3;ctx.strokeStyle=target?"#ffcf7a":"#fff5cb";ctx.stroke();
+  ctx.beginPath();ctx.moveTo(range-8,-4);ctx.lineTo(range,0);ctx.lineTo(range-8,4);
+  ctx.lineWidth=3;ctx.stroke();ctx.restore();
+  if(target)ring(ctx,target.x,target.y,17,8,"#ffe7a3",2.3);
+}
 function effectLayer(ctx,game){
+  const task=game.fieldAction;
+  const lastSwing=game.effects.findLast(e=>e.kind==="swing"&&e.zone===game.s.zone);
+  const hitLabels=[];
+  if(task?.kind==="fish")cast(ctx,game,task,(game.worldClock-task.time)/task.duration*1.12);
   for(const e of game.effects){
     const age=game.worldClock-e.time;
     if(e.zone!==game.s.zone||age<0||age>2.65)continue;
     if((e.kind==="observed"||e.kind==="hit")&&!game.canSee(e))continue;
     ctx.save();
     ctx.globalAlpha=Math.min(1,(2.65-age)*2);
-    if(e.kind==="fish"&&age<1.12)cast(ctx,game,e,age);
+    if(e.kind==="fish"&&!e.performed&&age<1.12)cast(ctx,game,e,age);
     if(e.kind==="gather"&&age<.42)gatherPickup(ctx,game,e,age);
-    if(e.kind==="swing"&&age<.145)swingTrail(ctx,e,age);
+    if(e.kind==="swing"){
+      if(age<.145)swingTrail(ctx,e,age);
+      if(!e.connected&&age<.39){
+        ctx.globalAlpha=Math.min(1,(.39-age)*6);
+        words(ctx,"挥空",e.x+Math.cos(e.angle)*42,e.y-56-(smooth?age*15:0),"#fff0d0",12);
+      }
+    }
+    if(e.kind==="craft"&&game.buildingSite&&e.x===game.buildingSite.x&&e.y===game.buildingSite.y){ctx.restore();continue;}
     if(e.kind==="hit"){
       if(age<.15)impact(ctx,e,age);
-      if(age<.8)words(ctx,(e.onPlayer?"受伤 ":"命中 ")+e.text,e.x+(e.onPlayer?32:-26),e.y-81-(smooth?age*13:0),e.onPlayer?"#ffb29a":"#ffe3a5",17);
+      if(age<.64&&(e.onPlayer||!lastSwing||e.id>lastSwing.id)){
+        const x=e.x+(e.onPlayer?0:Math.sign(e.x-e.fromX)*22);
+        let y=e.y-(e.onPlayer?88:69)-(smooth?age*16:0);
+        while(hitLabels.some(a=>Math.abs(a.x-x)<84&&Math.abs(a.y-y)<22))y-=23;
+        hitLabels.push({x,y});
+        words(ctx,(e.onPlayer?"受伤 ":"命中 ")+e.text,x,y,e.onPlayer?"#ffb29a":"#ffe3a5",16);
+      }
     }else if(e.kind==="observed"){
       words(ctx,e.text,e.x,e.y-62,"#d1f4ce",13);
-    }else if(age>=(e.kind==="fish"?1.03:.12)){
+    }else if(age>=(e.kind==="fish"&&!e.performed?1.03:.12)){
       const changes=Object.entries(e.changes||{}).filter(([,v])=>v>0);
       const text=changes.map(([id,n])=>ITEMS[id]+" +"+n).join("  ");
       if(text||["dawn","craft","power"].includes(e.kind))
-        words(ctx,text||e.text,e.x,e.y-54-(smooth?Math.min(12,age*7):0),"#fff0b2",14);
+        words(ctx,text||e.text,e.x,e.y-71-(smooth?Math.min(12,age*7):0),"#fff0b2",14);
     }
     ctx.restore();
   }
 }
 function windup(ctx,actor){
-  const progress=Math.max(0,Math.min(1,1-actor.windup/.66));
-  ctx.save();ctx.beginPath();ctx.arc(actor.x,actor.y,66,0,Math.PI*2);
+  const {radius,duration}=root.SkyIsland.ENEMY_ATTACK[actor.type==="boar"?"boar":"guard"];
+  const progress=Math.max(0,Math.min(1,1-actor.windup/duration));
+  ctx.save();ctx.beginPath();ctx.arc(actor.x,actor.y,radius,0,Math.PI*2);
   ctx.fillStyle="rgba(191,59,32,"+(.16+.14*progress)+")";ctx.fill();
   ctx.setLineDash([5,4]);ctx.strokeStyle="#ffb88d";ctx.lineWidth=1.6;ctx.stroke();ctx.setLineDash([]);
-  ring(ctx,actor.x,actor.y,66*progress,66*progress,"#f58360",2.6);ctx.restore();
+  ring(ctx,actor.x,actor.y,radius*progress,radius*progress,"#f58360",2.6);ctx.restore();
 }
 function deltaList(changes){
   return Object.entries(changes||{}).map(([id,n])=>({label:ITEMS[id],value:(n>=0?"+":"−")+Math.abs(n),gain:n>0}));
 }
-root.FieldPresentation={stamp,sprite,words,ring,routeSign,effectLayer,windup,prompt,deltaList,smooth};
+root.FieldPresentation={stamp,sprite,words,ring,routeSign,aimSector,effectLayer,windup,prompt,deltaList,smooth};
 })(window);
 
 </script>
@@ -2217,7 +2435,7 @@ function pose(input){
   }else if(action==="dodge"){
     crouch=Math.sin(pi*t);lower=19*crouch;lean=.53*crouch;roll=2*pi*t;
   }else if(action==="hurt"){lean=-.24*Math.sin(pi*t);}
-  if(moving){lean+=.042;lower+=.9*Math.abs(walk);}
+  if(moving){lean+=input.sprinting?.14:.042;lower+=(input.sprinting?2:.9)*Math.abs(walk);}
   if(action==="idle")lean+=.007*Math.sin(clock*2.4);
   const armed=!!tools[input.weapon]&&["idle","walk","strike"].includes(action);
   if(armed&&action==="strike")lower+=spread;
@@ -2226,7 +2444,7 @@ function pose(input){
   const legs=rest.legs.map(([h,k,f],i)=>{
     const sign=i?1:-1;
     const start=pt(h.x+forward,h.y+lower);
-    const end=pt(f.x+sign*(walk*12+spread*6),f.y-(moving?Math.max(0,Math.cos(2*pi*phase)*sign)*5:0));
+    const end=pt(f.x+sign*(walk*(input.sprinting?16:12)+spread*6),f.y-(moving?Math.max(0,Math.cos(2*pi*phase)*sign)*5:0));
     const knee=hinge(start,end,dist(h,k),dist(k,f),-1);
     const engaged=moving?1:limit(crouch+spread+Math.abs(forward),0,1);
     return {start,joint:pt(mix(k.x,knee.x,engaged),mix(k.y,knee.y,engaged)),end};
@@ -2260,7 +2478,7 @@ function pose(input){
       end=pt(start.x+11+strike*14+(i?0:-4),start.y-1+strike*7+(i?0:5));f=1;
     }else if(action==="strike"||action==="dodge"){
       end=pt(start.x+12+(i?strike*16:-1),start.y+8+(i?-strike*6:2));f=1;
-    }else if(moving){end.x+=(i?-1:1)*walk*9;end.y-=Math.abs(walk)*2;f=1;}
+    }else if(moving){end.x+=(i?-1:1)*walk*(input.sprinting?14:9);end.y-=Math.abs(walk)*2;f=1;}
     const length=dist(start,end),available=(dist(s,e)+dist(e,w))*1.025;
     if(!grips&&length>available){
       end=pt(start.x+(end.x-start.x)*available/length,start.y+(end.y-start.y)*available/length);
@@ -2401,7 +2619,8 @@ function rod(game,event,age){
 function aimAt(event){return Math.atan2(event.y-event.fromY,event.x-event.fromX);}
 const rigHeight=56;
 function recentWork(game){
-  return game.effects.findLast(e=>(e.kind==="fish"||e.kind==="gather")&&e.zone===game.s.zone&&
+  if(game.fieldAction)return game.fieldAction;
+  return game.effects.findLast(e=>!e.performed&&(e.kind==="fish"||e.kind==="gather")&&e.zone===game.s.zone&&
     game.worldClock-e.time<(e.kind==="fish"?CAST_TIMES[3]:GATHER_TIMES[3])&&
     Math.hypot(game.p.x-e.fromX,game.p.y-e.fromY)<15);
 }
@@ -2434,11 +2653,19 @@ function poseFor(game,actor,walk,heading){
     pose.frame=actor.windup>0?(actor.windup>.45?0:1):(actor.cooldown>1.03?2:3);
     return pose;
   }
+  if(player&&game.buildingSite){
+    const site=game.buildingSite;
+    pose.action="gather";pose.row=3;pose.frame=1;
+    pose.angle=Math.atan2(site.y-actor.y,site.x-actor.x);pose.side=site.x<actor.x?-1:1;
+    pose.progress=reduced?.42:.33-.16*Math.cos(site.work*7);
+    return pose;
+  }
   const work=player?recentWork(game):null;
   if(work){
-    const age=t-work.time;
+    const length=work.kind==="fish"?CAST_TIMES[3]:GATHER_TIMES[3];
+    const age=(t-work.time)*length/(work.duration||length);
     pose.side=work.x<work.fromX?-1:1;
-    pose.angle=aimAt(work);pose.progress=age/(work.kind==="fish"?CAST_TIMES[3]:GATHER_TIMES[3]);
+    pose.angle=aimAt(work);pose.progress=age/length;
     pose.action=work.kind;pose.row=work.kind==="fish"?2:3;
     pose.frame=work.kind==="fish"?fishingFrame(age):keyframe(age,GATHER_TIMES);
     return pose;
@@ -2451,6 +2678,7 @@ function poseFor(game,actor,walk,heading){
     const facing=player?heading:walk.direction;
     pose.row=player?(Math.sin(facing)<-.44?1:0):rival?2:0;
     pose.side=Math.cos(facing)<0?-1:1;
+    if(player&&Math.cos(walk.direction-facing)<-.35)pose.phase=1-walk.phase;
     const step=Math.floor(walk.phase*4)%4;
     pose.action="walk";pose.frame=reduced?1:player&&Math.cos(walk.direction-facing)<-.35?3-step:step;
     if(player&&game.sprinting&&!reduced)pose.tilt=.12*Math.abs(Math.cos(walk.direction));
@@ -2479,7 +2707,7 @@ function draw(ctx,actor,game,pose){
     const progress=reduced&&action!=="fish"?Math.min(.99,(pose.frame+.5)/4):pose.progress;
     return root.GrassRig.paint(ctx,actor.x,actor.y+3,rigHeight,{outfit:actor.outfit,action,
       weapon:held==="spear"?"long":held==="club"?"club":"none",angle:pose.angle,progress,
-      phase:reduced?0:pose.phase,moving:pose.action==="walk"&&!reduced,clock:reduced?0:game.worldClock});
+      phase:reduced?0:pose.phase,sprinting:game.sprinting,moving:pose.action==="walk"&&!reduced,clock:reduced?0:game.worldClock});
   }
   const sheet=pose.sheet;if(!sheet.complete||!sheet.naturalWidth)return false;
   const w=sheet.naturalWidth/4,h=sheet.naturalHeight/pose.rows;
@@ -2705,6 +2933,7 @@ function label(ctx,text,x,y,tone,selected,occupied=null) {
   ctx.lineWidth=selected?1.8:1;
   ctx.beginPath();ctx.roundRect(x-w/2,y-9,w,18,2);ctx.fill();ctx.stroke();
   ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle=selected?tone:"#293e39";ctx.fillText(text,x,y);
+  return {x,y,halfWidth:w/2};
 }
 function paintStatic(zone) {
   const c=makeCanvas(zone),ctx=c.getContext("2d");
@@ -3174,19 +3403,23 @@ function character(ctx,actor,kind,color,heading,walk,game) {
   const x=actor.x,y=actor.y;
   const mechanical=actor===game.s.trial.guard;
   const index=player?3:actor.id===4||hostile?5:4;
-  oval(ctx,x+1,y+8,13,7,"#23394775");
+  oval(ctx,x+1,y+(player?3:8),13,player?5:7,"#23394775");
   if (actor.down) {
     if(!mechanical&&root.ActorMotion.draw(ctx,actor,game,root.ActorMotion.poseFor(game,actor,walk,heading)))return;
     oval(ctx,x,y+2,12,7,"#745c58",-.30);
     return;
   }
-  oval(ctx,x,y+3,player?14:12,player?9:8,player?"#f5f2c973":hostile?"#e2957b75":"#193e387a");
+  if(!player)oval(ctx,x,y+3,12,8,hostile?"#e2957b75":"#193e387a");
   if(player){
-    fx.ring(ctx,x,y+3,16,6.5,"#214e49",3);
-    fx.ring(ctx,x,y+3,16,6.5,"#c1ffe1",1.4);
+    // A small facing mark stays readable through foliage and collapses at rest.
+    if(walk.moving||game.aimPreview!=null||game.threat()||actor.cooldown>0){
+      ctx.save();ctx.translate(x,y+3);ctx.rotate(actor.attack>0?actor.aimAngle:heading);
+      line(ctx,[[16,-4],[21,0],[16,4]],"#374132",3.5);
+      line(ctx,[[16,-4],[21,0],[16,4]],"#f8ecb9",1.8);ctx.restore();
+    }
   }
   if(mechanical){
-    const charge=actor.windup>0?1-actor.windup/.66:0;
+    const charge=actor.windup>0?1-actor.windup/root.SkyIsland.ENEMY_ATTACK.guard.duration:0;
     const strike=actor.cooldown>1.0?(actor.cooldown-1.0)/.15:0;
     const bob=walk.moving&&fx.smooth?Math.sin(walk.phase*Math.PI*2)*2:0;
     ctx.save();ctx.translate(x,y+bob);
@@ -3346,7 +3579,23 @@ function createRenderer(canvas,study=null) {
     }
     const flames=trial?[]:s.field.structures.filter(f=>f.kind==="hearth"&&f.until>game.time&&
       onScreen(f.x,f.y,view,140)&&game.canSee(f));
-    const near=game.near();
+    const combat=game.inCombat();
+    const busy=game.fieldAction||game.buildingSite||combat;
+    const near=busy||game.placement?null:game.touch?.node||game.hoverNode||game.near();
+    if(game.touch){
+      const dest=game.touch,d=Math.hypot(dest.x-p.x,dest.y-p.y);
+      ctx.save();
+      if(d>40){
+        ctx.setLineDash([2,9]);ctx.lineCap="round";ctx.lineWidth=2.6;
+        ctx.strokeStyle="#fff3c6cc";ctx.beginPath();
+        ctx.moveTo(p.x+(dest.x-p.x)*16/d,p.y+(dest.y-p.y)*16/d);
+        ctx.lineTo(dest.x-(dest.x-p.x)*19/d,dest.y-(dest.y-p.y)*19/d);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      fx.ring(ctx,dest.x,dest.y,18,8,"#fff3c6e0",1.8);ctx.restore();
+    }
+    fx.aimSector(ctx,game);
     const actors=trial?[
       [s.trial.rival,"npc","#c1aed8",0,"寻宝者"],
       [s.trial.guard,"hostile","#e17a71",Math.atan2(p.y-s.trial.guard.y,p.x-s.trial.guard.x),"巡守机关"]
@@ -3384,7 +3633,7 @@ function createRenderer(canvas,study=null) {
       const dist=last?Math.hypot(actor.x-last.x,actor.y-last.y):0;
       const moving=dist>.025&&dist<40;
       const direction=moving?Math.atan2(actor.y-last.y,actor.x-last.x):last?.direction??heading;
-      const phase=((last?.phase||0)+(moving?dist/(kind==="player"?96:60):0))%1;
+      const phase=((last?.phase||0)+(moving?dist/(kind==="player"?(game.sprinting?93:78):60):0))%1;
       const walk=last&&last.time===t&&dist===0?last:{x:actor.x,y:actor.y,time:t,moving,direction,phase};
       motion.set(actor,walk);
       const facing=kind==="player"||kind==="hostile"?heading:direction;
@@ -3415,8 +3664,17 @@ function createRenderer(canvas,study=null) {
       firelight(ctx,nightMask,camera,view,width,height,sky,flames,t);
     }
     if(near)markSelected(ctx,near,t);
+    else if(!busy&&!game.placement&&!game.touch&&!s.harvests&&!trial){
+      // Only hint at one actual, visible branch until the player has gathered something.
+      const first=nodes.filter(n=>n.kind==="branch").sort((a,b)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(p.x-b.x,p.y-b.y))[0];
+      if(first){
+        const r=fx.smooth?4+1.6*Math.sin(t*4):4;
+        const x=first.x+6,y=first.y-12;
+        fillPoly(ctx,[[x,y-r*1.4],[x+1.2,y-1],[x+r,y],[x+1.2,y+1],[x,y+r*1.4],[x-1.2,y+1],[x-r,y],[x-1.2,y-1]],"#fff4c3");
+      }
+    }
     for(const [actor,kind,, ,name] of actors) {
-      if(kind==="player"||kind==="flame"||actor.down)continue;
+      if(kind==="player"||kind==="flame"||actor.down||combat&&!actor.windup)continue;
       if(kind!=="hostile"&&!(actor.windup>0)&&Math.hypot(actor.x-p.x,actor.y-p.y)>70)continue;
       if(kind==="wildlife"){
         const status=actor.windup>0?"蓄力":actor.type==="hare"?"胆小":"护地";
@@ -3432,7 +3690,9 @@ function createRenderer(canvas,study=null) {
     for(const a of nearby)occupied.push({x0:a.x-a.rx*.8,x1:a.x+a.rx*.8,y0:a.y-a.ry*1.8,y1:a.y+5});
     nodes.sort((a,b)=>Number(b===near)-Number(a===near)||Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(p.x-b.x,p.y-b.y));
     const labelled=new Set();
+    canvas.prompts=[];
     for(const n of nodes){
+      if(busy||game.placement)break;
       const selected=near?.id===n.id;
       if(!selected){
         const d=Math.hypot(n.x-p.x,n.y-p.y);
@@ -3448,7 +3708,8 @@ function createRenderer(canvas,study=null) {
       else if(n.kind==="gate"&&s.day===1)text="补给站 · 明日开放";
       const tone=n.kind==="pool"?"#bceaf0":n.kind==="gate"||n.kind==="exit"?"#eee2b9":"#e7f1d9";
       if(selected)text=fx.prompt(game,n);
-      label(ctx,text,n.x,y,tone,selected,occupied);
+      const area=label(ctx,text,n.x,y,tone,selected,occupied);
+      if(area)canvas.prompts.push({...area,node:n});
     }
     if(game.placement){
       const {x,y,project}=game.placement;
@@ -3457,11 +3718,9 @@ function createRenderer(canvas,study=null) {
       ctx.beginPath();ctx.ellipse(x,y,24,13,0,0,Math.PI*2);ctx.stroke();ctx.restore();
       label(ctx,valid?gameRules.BUILDINGS[project].name+" · 选址":"不能放在这里",x,y-22,valid?"#ceffbb":"#ff9785",true);
     }
-    if(near?.kind==="corpse")label(ctx,"分解尸体",near.x,near.y+37,"#fcdfaa",true);
+    if(near?.kind==="corpse")canvas.prompts.push({...label(ctx,"分解尸体",near.x,near.y+37,"#fcdfaa",true),node:near});
     fx.effectLayer(ctx,game);
-    if(game.touch){
-      ctx.beginPath();ctx.arc(game.touch.x,game.touch.y,8,0,Math.PI*2);ctx.strokeStyle="#eff7c7b0";ctx.lineWidth=2;ctx.stroke();
-    }
+
     ctx.restore();
     const dawn=game.receipt;
     if(dawn?.kind==="dawn"&&dawn.zone===s.zone&&t-dawn.time<1.6&&fx.smooth){
@@ -3502,7 +3761,7 @@ const storageKey=location.pathname.split("/").includes("woodcut") ? "all-survivo
 const sceneParams=new URLSearchParams(location.search);
 const sceneName=sceneParams.get("scene");
 const groveStudy=sceneName==="grove",artStudy=groveStudy||sceneName==="camp";
-const keys=new Set();
+const keys=new Set(),tappedKeys=new Set();
 const controls={up:["w","arrowup"],down:["s","arrowdown"],left:["a","arrowleft"],right:["d","arrowright"]};
 const motionKeys=Object.values(controls).flat();
 const slotNames=[
@@ -3564,7 +3823,10 @@ let storeNoticeUntil=0;
 let hudAt=0;
 let lastFrame=0;
 let aim=null;
-let manualAim=false;
+let aimUntil=0;
+let hoverPoint=null;
+let lastImpact=0,hitPause=0;
+const coarse=matchMedia("(any-pointer:coarse)");
 const stick=$("move-stick"),knob=stick.querySelector(".stick-knob"),energyRing=$("energy-ring");
 let stickId=null,stickX=0,stickY=0,touchSprint=false;
 
@@ -3575,8 +3837,25 @@ function clearStick(){
   if(id!==null&&stick.hasPointerCapture(id))stick.releasePointerCapture(id);
 }
 
+function clearRoute(){
+  game.touch=null;
+  game.focusNode=null;
+  game.hoverNode=null;
+  hoverPoint=null;
+  map.style.cursor="";
+  aimUntil=0;
+}
+
+// A key press can start and end between frames, but its cancellation must still count.
+function manualMove(){
+  clearRoute();
+  game.cancelFieldAction();
+  if(game.buildingSite)game.buildTick(0,true);
+}
 function clearMovement(){
-  keys.clear();clearStick();game.touch=null;game.pendingAction=null;touchSprint=false;
+  const focus=game.focusNode;
+  keys.clear();tappedKeys.clear();clearStick();clearRoute();game.aimPreview=null;game.pendingAction=null;touchSprint=false;
+  if(dialogue.open)game.focusNode=focus;
   $("sprint").setAttribute("aria-pressed","false");
 }
 
@@ -3591,6 +3870,7 @@ function fitMap(){
     const scale=Math.min(1.8,1600/Math.max(box.width,box.height));
     w=Math.round(box.width*scale);h=Math.round(box.height*scale);
   }
+  else if(matchMedia("(max-width:650px) and (orientation:portrait)").matches)h=Math.round(w/1.1);
   if(map.width!==w)map.width=w;
   if(map.height!==h)map.height=h;
 }
@@ -3601,7 +3881,7 @@ function setGameScreen(active){
   page.classList.toggle("game-full",active);
   fullButton.textContent=active?"退出全屏":"全屏";
   fullButton.setAttribute("aria-pressed",String(active));
-  clearMovement();aim=null;manualAim=false;fitMap();
+  clearMovement();aim=null;aimUntil=0;fitMap();
   if(!active)window.scrollTo(0,normalScroll);
 }
 async function toggleGameScreen(){
@@ -3632,7 +3912,7 @@ for(const event of ["fullscreenchange","webkitfullscreenchange"]){
   document.addEventListener(event,()=>setGameScreen(nativeFullscreen()===page));
 }
 window.addEventListener("keydown",event=>{
-  if(event.key==="Escape"&&!game.placement&&!dialogue.open&&!nativeFullscreen())setGameScreen(false);
+  if(event.key==="Escape"&&!game.placement&&!game.touch&&!game.fieldAction&&!game.buildingSite&&!dialogue.open&&!nativeFullscreen())setGameScreen(false);
 });
 if(navigator.standalone||matchMedia("(display-mode: standalone)").matches)setGameScreen(true);
 
@@ -3644,7 +3924,7 @@ function moveStick(event){
   knob.style.transform="translate("+dx*scale+"px,"+dy*scale+"px)";
   const dead=Math.min(7,max*.25),strength=Math.max(0,Math.min(1,(d-dead)/(max-dead)));
   stickX=d?dx/d*strength:0;stickY=d?dy/d*strength:0;
-  game.touch=null;manualAim=false;
+  if(strength)manualMove();else clearRoute();
 }
 stick.addEventListener("pointerdown",event=>{
   if(dialogue.open||stickId!==null||event.button!==0)return;
@@ -3673,17 +3953,40 @@ function actionControl(id,action,dragAim=false){
     press={id:event.pointerId,x:event.clientX,y:event.clientY};
     event.preventDefault();button.setPointerCapture(event.pointerId);
   });
+  button.addEventListener("pointermove",event=>{
+    if(!dragAim||press?.id!==event.pointerId)return;
+    const dx=event.clientX-press.x,dy=event.clientY-press.y;
+    game.aimPreview=Math.hypot(dx,dy)>12?Math.atan2(dy,dx):null;
+  });
   button.addEventListener("pointerup",event=>{
     if(press?.id!==event.pointerId)return;
     const dx=event.clientX-press.x,dy=event.clientY-press.y;
+    if(dragAim)game.aimPreview=null;
     press=null;completedTap={x:event.clientX,y:event.clientY,time:performance.now()};
     if(button.disabled||dialogue.open)return;
     action(dragAim&&Math.hypot(dx,dy)>12?Math.atan2(dy,dx):undefined);
   });
   for(const end of ["lostpointercapture","pointercancel"])button.addEventListener(end,event=>{
-    if(press?.id===event.pointerId)press=null;
+    if(press?.id===event.pointerId){press=null;if(dragAim)game.aimPreview=null;}
   });
   button.addEventListener("click",()=>action());
+}
+
+const workStatus=$("work-status");
+function drawWorkStatus(){
+  const task=game.fieldAction,site=game.buildingSite;
+  workStatus.hidden=!(task||site)||dialogue.open||!!game.threat();
+  if(workStatus.hidden)return;
+  const plan=site&&rules.BUILDINGS[site.project];
+  const progress=task?(game.worldClock-task.time)/task.duration:site.work/plan.work;
+  const verb=task?.kind==="fish"?(progress<.4/1.12?"抛竿":progress<.70/1.12?"等鱼上钩":"收线"):task?.label;
+  const text=task?verb+(task.cost?" · 耗时 "+task.cost+" 秒":""):
+    "搭建"+plan.name+" · 还需 "+Math.ceil(plan.work-site.work)+" 秒";
+  if(workStatus.firstElementChild.textContent!==text)workStatus.firstElementChild.textContent=text;
+  workStatus.lastElementChild.value=progress;
+  const c=SkyIslandRenderer.cameraFor(game,map);
+  workStatus.style.left=((game.p.x-c.x)*c.z/map.width*100)+"%";
+  workStatus.style.top=((game.p.y-c.y-66)*c.z/map.height*100)+"%";
 }
 
 function drawEnergyRing(){
@@ -3869,9 +4172,9 @@ function modalData(page) {
     ])];
   }
   return ["操作指南",
-    '<section><h3>移动与行动</h3><p>WASD 或方向键移动。鼠标控制朝向，左键使用快捷栏当前物品。靠近黄绿标记、钓点或设施后用 E 交互。空格闪避，数字键 1 至 4 切换栏位。</p></section>'+
+    '<section><h3>移动与行动</h3><p>WASD 或方向键移动。鼠标控制朝向。点击物品会走近并交互，点击空地使用快捷栏物品。也可走近按 E 交互。移动可中止采集。空格闪避，数字键 1 至 4 切换栏位。</p></section>'+
     '<section><h3>赶路与交手</h3><p>按住 Shift 冲刺。移动中按空格，朝移动方向闪避；站定时朝面向闪避。冲刺、攻击和闪避共用脚边的精力圈。停手或步行片刻，精力就会自动回复。耗尽时仍可步行，回满便能再次冲刺。</p></section>'+
-    '<section><h3>触控设备</h3><p>左手轻推摇杆慢走，推到底全速移动。右手点冲刺切换跑步，或点闪避、交互。轻点攻击朝面前出招，在攻击键上拖动再松手可指定方向。也可以点地面走到目标处。</p></section>'+
+    '<section><h3>触控设备</h3><p>左手轻推摇杆慢走，推到底全速移动。右手点冲刺切换跑步，或点闪避、交互。轻点攻击会转向够得着的威胁，拖动攻击键可以预览范围，松手出招。点地面赶路，点物品走近并交互。移动可中止采集。</p></section>'+
     '<section><h3>进度</h3><p>按 C 查看随身图纸。一份路边落枝可做粗钓竿，每根耐久三次，每人每日可下竿两次。松树要用斧头砍。枯灌丛可捆柴，黑纹石滩可找到打火石。按 B 或点「建造」选址，每堆篝火消耗三份木材和一块打火石。到工地交材料，站定施工，再靠近按 E 点火；入夜后可在火边睡下。按 M 查阅自己的手绘地图。密林和岩壁会遮挡视线，泥地足迹能提供他人的行进方向。进度保存在当前浏览器。</p></section>'+
     options([actionButton("close","返回游戏"),actionButton("restart","开始新存档")])];
 }
@@ -3894,6 +4197,7 @@ function placeAt(point){
 }
 function open(page) {
   endPlacement();
+  game.cancelFieldAction("");
   if (page==="talent" && !game.s.trial.picks.length) return;
   const targetKind={hearth:"hearth",site:"site",storage:"chest"}[page];
   if(targetKind&&game.near()?.kind!==targetKind){close();return;}
@@ -3911,11 +4215,19 @@ function open(page) {
 function close() {
   if (dialogue.open) dialogue.close();
   mode=null;
+  map.focus({preventScroll:true});
 }
 
 function interact() {
-  if(dialogue.open) return;
-  const panel=game.interact();
+  if(dialogue.open||game.placement||game.fieldAction)return;
+  game.touch=null;aimUntil=0;
+  if(!game.focusNode&&game.hoverNode&&game.inReach(game.hoverNode))game.focusNode=game.hoverNode;
+  const panel=game.beginInteraction();
+  if(game.fieldAction){
+    tappedKeys.clear();
+    for(const key of motionKeys)keys.delete(key);
+    clearStick();
+  }
   if(panel)open(panel);
   hud();
 }
@@ -3982,7 +4294,7 @@ function handleAction(key) {
         break;
       case "close": close();break;
       case "reset":
-        game=freshGame();heard=0;aim=null;manualAim=false;
+        game=freshGame();lastImpact=0;hitPause=0;heard=0;aim=null;aimUntil=0;
         regionSignature="";barSignature="";journalSignature="";lastToast=0;
         resultSignature="";modalReceiptId=0;
         $("toast").hidden=true;
@@ -4019,15 +4331,25 @@ function fieldAdvice() {
   if(s.day===1){
     const nearby=game.near(),site=s.field.structures.find(n=>n.kind==="site"&&n.project==="hearth");
     const hearth=game.localHearth(),built=s.field.structures.some(n=>n.kind==="hearth");
-    let title="天黑前找个落脚处",desc="沿岔路捡木材，黑纹石滩有打火石。找到想住的地方，点「建造」标出篝火工地。";
+    let title="天黑前找个落脚处",desc="篝火需要木材 3、打火石 1。沿小径拾落枝，石脊附近找黑纹石滩。点「建造」选址。";
     if(nearby?.kind==="site"||site){
       const target=nearby?.kind==="site"?nearby:site,plan=rules.BUILDINGS[target.project];
       title=target.name;desc=Object.entries(plan.cost).map(([id,n])=>ITEMS[id]+" "+(target.delivered[id]||0)+"/"+n).join(" · ")+"。到工地交材料并施工，手绘地图会记住位置。";
     }else if(hearth){
       title=hearth.until>game.time?"守着篝火":hearth.primed?"篝火已经搭好":"火堆还在";
-      desc=hearth.until>game.time?"靠近按 E 添柴，入夜后可以睡在这里。":hearth.primed?"靠近按 E 点燃。铺好的木材会从点火时开始燃烧。":"用一份木材或干柴复燃。";
+      desc=hearth.until>game.time?"点篝火添柴，入夜后可以睡在这里。":hearth.primed?"点篝火生火。铺好的木材会从点火时开始燃烧。":"用一份木材或干柴复燃。";
     }else if(built){title="记住来路";desc="手绘地图标着你搭好的篝火。天黑前回来，或在新的空地扎营。";}
     else if(s.elapsed>=rules.DUSK){title="留意天色";desc="想好在哪里过夜。篝火需要木材 3、打火石 1，可以边找材料边送到工地。";}
+    if(!built&&!site&&!nearby?.project){
+      const ready=has(p.bag,rules.BUILDINGS.hearth.cost);
+      if(ready){
+        title="选一块空地搭篝火";desc="木材和打火石都齐了。点「建造」选址，交材料后站定 8 秒。搭好后可以等天黑再点火。";
+      }else if(p.bag.wood>=3){
+        title="还缺一块打火石";desc="沿路牌往石脊方向找黑纹石滩。木材占负重，可以先送去工地。";
+      }else if(p.bag.flint){
+        title="再找 "+(3-p.bag.wood)+" 份木材";desc="沿小路留意落枝。干柴束可以给火堆添柴，搭篝火要用木材。";
+      }
+    }
     return {goals:[[false,title,desc]],next:0,title,desc,iconIndex:hearth?0:6,action:"move"};
   }
   const nearNight=s.elapsed>=rules.DUSK;
@@ -4051,7 +4373,7 @@ function updateGoals() {
   const signature=goals.map(g=>g[0]?"1":g[1]).join("|")+desc;
   if(signature===journalSignature)return;
   journalSignature=signature;
-  const controls=action==="move"?(matchMedia("(any-pointer:coarse)").matches?"摇杆移动 · 靠近后点交互":"WASD 移动 · E 交互"):"";
+  const controls=action==="move"?(matchMedia("(any-pointer:coarse)").matches?"点物品直接互动 · 摇杆移动":"点击物品走近互动 · WASD 移动"):"";
   const materials=action==="plans"?'<button class="text-button" data-goal-plans>打开随身图纸</button>':"";
   $("current-goal").innerHTML='<canvas id="goal-image" width="192" height="142" aria-hidden="true"></canvas><h3>'+title+'</h3><p>'+desc+'</p>'+materials+(controls?'<small class="first-controls">'+controls+'</small>':"");
   const icon=$("goal-image").getContext("2d");
@@ -4068,15 +4390,15 @@ function showResult(){
   const dialogBox=$("dialog-result"),sceneBox=$("scene-result");
   const age=event?game.worldClock-event.time:Infinity;
   const inside=dialogue.open&&event&&modalReceiptId===event.id;
-  const visible=event&&event.zone===game.s.zone&&(inside||!dialogue.open&&age<5)&&!(game.flash&&age>0&&performance.now()<toastUntil);
-  const casting=event?.kind==="fish"&&age<.9;
+  const visible=!game.touch&&!game.inCombat()&&event&&event.zone===game.s.zone&&(inside||!dialogue.open&&!game.fieldAction&&!game.buildingSite&&age<(event.performed?2.6:4))&&!game.flash;
+  const casting=event?.kind==="fish"&&!event.performed&&age<.9;
   const signature=[event?.id,Boolean(visible),Boolean(inside),casting].join("/");
   if(signature===resultSignature)return;
   resultSignature=signature;
   dialogBox.hidden=!(visible&&inside);sceneBox.hidden=!(visible&&!inside);
   if(!visible)return;
   const box=inside?dialogBox:sceneBox;
-  const title=casting?"鱼漂入水":event.text;
+  const title=casting?"鱼漂入水":event.text+(event.cost?" · 用时 "+event.cost+" 秒":"");
   const detail=casting?"正在收线…":event.detail;
   const items=casting?[]:FieldPresentation.deltaList(event.changes);
   box.dataset.kind=event.kind;
@@ -4088,7 +4410,20 @@ function hud() {
   const s=game.s,p=game.p;
   $("phase").textContent="第 "+s.day+" 日 · "+(s.elapsed<110?"晨间":s.elapsed<rules.DUSK?"日间":s.elapsed<rules.NIGHT?"暮色":"夜间");
   const night=s.elapsed>=rules.NIGHT;
-  $("sky-clock").textContent=(night?"天亮":s.elapsed>=rules.DUSK?"暮色":"入夜")+" "+Math.ceil((night?rules.DAY:rules.NIGHT)-s.elapsed)+"s";
+  $("sky-clock").textContent=(night?"天亮":"入夜")+" "+Math.ceil((night?rules.DAY:rules.NIGHT)-s.elapsed)+"s";
+  const fire=game.localFire(),site=s.field.structures.find(n=>n.kind==="site"&&n.project==="hearth");
+  const supplies=$("fire-supply");
+  supplies.hidden=s.zone==="trial"||(!fire&&s.field.structures.some(n=>n.kind==="hearth"));
+  if(!supplies.hidden){
+    const wood=p.bag.wood+(site?.delivered.wood||0),flint=p.bag.flint+(site?.delivered.flint||0);
+    const cost=rules.BUILDINGS.hearth.cost;
+    if(fire)supplies.textContent="取暖中 · 余火 "+Math.ceil(fire.until-game.time)+"s";
+    else if(wood<cost.wood||flint<cost.flint)
+      supplies.textContent="木 "+Math.min(cost.wood,wood)+"/"+cost.wood+" · 火石 "+Math.min(cost.flint,flint)+"/"+cost.flint;
+    else if(!site)supplies.textContent="篝火 · 可建造";
+    else if(game.buildingSite===site)supplies.textContent="篝火 · 施工中";
+    else supplies.textContent=has(site.delivered,cost)?"篝火 · 可施工":"篝火 · 可交料";
+  }
   $("population").textContent="区域幸存者 "+(s.npcs.length+1);
   $("cast-count").textContent="今日钓次 "+(CAST_LIMIT-s.casts)+" / "+CAST_LIMIT;
   const isTrial=s.zone==="trial";
@@ -4098,13 +4433,23 @@ function hud() {
   $("atlas").disabled=isTrial;
   for(const [field,value] of [["hp",p.hp],["food",p.hunger],["water",p.thirst],["warmth",p.warmth]]){
     $(field).value=Math.round(value);
+    $(field).parentElement.classList.toggle("low",value<=(field==="warmth"?30:20));
     $(field+"-value").textContent=Math.round(value);
   }
-  const node=game.near();
+  const node=!game.focusNode&&game.hoverNode&&game.inReach(game.hoverNode)?game.hoverNode:game.near();
   const actionLabel={brushwood:"捆柴 · 54秒",flint:"找火石 · 42秒",dispatch:"查看补给",pile:"拾回",corpse:"分解",branch:"拾枝 · 30秒",pool:p.bag.rod?"下竿 · 64秒":"查看钓点",wood:"砍树",stone:"采集",food:"采集",water:"取水",scrap:"采矿",hearth:"照看篝火",site:"查看工地",chest:"打开木箱",shelter:"查看棚屋",trade:"交谈",gate:"查看秘境",cache:"争取物资",exit:"回主岛",relay:"接通机组",station:"调查",person:"交谈",track:"辨认足迹"};
-  $("interact").disabled=!node;
-  $("interact-label").textContent=node?.kind==="pool"&&s.casts>=CAST_LIMIT?"查看钓次":node?actionLabel[node.kind]:"交互";
-  $("nearby").textContent=node?node.name:"暂无可交互目标";
+  const busy=game.fieldAction||game.buildingSite;
+  const target=game.touch?.node||game.hoverNode||node;
+  const danger=game.threat();
+  $("dodge").classList.toggle("urgent",!!danger);
+  $("interact").disabled=!node||!!busy;
+  const label=node?.kind==="pool"&&s.casts>=CAST_LIMIT?"查看钓次":node?actionLabel[node.kind]:"交互";
+  $("interact-label").textContent=busy?(game.fieldAction?"进行中":"施工中"):coarse.matches?label.split(" · ")[0]:label;
+  $("nearby").textContent=danger?(coarse.matches?"危险 · 快闪避":"危险 · 空格闪避"):target?target.name:(coarse.matches?"点地移动 · 点物互动":"WASD 移动 · 点击物品互动");
+  $("nearby").parentElement.classList.toggle("empty",!danger&&(!target||game.inCombat()));
+  $("nearby").parentElement.classList.toggle("urgent",!!danger);
+  $("attack").classList.toggle("recovering",p.cooldown>.12||p.dodge>0);
+  $("dodge").classList.toggle("recovering",p.attack>.12||p.dodge>.12);
   $("map-context").textContent=node?.kind==="pool"?(game.clue(node.id)||"今日余竿 "+(CAST_LIMIT-s.casts)+" / "+CAST_LIMIT):isTrial?
     (s.trial.cleared?"观风台已修复":s.trial.relayOn?"东侧观风台已供电":"先到南侧接通机组"):
     (node?.kind==="scrap"&&s.gathered[node.id]?.count>=2?"矿坑已空 · 明日再探":
@@ -4163,46 +4508,128 @@ function worldPoint(point) {
   return {x:camera.x+point.x/camera.z,y:camera.y+point.y/camera.z};
 }
 
+// Match painted footprints in world coordinates, with a minimum finger target on small screens.
+function targetAt(point,touch){
+  const c=SkyIslandRenderer.cameraFor(game,map),pad=(touch?21:10)*map.width/map.clientWidth/c.z;
+  const f=game.s.field;
+  // Use the last painted label rectangles, including any collision offsets.
+  const label=map.prompts?.find(r=>Math.abs(point.x-r.x)<=r.halfWidth+3&&Math.abs(point.y-r.y)<=(touch?15:10));
+  if(label&&game.accessible(label.node))return label.node;
+  const targets=[...game.nodes,...f.drops];
+  if(game.s.zone==="island"){
+    for(const person of game.localActors()){
+      if(!person.down&&person.id!==4)targets.push({kind:"person",id:"npc-"+person.id,name:person.name,x:person.x,y:person.y,person});
+    }
+    for(const b of f.beasts){
+      if(b.down&&!b.removed)targets.push({...b,kind:"corpse",name:b.name+"尸体"});
+    }
+  }
+  let best=null,score=1;
+  for(const n of targets){
+    const dx=point.x-n.x,dy=point.y-n.y;
+    if(Math.abs(dx)>80||Math.abs(dy)>95)continue;
+    const [rx,ry,up]=hitAreas[n.kind]||[22,21,10];
+    const ratio=(dx/Math.max(rx,pad))**2+((dy+up)/Math.max(ry,pad))**2;
+    if(ratio<score&&game.accessible(n)){best=n;score=ratio;}
+  }
+  return best;
+}
+const hitAreas={person:[16,25,22],branch:[21,11,3],pool:[66,36,2],wood:[26,47,39],water:[31,22,6],
+  brushwood:[29,22,10],hearth:[30,20,0],site:[27,19,3],shelter:[43,38,27]};
+function pointAtActor(pos){
+  const enemy=game.enemy();
+  const actors=game.s.zone==="island"?[...game.s.field.beasts,enemy]:[enemy];
+  return actors.find(a=>a&&!a.down&&game.canSee(a)&&Math.hypot(pos.x-a.x,pos.y-a.y+(a.type?13:23))<(a.type?22:26));
+}
 map.addEventListener("pointermove",event=>{
-  if(event.pointerType==="touch")return;
+  if(event.pointerType==="touch"||dialogue.open)return;
   if(game.placement){Object.assign(game.placement,worldPoint(mapPoint(event)));return;}
-  aim=mapPoint(event);
-  manualAim=true;
+  hoverPoint=mapPoint(event);
+  const point=worldPoint(hoverPoint);
+  game.hoverNode=pointAtActor(point)?null:targetAt(point,false);
+  map.style.cursor=game.hoverNode?"pointer":"";
+  if(!game.touch&&!game.fieldAction&&!game.buildingSite){
+    aim=hoverPoint;
+    aimUntil=performance.now()+350;
+  }
 });
+map.addEventListener("pointerleave",()=>{hoverPoint=null;game.hoverNode=null;aimUntil=0;map.style.cursor="";});
 
+function approach(node){
+  if(game.fieldAction?.node.id===node.id)return;
+  game.cancelFieldAction("");
+  clearRoute();
+  if(game.buildingSite===node)return;
+  const p=game.p;
+  if(game.inReach(node)){
+    game.focusNode=node;interact();return;
+  }
+  game.touch={x:node.x,y:node.y,node,remaining:Math.hypot(node.x-p.x,node.y-p.y),lastProgress:game.worldClock};
+  game.flash=null;
+}
 map.addEventListener("pointerdown",event=>{
   if(dialogue.open||event.button!==0)return;
-  if(game.placement){event.preventDefault();placeAt(worldPoint(mapPoint(event)));return;}
-  if(event.pointerType==="touch"){
-    game.touch=worldPoint(mapPoint(event));
-    manualAim=false;
-  }else{
-    aim=mapPoint(event);
-    manualAim=true;
-    const target=worldPoint(aim);
-    if(game.p.slot<=2)game.requestAction(game.p.slot,Math.atan2(target.y-game.p.y,target.x-game.p.x));
-    else game.use(game.p.slot);
+  map.focus({preventScroll:true});
+  const point=mapPoint(event),pos=worldPoint(point),touch=event.pointerType==="touch";
+  if(game.placement){event.preventDefault();placeAt(pos);return;}
+  const actor=pointAtActor(pos);
+  const target=!actor&&targetAt(pos,touch);
+  if(target){approach(target);return;}
+  clearRoute();
+  if(touch&&!actor){
+    game.cancelFieldAction("");
+    game.touch={...pos,remaining:Infinity,lastProgress:game.worldClock};
+    return;
   }
+  aim=point;aimUntil=performance.now()+350;
+  const a=actor||pos;
+  if(game.p.slot<=2||touch)game.requestAction(game.p.slot===2?2:1,Math.atan2(a.y-game.p.y,a.x-game.p.x));
+  else game.use(game.p.slot);
 });
 
-function movement(){
-  const pressed=dir=>controls[dir].some(k=>keys.has(k));
-  if(stickId!==null)return {dx:stickX,dy:stickY};
-  if(game.touch){
-    const dx=game.touch.x-game.p.x,dy=game.touch.y-game.p.y,travelLimit=Math.hypot(dx,dy);
-    if(travelLimit>=7)return {dx,dy,travelLimit};
-    game.touch=null;
+function followRoute(){
+  const route=game.touch;
+  if(!route)return null;
+  const {node}=route;
+  if(node?.kind==="person"){
+    route.x=node.x=node.person.x;route.y=node.y=node.person.y;
   }
+  const dx=route.x-game.p.x,dy=route.y-game.p.y,d=Math.hypot(dx,dy);
+  if(node&&!game.accessible(node)){
+    clearRoute();game.alert("目标已离开视野或被拾走。");return null;
+  }
+  const stop=node?(node.kind==="pool"?66:node.kind==="branch"?18:35):4;
+  const stalled=game.worldClock-route.lastProgress>.36;
+  if(d<=stop||stalled){
+    clearRoute();
+    if(node&&game.inReach(node)){game.focusNode=node;interact();}
+    else if(stalled)game.alert("前面走不通，换个方向试试。");
+    return null;
+  }
+  if(d<route.remaining-.5){route.remaining=d;route.lastProgress=game.worldClock;}
+  return {dx,dy,travelLimit:d-stop+.1};
+}
+
+function movement(){
+  const pressed=dir=>controls[dir].some(k=>keys.has(k)||tappedKeys.has(k));
+  if(stickId!==null)return {dx:stickX,dy:stickY};
+  const route=followRoute();
+  if(route)return route;
   return {dx:Number(pressed("right"))-Number(pressed("left")),dy:Number(pressed("down"))-Number(pressed("up"))};
 }
 function requestDodge(){
-  const {dx,dy}=movement();
+  const route=game.touch;
+  clearRoute();
+  const {dx,dy}=route?{dx:route.x-game.p.x,dy:route.y-game.p.y}:movement();
   game.requestAction("dodge",dx||dy?Math.atan2(dy,dx):game.p.facing);
 }
 
 window.addEventListener("keydown",event=>{
   if(event.ctrlKey||event.metaKey||event.altKey||dialogue.open||event.target instanceof HTMLInputElement)return;
   const key=event.key.toLowerCase();
+  if(key==="escape"&&(game.touch||game.fieldAction||game.buildingSite)){
+    event.preventDefault();manualMove();return;
+  }
   if(game.placement&&key==="escape"){event.preventDefault();endPlacement();return;}
   if(game.placement&&key==="enter"){event.preventDefault();placeAt(game.placement);return;}
   if(key==="b"&&!event.repeat){event.preventDefault();open("build");return;}
@@ -4210,7 +4637,8 @@ window.addEventListener("keydown",event=>{
   if(key==="m"&&!event.repeat&&game.s.zone==="island"){event.preventDefault();open("atlas");return;}
   if(key==="shift"){keys.add(key);return;}
   if (motionKeys.includes(key)) {
-    event.preventDefault(); keys.add(key); game.touch=null;map.focus({preventScroll:true});
+    event.preventDefault();
+    if(!event.repeat){keys.add(key);tappedKeys.add(key);manualMove();map.focus({preventScroll:true});}
   }
   if(event.repeat)return;
   if (key==="e") {event.preventDefault();interact();}
@@ -4227,7 +4655,12 @@ window.addEventListener("pagehide",()=>{if(!document.hidden||savedRevision!==gam
 document.addEventListener("visibilitychange",()=>{if(document.hidden){clearMovement();save();}});
 
 actionControl("interact",interact);
-actionControl("attack",angle=>game.requestAction(game.p.slot===2?2:1,angle),true);
+actionControl("attack",angle=>{
+  clearRoute();
+  const slot=game.p.slot===2?2:1;
+  const target=angle===undefined?game.meleeTarget(game.p.facing,SkyIsland.MELEE[game.weapon(slot)].reach,true):null;
+  game.requestAction(slot,target?Math.atan2(target.y-game.p.y,target.x-game.p.x):angle);
+},true);
 actionControl("dodge",requestDodge);
 actionControl("sprint",()=>{
   touchSprint=!touchSprint;
@@ -4292,7 +4725,7 @@ function soundEvents(){
       tone(at,e.onPlayer?150:225,56,.12,"triangle",.095);
       if(!e.onPlayer)tone(at+.008,720,160,.045,"sine",.052);
     }
-    else if(e.kind==="fish"){tone(at,690,250,.12,"sine",.055);tone(at+.88,480,810,.17,"sine",.065);}
+    else if(e.kind==="fish")tone(at,480,810,.17,"sine",.065);
     else if(e.kind==="gather"){tone(at,185,73,.1,"triangle",.075);tone(at+.14,420,590,.09,"sine",.045);}
     else{tone(at,380,530,.13,"sine",.055);tone(at+.11,535,705,.14,"sine",.047);}
   }
@@ -4302,11 +4735,25 @@ function frame(now) {
   const dt=lastFrame?Math.min(.055,(now-lastFrame)/1000):0;
   lastFrame=now;
   if(!dialogue.open&&!document.hidden){
-    game.tick(dt,{...movement(),aim:worldPoint(aim),manualAim,sprint:keys.has("shift")||touchSprint});
+    const input=movement();
+    const manualAim=game.aimPreview!==null||now<aimUntil;
+    const bearing=game.aimPreview;
+    const target=bearing===null?worldPoint(aim):{x:game.p.x+80*Math.cos(bearing),y:game.p.y+80*Math.sin(bearing)};
+    if(hitPause>0)hitPause-=dt;
+    else if(!dialogue.open){
+      game.tick(dt,{...input,aim:target,manualAim:manualAim&&!game.fieldAction,sprint:keys.has("shift")||touchSprint});
+      tappedKeys.clear();
+    }
+    const impact=game.effects.findLast(e=>e.kind==="hit"&&e.id>lastImpact&&game.worldClock-e.time<.08);
+    if(impact&&FieldPresentation.smooth){lastImpact=impact.id;hitPause=impact.onPlayer?.042:.055;}
+    if(game.hoverNode&&(!hoverPoint||!game.accessible(game.hoverNode)||targetAt(worldPoint(hoverPoint),false)?.id!==game.hoverNode.id)){
+      game.hoverNode=null;map.style.cursor="";
+    }
   }
   if(!game.placement&&!$("placement-bar").hidden)$("placement-bar").hidden=true;
   render(game);
   drawEnergyRing();
+  drawWorkStatus();
   soundEvents();
   if(now-hudAt>=90){ hudAt=now;hud(); }
   if(!artStudy && storageAvailable && !document.hidden && (now-savedAt>6800 || now-savedAt>1150&&savedRevision!==game.revision)) save();
