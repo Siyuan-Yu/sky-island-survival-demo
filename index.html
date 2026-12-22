@@ -341,56 +341,9 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
   #atlas-sheet{margin:0 auto 5px}
 }
 
-/* Camp radio. The illustrated face, the offer and the reply share one focus target. */
-#dialog[data-page=radio]{
-  --gutter:20px;--gap:14px;--inset:13px;--head:64px;
-  --scene:146px;--item:62px;--stamp:38px;--name:26px;
-  width:min(94vw,940px);max-height:96dvh;max-width:98vw;
-  background:radial-gradient(ellipse at 10% 0%,#5b3b24,transparent 53%),linear-gradient(135deg,#322820,#201d1a 85%);
-  border:1px solid #dcb573;border-radius:12px 20px;overflow-x:hidden;
-  box-shadow:inset 0 0 0 3px #35251c,inset 0 0 0 4px #b485514f,0 18px 80px #110d09b5
-}
-[data-page=radio] .modal{padding:0 var(--gutter) var(--gap)}
-[data-page=radio] .modal-heading{height:var(--head);position:static;background:transparent;margin:0;padding:0;border:0}
-[data-page=radio] .modal-heading h2{font-size:25px;letter-spacing:.1em;display:flex;align-items:center;color:#ffdfa1}
-[data-page=radio] .modal-heading h2:before{content:"";display:block;width:9px;height:9px;transform:rotate(45deg);background:#ffbf68;box-shadow:0 0 9px #e98740;margin:0 13px 0 4px}
-[data-page=radio] #close-dialog{width:36px;height:36px;color:#eac895}
-[data-page=radio] #close-dialog:focus-visible:not(:hover){outline-offset:0}
-.airing{position:absolute;right:calc(var(--gutter) + 60px);top:0;height:var(--head);display:flex;align-items:center;color:#f0dcbd;gap:16px;font-size:14px;pointer-events:none}
-.airing span{display:flex;gap:6px;align-items:center;white-space:nowrap}
-.airing span+span{border-left:1px solid #b891655e;padding-left:16px}
-.airing .icon{width:27px;height:27px}
-.airwaves{display:flex;gap:var(--gap);justify-content:center}
-.radio-offer{
-  --light:#ffca7b;--haze:#b16839;--mount:#703d28;--trees:#452c22;--sky:#4c3026;
-  isolation:isolate;position:relative;flex:1 1 0;min-width:0;max-width:330px;
-  display:flex;flex-direction:column;align-items:stretch;text-align:left;
-  padding:0 0 var(--inset);overflow:hidden;border:1px solid #a58052;border-radius:7px 13px;
-  background:radial-gradient(ellipse at 50% 46%,#54402b99,transparent 66%),linear-gradient(165deg,#463629,#2b241d 80%);
-  box-shadow:inset 0 0 0 3px #281d15,inset 0 0 0 4px #a281503d,0 5px 10px #0c090535;
-  transition:border-color .2s,background-color .2s
-}
-.radio-offer[data-place=reed]{--light:#ffe498;--haze:#a2ac66;--mount:#596e48;--trees:#2b4336;--sky:#243e34}
-.radio-offer[data-place=home]{--light:#ffdea3;--haze:#779ba6;--mount:#4d6976;--trees:#2e424e;--sky:#263a46}
-.sender{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
-  height:var(--scene);padding:0 0 0 48%;background:
-    radial-gradient(circle at 22% 40%,var(--light) 0 17%,transparent 17.6%),
-    radial-gradient(ellipse at 13% 55%,var(--light),var(--haze) 42%,var(--sky) 74%);
-  border-bottom:1px solid #e3b76a99;overflow:hidden
-}
-.sender:before,.sender:after{content:"";position:absolute;inset:0;z-index:-2}
-.sender:before{background:var(--mount);clip-path:polygon(0 57%,8% 65%,14% 59%,23% 62%,36% 52%,44% 55%,63% 40%,72% 44%,90% 27%,100% 32%,100% 100%,0 100%)}
-.sender:after{background:linear-gradient(0deg,#100e0baf,transparent 53%),linear-gradient(90deg,transparent 26%,var(--sky) 75%,transparent 145%);opacity:.83}
-.sender>.stock-art{position:absolute;bottom:-18%;right:-9%;width:66%;height:112%;object-fit:cover;z-index:-1;opacity:.46;filter:brightness(.45) saturate(.6)}
-.sender .sender-art{z-index:0}
 .sender-art{width:54%;height:96%;bottom:0;left:-4%;position:absolute;pointer-events:none;
   mask-image:linear-gradient(black 85%,transparent 106%),linear-gradient(90deg,black 85%,transparent);mask-composite:intersect;filter:drop-shadow(1px 1px 2px #190f0d65)}
 .sender-art canvas{height:100%;width:100%;object-fit:cover;object-position:50% top}
-.speaker,.voice{position:relative;z-index:1;text-shadow:0 1px 3px #110a06,0 0 6px #150b0866;white-space:nowrap}
-.speaker b{display:block;font:700 var(--name)/1.24 var(--serif);letter-spacing:.09em;color:#fff1d2}
-.speaker small{display:flex;align-items:center;gap:3px;font-size:13px;color:#ffe2a7;margin:2px 0 0}
-.speaker .icon{width:14px;height:14px;stroke-width:2.3}
-.voice{margin:9px 0 0;color:#fff6e5;font-size:14px}
 .barter{display:grid;grid-template-columns:1fr .48fr 1fr;align-items:center;justify-content:center;text-align:center;gap:2px;padding:13px var(--inset) 8px}
 .trade-item{display:flex;flex-direction:column;align-items:center;gap:4px;color:#f6e9ca;font-size:15px;white-space:nowrap}
 .trade-item :is(.icon,.stock-art){width:calc(var(--item)*1.23);height:var(--item);filter:drop-shadow(0 3px 2px #130b09a6)}
@@ -399,118 +352,157 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .give-arrow .icon{width:34px;height:18px}
 .give-arrow small{color:#d9b58c;white-space:nowrap;font-size:12px}
 .give-arrow .enough{color:#b3e5bb}
-.perk{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;color:#f3cf93;white-space:nowrap;margin:0 var(--inset);padding:8px 0 10px;border-top:1px solid #eac08334}
-.perk .icon{width:22px;height:22px}
-.say-yes,.air-bottom button{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:4px 8px;border:1px solid #b48649;color:#ffe0a3;font-weight:600;white-space:nowrap}
-.say-yes{margin:auto var(--inset) 0;min-height:var(--stamp);background:linear-gradient(#67482f,#4d3523);box-shadow:inset 0 0 0 2px #37211466}
-.say-yes .icon{width:18px;height:18px}
-.radio-offer[aria-pressed=true]{border-color:#b9f1bf;background:linear-gradient(160deg,#34574a,#25392f);box-shadow:inset 0 0 0 3px #20352c,inset 0 0 0 4px #97d6b877,0 0 12px #89b8852d}
-.radio-offer[aria-pressed=true] .say-yes{color:#1c382e;border-color:#ceebbe;background:linear-gradient(#c5ebc2,#91c9ae);box-shadow:inset 0 0 0 2px #3157444f}
-.radio-offer[aria-pressed=true] .perk,.appointment h3{color:#bfeac1}
-.air-bottom{display:flex;gap:12px;align-items:center;margin-top:var(--gap)}
-.air-bottom div{flex:1}
-.air-bottom strong{font-size:15px;font-weight:500;color:#ffe6ba}
-.air-bottom small{display:flex;align-items:center;font-size:13px;margin-top:2px}
-.air-bottom small .icon{width:17px;height:17px;margin:0 3px 0 8px}
-.air-bottom button{min-height:48px;padding:0 18px}
-.air-bottom button .icon{width:26px;height:26px}
-.air-bottom .turn-in{color:#362214;background:linear-gradient(#ffdf9f,#dda75c);border-color:#ffd998;box-shadow:inset 0 0 0 2px #87522655}
-.quiet-night{padding:25px;display:grid;justify-items:center;gap:7px;color:var(--muted)}
-.quiet-night canvas{width:110px}
 .handoff,.appointment{--item:45px;--inset:10px;position:relative;border-block:1px solid var(--line);background:#211c18}
 .handoff{padding-left:24%}
 .handoff .sender-art{width:27%;left:0}
 .handoff .barter,.appointment .barter{max-width:320px;margin:auto}
 .appointment{padding:10px;text-align:center}
 .appointment p{margin:0}
-@media(prefers-reduced-motion:no-preference){
-  .radio-offer[aria-pressed=true] .sender-art{animation:greet .45s ease-out}
-  .radio-offer[aria-pressed=true] .say-yes svg{animation:deal .35s ease-out}
-  .radio-offer[aria-pressed=true] .trade-item:last-child>:first-child{animation:deal .37s ease-out}
-  .radio-offer:hover:not([aria-pressed=true]) .give-arrow .icon{animation:offer .95s ease-in-out infinite alternate}
-  @keyframes offer{to{transform:translateX(4px)}}
-  @keyframes greet{35%{transform:translateY(3px) rotate(3deg)}}
-  @keyframes deal{0%{transform:scale(.78)}55%{transform:scale(1.1)}}
+/* The island exchange and fireside channel share the journal frame. */
+#trade-hall{position:relative;color:#ecc887}
+#trade-hall .icon{width:25px;height:25px}
+#orders-count{position:absolute;top:-4px;right:-6px;line-height:18px;min-width:18px;padding:0 3px;color:#321c0e;background:#ffd481;border-radius:12px;font-size:12px}
+#dialog:is([data-page=radio],[data-page=market]){
+  --gap:10px;--item:40px;--avatar:48px;--pad-x:18px;
+  width:min(95vw,938px);max-width:98vw;max-height:96dvh;overflow:hidden;
+  background:radial-gradient(ellipse at 8% 0%,#59402b,transparent 60%),linear-gradient(135deg,#302920,#211e1b 85%)
 }
-
-/* Narrow portrait: fit three choices in a single column without shrinking the item names. */
-@media(max-width:699px) and (min-height:481px){
-  #dialog[data-page=radio]{--gutter:12px;--gap:9px;--inset:6px;--head:46px;--name:19px;
-    --scene:clamp(126px,20.5dvh,164px);--item:clamp(36px,6.4dvh,54px);--stamp:31px;width:min(96vw,470px)}
-  [data-page=radio] .modal-heading h2{font-size:21px}
-  [data-page=radio] #close-dialog{height:31px;width:31px;font-size:21px}
-  .airing{position:static;height:auto;justify-content:center;gap:8px;font-size:12px;padding-bottom:7px;flex-wrap:wrap}
-  .airing span+span{padding-left:8px}.airing .icon{width:22px;height:21px}
-  .airwaves{display:grid;grid-template-columns:minmax(0,1fr)}
-  .radio-offer{max-width:none;display:grid;grid-template-columns:34% 1fr auto;grid-template-rows:auto 1fr auto;column-gap:0;padding:0}
-  .sender{grid-column:1;grid-row:1/4;justify-content:flex-end;align-items:center;padding:0;border:0;border-right:1px solid #deb07770;background-position:center}
-  .sender-art{top:1%;width:100%;height:66%;left:0;mask-image:linear-gradient(black 78%,transparent)}
-  .speaker{width:100%;text-align:center;background:linear-gradient(transparent,#1a1713ce 25%,#1a1713e6);padding:10px 0 2px}
-  .speaker small{justify-content:center;font-size:12px;margin:0}
-  .speaker .icon{width:11px;height:11px}
-  .voice{display:block;font-size:11px;line-height:1.35;margin:0;width:100%;background:#1a1713e6;color:#ffdc9d;padding:0 0 5px;text-align:center}
-  .barter{grid-column:2/4;padding:6px var(--inset) 4px}
-  .trade-item{font-size:13px;gap:1px}
-  .give-arrow small{font-size:11px}.give-arrow .icon{width:26px;height:15px}
-  .perk{grid-column:2/4;font-size:12px;border:0;padding:0;height:22px}
-  .perk .icon{width:19px;height:19px}
-  .say-yes{grid-column:2/4;margin:0 9px 7px;font-size:13px}
-  .air-bottom{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-  .air-bottom div{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px}
-  .air-bottom strong,.air-bottom small{font-size:12px;margin:0}
-  .air-bottom small .icon{margin:0 2px 0 5px;width:15px;height:15px}
-  .air-bottom button{padding:0;min-height:41px;font-size:14px}
-  .air-bottom button .icon{width:23px;height:23px}
+#dialog[data-page=radio]{width:min(95vw,604px)}
+:is([data-page=radio],[data-page=market]) .modal{
+  height:min(94dvh,690px);padding:0 var(--pad-x) 10px;display:flex;flex-direction:column}
+[data-page=radio] .modal{height:min(92dvh,610px)}
+:is([data-page=radio],[data-page=market]) .modal-heading{padding:9px 0;margin:0;background:none}
+:is([data-page=radio],[data-page=market]) :is(#modal-body,nav,.hall-filters,.air-bottom,.topics,.airing,.message,.board-meta,.seller,.quote,.lot,.bid,.order-info,.order-actions,.ticker,.shopping-list){display:flex;align-items:center;gap:var(--gap)}
+:is([data-page=radio],[data-page=market]) #modal-body{flex:1;min-height:0;align-items:stretch;flex-direction:column;padding-top:var(--gap)}
+:is(.hall-tabs,.topics,.air-bottom,:where(#hall-scroll),.hall-filters) button,.hall-filters :is(input,select),.offer-form select{
+  font:inherit;font-size:14px;line-height:1.2;min-width:0;min-height:37px;border-radius:6px;color:#f9e3b8;padding:6px 12px;
+  background:#523f2fb3;border:1px solid #d9ae675e;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.hall-filters :is(input,select),.offer-form select{background-color:#241f19}
+.hall-filters input{flex:1;width:0}
+.hall-filters input::placeholder{color:#c6b18f}
+.hall-filters select{width:16%}
+.hall-tabs button{font-weight:bold;flex:1;background:none}
+.hall-tabs [data-action=radio]{margin-left:auto;color:#f5c87c;flex:none}
+:is(.hall-tabs,.hall-filters) button[aria-pressed=true],.listing .bid button,.topics .open-hall,.air-bottom .turn-in,#post-preview button:enabled{
+  background:linear-gradient(#ffe0a1,#d4a662);color:var(--ink);font-weight:bold;border-color:#f8d797;box-shadow:inset 0 0 0 2px #e7be7d,0 2px 3px #100d0a55}
+:is(.hall-tabs,.topics,.air-bottom,:where(#hall-scroll),.hall-filters) button:hover:enabled{border-color:#ffda8e;filter:brightness(1.08)}
+:is(.hall-tabs,.topics,.air-bottom,.airing) .icon{width:21px;height:21px}
+#hall-scroll,#radio-feed{overflow:auto;flex:1;min-height:0;overscroll-behavior:contain;scrollbar-color:#9c7850 transparent;scrollbar-width:thin}
+.board-meta{justify-content:space-between;color:var(--muted);font-size:13px;padding:1px 5px 9px}
+.board-meta b,.quote b,.message b,.airing{color:#edc180}
+.market-grid{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.listing,.appointment-row{background:linear-gradient(115deg,#514132,#393126 66%,#3c3026);border:1px solid #c9a87352;border-radius:6px 11px;box-shadow:0 2px 4px #0a06042e;padding:10px}
+.listing{display:grid;grid-template-columns:1fr auto auto;gap:var(--gap);align-items:center}
+.listing:hover{border-color:#d8b67991}
+.seller,.bid,.lot,.order-actions{white-space:nowrap}
+.seller small,.message b,.air-bottom small{display:block}
+.seller b{font-size:16px;letter-spacing:.03em}
+.trader{width:var(--avatar);height:var(--avatar);position:relative;overflow:hidden;border-radius:50%;flex:none;
+  background:radial-gradient(at 50% 88%,#ead495,hsl(var(--tint) 19% 42%));border:1px solid #dab67b}
+.trader .sender-art{width:100%;height:100%;left:0;mask-image:none}
+.quote{justify-content:center}
+.quote>.icon{width:22px;height:16px;color:var(--brass)}
+.lot,.bid{flex-direction:column;justify-content:center;font-size:13px}
+.quote .lot,.listing .bid{gap:2px}
+.lot{min-width:64px}
+.lot :is(.icon,.stock-art){width:calc(var(--item)*1.18);height:var(--item);filter:drop-shadow(0 2px 2px #130b0980)}
+.bid button{min-width:62px}
+.bid small,.modal .short{font-size:12px;color:#f0b387}
+.modal .ready,.message.self b{color:#b6d59f}
+#modal-body .ticker{padding:6px 9px;margin:0;font-size:13px;color:#ebcd9d;min-height:31px}
+.live-dot{width:7px;height:7px;background:#a7d88f;border-radius:50%;box-shadow:0 0 7px #8acc7880;flex:none}
+.marked{border-color:#91d3b4}
+.order-info,.order-actions{justify-content:space-between}
+.order-actions{margin-top:9px;padding-top:8px;border-top:1px solid #fbdbac2e}
+.order-actions small{margin-right:auto}
+.order-actions button{min-height:33px}
+.shopping-list{margin:0 0 10px;flex-wrap:wrap;font-size:14px}
+.shopping-list .short{font-size:inherit}
+.my-ledger{margin-top:14px}
+.my-ledger p{margin:0;padding:4px 8px;border-bottom:1px solid #efd5961a;color:#d0c2a5;font-size:13px}
+.hall-empty{display:grid;justify-items:center;gap:12px;padding:4vh 0 18px;color:var(--muted)}
+.hall-empty .icon{width:60px;height:60px;color:var(--brass)}
+[data-action=hall-clear]{margin:auto}
+.offer-form{max-width:500px;margin:auto;padding-top:10px}
+.post-fields{display:grid;grid-template-columns:1fr auto;align-items:end;gap:10px;color:#edd29b}
+.post-fields label select{width:100%;margin-top:4px}
+#post-preview{margin:18px auto 8px;display:grid;gap:16px;justify-items:center;--item:69px}
+#post-preview .quote{gap:20px}
+#post-preview .lot{font-size:16px}
+#post-preview button{width:min(100%,300px);min-height:43px}
+.offer-form p{text-align:center;color:var(--muted)}
+.airing{font-size:14px}
+.message{padding:12px 5px;border-bottom:1px solid #cbac752b;line-height:1.65;font-size:15px}
+.message>.icon{color:#e6bd76;width:var(--avatar);height:30px;flex:none}
+.message b{font-size:13px}
+.topics button{flex:1}
+.topics .open-hall{flex:1.45}
+.air-bottom{border-top:1px solid var(--line);padding-top:10px}
+.air-bottom>div{margin-right:auto}
+.air-bottom small{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.air-bottom small .icon{width:14px;height:14px;vertical-align:middle}
+.air-bottom small .icon+ .icon{margin-left:7px}
+.air-bottom button{min-height:44px}
+@media(max-width:839px){.market-grid{grid-template-columns:1fr}.listing{grid-template-columns:1fr 1.2fr auto}}
+@media(max-width:540px),(max-height:470px){
+  #dialog:is([data-page=radio],[data-page=market]){--gap:6px;--item:35px;--avatar:38px;--pad-x:10px}
+  :is([data-page=radio],[data-page=market]) .modal{padding-bottom:6px}
+  :is([data-page=radio],[data-page=market]) .modal-heading{padding:4px 0}
+  :is([data-page=radio],[data-page=market]) .modal-heading h2{font-size:19px}
+  :is([data-page=radio],[data-page=market]) #close-dialog{width:33px;height:33px}
+  :is(.hall-tabs,.topics,.air-bottom,:where(#hall-scroll),.hall-filters) button,.hall-filters :is(input,select),.offer-form select{padding:5px 7px;gap:3px;font-size:13px;min-height:35px}
+  .seller b{font-size:14px}.seller small,.board-meta,.order-actions small,#modal-body .ticker{font-size:12px}
+  .bid button{min-width:49px}
+  .quote .lot{min-width:54px;font-size:12px}
+  .quote>.icon{width:16px}
+  .listing,.appointment-row{padding:7px}
+  .board-meta{padding:2px 0 6px}
+  .message{padding:8px 2px;font-size:14px}
+  .air-bottom{padding-top:6px;font-size:13px}
+  .air-bottom small{font-size:12px;gap:2px}
+  .air-bottom button{min-height:40px}
+  :is(.hall-tabs,.topics,.air-bottom,.airing) .icon{width:17px;height:17px}
+}
+@media(max-width:540px){
+  [data-page=market] #modal-body .hall-filters{display:grid;grid-template-columns:1fr 1fr .9fr auto}
+  .hall-filters input{grid-column:1/-1;min-width:100%}
+  [data-page=market] .hall-filters :is(input,select){width:100%}
+  .seller{flex-direction:column;text-align:center}
+  .hall-filters button{min-width:59px}
+  .hall-filters select{padding-inline:2px}
+  .listing .seller{gap:1px}
+  .order-info .seller{flex-direction:row;text-align:left}
+  .listing{grid-template-columns:1fr 1.8fr 1fr}
+  .topics button{padding-inline:4px}
+  .topics .open-hall{flex:1.8}
+  .air-bottom button{flex-direction:column;min-width:25%}
+  .hall-tabs [data-action=radio]{padding-inline:5px}
   .handoff .sender-art{width:24%;top:auto;height:80%}
 }
-@media(min-width:700px) and (max-width:820px),(max-height:560px) and (min-width:700px),(max-height:480px){
-  #dialog[data-page=radio]{--gap:9px;--gutter:12px;--inset:8px;--head:48px;--scene:clamp(86px,25dvh,123px);--item:clamp(38px,12.5dvh,54px);--name:21px;--stamp:33px;width:min(97vw,930px)}
-  [data-page=radio] .modal-heading h2{font-size:21px}
-  [data-page=radio] #close-dialog{height:31px;width:31px;font-size:22px}
-  .airing{font-size:13px;gap:10px;right:calc(var(--gutter) + 48px)}
-  .airing .icon{width:23px;height:23px}
-  .sender{padding-left:47%}
-  .speaker small{font-size:12px}.voice{font-size:12px;margin-top:5px}
-  .barter{padding:6px var(--inset) 5px}
-  .trade-item{font-size:13px;gap:1px}
-  .give-arrow .icon{width:28px;height:16px}
-  .perk{padding:4px 0 5px;font-size:13px}
-  .perk .icon{width:19px;height:19px}
-  .say-yes{font-size:14px}
-  .air-bottom{gap:8px}
-  .air-bottom strong{font-size:13px}
-  .air-bottom small{font-size:12px;margin-top:0}
-  .air-bottom button{padding:0 13px;min-height:42px;font-size:14px}
+@media(max-height:470px){
+  #dialog:is([data-page=radio],[data-page=market]){--gap:5px;--avatar:35px;--item:31px}
+  :is([data-page=radio],[data-page=market]) .modal{height:95dvh}
+  [data-page=market] .modal-heading{position:absolute;right:10px;top:2px;border:0}
+  [data-page=market] .modal-heading h2{display:none}
+  [data-page=market] .hall-tabs{padding-right:42px}
+  [data-page=radio] .airing{position:absolute;right:60px;top:12px;z-index:2}
+  #modal-body .ticker{padding:3px 8px;min-height:23px}
+  .air-bottom{padding-top:4px}
+  .board-meta{padding-bottom:4px}
+  .listing{padding:4px 8px}
+  .listing .seller{flex-direction:row;text-align:left}
+  .offer-form{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:0}
+  .post-fields{gap:2px}
+  #post-preview{--item:35px;gap:6px;margin:6px auto}
+  .offer-form p{grid-column:1/-1;font-size:12px}
 }
-@media(max-height:365px),(max-width:705px) and (max-height:480px){
-  #dialog[data-page=radio]{--gap:6px;--gutter:10px;--inset:6px;--head:39px;--scene:clamp(72px,23dvh,92px);--item:clamp(32px,11.5dvh,43px);--name:18px;--stamp:28px}
-  [data-page=radio] .modal-heading h2{font-size:18px}
-  [data-page=radio] .modal-heading h2:before{margin-right:8px}
-  [data-page=radio] #close-dialog{height:27px;width:27px;font-size:19px}
-  .airing{font-size:12px;gap:7px;right:calc(var(--gutter) + 38px)}
-  .airing span+span{padding-left:7px}.airing .icon{width:19px;height:19px}
-  .sender{padding-left:45%}
-  .voice{font-size:11px;margin:3px 0 0}
-  .speaker small{font-size:11px}.speaker .icon{width:11px;height:11px}
-  .barter{padding:3px 4px}
-  .trade-item{font-size:12px}
-  .give-arrow .icon{width:23px;height:13px}
-  .give-arrow small{font-size:11px}
-  .perk{padding:2px 0 3px;font-size:12px}
-  .perk .icon,.air-bottom small .icon{width:15px;height:15px}
-  .say-yes{font-size:13px}
-  .air-bottom button{min-height:36px;font-size:13px;padding:0 9px}
-  .air-bottom button .icon{width:20px;height:20px}
+@media(max-width:370px){
+  .listing .trader,.order-info .trader,.topics .icon,.hall-tabs .icon{display:none}
+  .hall-tabs button,.topics button{padding-inline:2px;font-size:12px}
+  .listing,.appointment-row{padding-inline:3px}
+  .air-bottom button{padding:4px}
+  .air-bottom small .icon+ .icon{margin-left:1px}
 }
-
-@media(max-width:699px) and (max-height:610px) and (min-height:481px){
-  #dialog[data-page=radio]{--scene:117px;--head:42px;--name:16px;--gap:6px;--item:32px;--stamp:26px}
-  .airing{gap:4px;font-size:11px}
-  .airing span{gap:3px}
-  .airing span+span{padding-left:4px}
-  .voice{font-size:10px}
-}
-
 #dialog-result .handover{display:flex;justify-content:center;align-items:center;gap:12px;margin:0;flex-wrap:nowrap}
 .handover span{display:flex;gap:5px;align-items:center;white-space:nowrap}
 .handover span :is(.icon,.stock-art){width:40px;height:36px}
@@ -600,6 +592,12 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
   </symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" stroke-width="3"/></symbol>
   <symbol id="i-send" viewBox="0 0 34 18"><path d="m1 9 20-2-4-6 16 8-16 8 4-6Z" stroke="none" fill="currentColor"/></symbol>
+  <symbol id="i-market" viewBox="0 0 40 40">
+    <path d="M7 13h26v23H7z" fill="#9d6335"/><path d="M11 18h18v13H11z" fill="#513428"/>
+    <path d="M8 5h24l5 10q-2 6-7 2-5 5-10 0-5 5-10 0-5 4-7-2Z" fill="#b85637"/>
+    <path d="M13 6h5l-2 10-6 1zm10 0h5l3 11-7-1z" fill="#f4d798" stroke-width=".8"/>
+    <path d="M5 29h30v5H5z" fill="#ebb674"/><path d="m14 23 6-3 4 8H13Z" fill="#73afa4"/>
+  </symbol>
   <symbol id="i-signal" viewBox="0 0 26 24"><path d="M2 10v4m4-7v10m5-14v18m5-14v10m4-13v16m4-11v6" stroke-width="2"/></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21C6 16 2 13 2 8A5.5 5.5 0 0 1 12 5 5.5 5.5 0 0 1 22 8C22 13 18 16 12 21Z" fill="#ed8069"/><path d="M5 9Q5 6 8 6" stroke="#ffe5c9"/></symbol>
   <symbol id="i-hunger" viewBox="0 0 24 24"><path d="M11 16 7 20Q7 23 4 22Q2 21 3 19Q0 16 5 16L9 12" fill="#e8d5b4"/><path d="M7 14C4 7 14-2 20 5S15 21 10 17Z" fill="#e6a455"/><path d="M10 10Q11 6 15 6" stroke="#fff0b8"/></symbol>
@@ -653,6 +651,7 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
     <div class="north">
       <div class="window-tools">
         <button type="button" id="menu" title="游戏菜单" aria-label="游戏菜单"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+        <button type="button" id="trade-hall" title="交易大厅 · T" aria-label="交易大厅"><svg class="icon ink" aria-hidden="true"><use href="#i-market"/></svg><b id="orders-count" hidden></b></button>
         <button type="button" id="fullscreen" title="全屏" aria-pressed="false" aria-label="全屏"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg></button>
       </div>
       <button id="atlas" aria-label="手绘地图" title="手绘地图 · M">
@@ -1039,6 +1038,241 @@ if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.Surv
 
 </script>
   <script>
+/* Barter across the archipelago. An offer always points to stock held by one of the 63 residents. */
+(function(root){
+"use strict";
+const world=typeof module!=="undefined"&&module.exports?require("./world"):root.IslandWorld;
+const rules=typeof module!=="undefined"&&module.exports?require("./survival"):root.SurvivalRules;
+const {ITEMS,DUSK}=rules;
+const values={wood:2,stone:1,food:2,water:1,scrap:3,cloth:4,flint:2,fuel:1};
+const goods=Object.keys(values);
+const wants={采集者:"wood",行商:"food",垂钓者:"wood",建造者:"stone",探路者:"food",争夺者:"wood"};
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const describe=(item,count)=>ITEMS[item]+" ×"+count;
+const interval=15; // seconds between matching rounds, independent of frame rate
+const fixed=id=>id===1?world.nodeById.market:id===4?world.nodeById.cache:null;
+function rendezvous(n,s){
+  const anchor=fixed(n.id);
+  if(anchor)return anchor.region;
+  if(n.fishingTrip)return "home";
+  if(s.field.trips[n.id-1])return n.id===3?"pine":"reed";
+  const route=world.routes[n.id-1],end=route[n.leg],start=route[(n.leg+route.length-1)%route.length];
+  // If on a spoke, go back to its hub. If crossing, pick the nearer end of this very bridge.
+  const hub=start.kind?end:end.kind?start:dist(n,start)<dist(n,end)?start:end;
+  return world.REGIONS.find(r=>r.x===hub.x&&r.y===hub.y).id;
+}
+
+function place(plan){
+  const hub=world.byId[plan.region],station=fixed(plan.id);
+  if(station)return station;
+  const angle=-.18+(plan.slot||0)*2.4;
+  return {x:hub.x+44*Math.cos(angle),y:hub.y+44*Math.sin(angle)};
+}
+function record(plan){return {...plan,amount:plan.amount||1,slot:plan.slot||0};}
+
+class Market{
+  constructor(game){
+    this.g=game;
+    const r=game.s.radio;
+    r.plans??=r.plan?[record(r.plan)]:[];
+    r.tracked??=r.plan?.id||null;
+    delete r.plan;
+    r.requests??=[];
+    r.history??=[];
+    r.chat??=[];
+    r.cooldown??={};
+    r.nextId??=1;
+    r.clock??=0;
+    r.nextMatch??=r.clock+interval;
+    r.round??=0;
+  }
+  get r(){return this.g.s.radio;}
+  get s(){return this.g.s;}
+  get goods(){return goods;}
+  plan(id){return this.r.plans.find(o=>o.id===id);}
+  free(n){return !n.down&&!(n.id===4&&n.relation<0)&&!this.plan(n.id)&&!(this.r.cooldown[n.id]>this.r.clock);}
+  history(text,mine=false){
+    this.r.history.unshift({day:this.s.day,text,mine});
+    this.r.history.length=Math.min(28,this.r.history.length);
+    this.g.revision++;
+    if(mine)this.g.log("交易大厅",text);
+  }
+  // A local specialty, the angler's catch, or excess stock against a role-specific shortage.
+  offer(n){
+    if(!this.free(n))return null;
+    const b=n.bag,day=this.s.day;
+    const list=(give,count,get,amount=1)=>{
+      if(b[get]<amount||give===get)return null;
+      const region=rendezvous(n,this.s);
+      return {id:n.id,region,day:day+1,give,count,get,amount,
+        token:[n.id,day,give,count,get,amount,region].join("-")};
+    };
+    if(n.id===3&&b.cloth)return list("wood",1,"cloth");
+    if(n.id===8&&b.cloth)return list("wood",2,"cloth");
+    if(n.id===7&&b.scrap)return list("stone",2,"scrap");
+    if(n.id===56&&n.fishingTrip&&n.catchDay===day){
+      const found=["cloth","scrap","food","wood","stone"].find(k=>b[k]&&n.catches.some(c=>c.item===k));
+      if(found)return list(found==="wood"?"stone":"wood",1,found);
+    }
+    const favorite=wants[n.role]||"wood";
+    const surplus=goods.filter(k=>b[k]>(["food","water"].includes(k)?1:0));
+    if(!surplus.length)return null;
+    const score=k=>b[k]+(k==="cloth"||k==="scrap"?6:0)-(k===favorite?1:0);
+    const get=surplus.sort((a,b)=>score(b)-score(a))[0];
+    const wish=[favorite,"food","wood","stone","water"];
+    const give=wish.filter(k=>k!==get).sort((a,b)=>bScore(a)-bScore(b))[0];
+    function bScore(k){return b[k]-(k===favorite?1:0);}
+    const amount=b[get]>=3&&values[get]===1?2:1;
+    const count=Math.min(3,Math.max(1,Math.ceil(values[get]*amount/values[give])));
+    return list(give,count,get,amount);
+  }
+  offers(){return this.s.npcs.map(n=>this.offer(n)).filter(Boolean);}
+  describe(o){
+    const person=this.s.npcs[o.id-1],spot=world.byId[o.region],anchor=fixed(o.id);
+    return {...o,person,spot,place:place(o),cost:{[o.give]:o.count},reward:{[o.get]:o.amount},
+      location:anchor?anchor.name:spot.id==="home"?"云岬岔路":spot.name+"岔路"};
+  }
+  reserve(o){
+    const plan=record(o);
+    delete plan.token;
+    const used=this.r.plans.filter(p=>p.region===o.region);
+    while(used.some(p=>p.slot===plan.slot))plan.slot++;
+    this.r.plans.push(plan);
+    if(!this.r.tracked)this.r.tracked=plan.id;
+    const m=this.describe(plan);
+    this.history((o.request?"求购已响应 · ":"已接单 · ")+m.person.name+" · "+m.location+" · "+describe(o.give,o.count)+" 换 "+describe(o.get,o.amount),true);
+    return plan;
+  }
+  book(id,token){
+    const npc=this.s.npcs[id-1],o=npc&&this.offer(npc);
+    if(!o||this.s.zone!=="island"||(token&&token!==o.token))return this.g.deny("这单已成交或报价有变，看看其他挂单。");
+    this.reserve(o);
+    return true;
+  }
+  track(id){
+    const plan=this.plan(id);
+    if(!plan)return false;
+    this.r.tracked=id;this.g.revision++;
+    return true;
+  }
+  release(id){
+    this.r.plans=this.r.plans.filter(o=>o.id!==id);
+    if(this.r.tracked===id)this.r.tracked=this.r.plans[0]?.id||null;
+  }
+  cancel(id){
+    if(!this.plan(id))return false;
+    this.release(id);
+    this.history("取消约定 · "+this.s.npcs[id-1].name,true);
+    return true;
+  }
+  active(id){
+    if(this.s.zone!=="island"||this.s.elapsed>=DUSK)return null;
+    const today=o=>o.day===this.s.day;
+    const o=id?this.plan(id):this.r.plans.find(p=>p.id===this.r.tracked&&today(p))||this.r.plans.find(today);
+    return o&&today(o)?this.describe(o):null;
+  }
+  issue(give,count,get,amount){
+    if(!goods.includes(give)||!goods.includes(get)||give===get)return "选择两种不同的物资";
+    if(![count,amount].every(v=>Number.isInteger(v)&&v>=1&&v<=3))return "每种物资可选 1 至 3 份";
+    if(this.g.p.bag[give]<count)return "随身"+ITEMS[give]+"不足";
+    if(this.r.requests.some(p=>p.give===give&&p.get===get))return "同类求购已发布，可先撤回";
+    return "";
+  }
+  post(give,count,get,amount=1){
+    const issue=this.issue(give,count,get,amount);
+    if(issue||this.s.zone!=="island")return this.g.deny(issue||"回到岛上再发布。");
+    const order={give,count,get,amount,request:this.r.nextId++,day:this.s.day+1};
+    this.r.started=true;
+    this.r.requests.push(order);
+    this.history("发布求购 · "+describe(give,count)+" 换 "+describe(get,amount),true);
+    this.r.nextResponse=Math.min(this.r.nextResponse??Infinity,this.r.clock+4);
+    return true;
+  }
+  withdraw(id){
+    const i=this.r.requests.findIndex(o=>o.request===id);
+    if(i<0)return false;
+    const [o]=this.r.requests.splice(i,1);
+    this.history("撤回求购 · "+describe(o.get,o.amount),true);
+    return true;
+  }
+  // Match requests to real, uncommitted surplus. Local suppliers win equal bids.
+  acceptRequests(){
+    for(const o of this.r.requests.slice()){
+      if(this.g.p.bag[o.give]<o.count)continue;
+      const candidates=this.s.npcs.filter(n=>{
+        const keep=["food","water"].includes(o.get)?1:0;
+        if(!this.free(n)||n.bag[o.get]<o.amount+keep)return false;
+        const needed=wants[n.role]===o.give||n.bag[o.give]===0;
+        return o.count*values[o.give]+Number(needed)>=o.amount*values[o.get];
+      });
+      const rank=n=>dist(this.g.p,world.byId[rendezvous(n,this.s)])+(n.bag[o.give]?1200:0);
+      const n=candidates.sort((a,b)=>rank(a)-rank(b))[0];
+      if(!n)continue;
+      this.r.requests.splice(this.r.requests.indexOf(o),1);
+      this.reserve({...o,id:n.id,region:rendezvous(n,this.s)});
+    }
+  }
+  compete(){
+    const offers=this.offers();
+    if(!offers.length)return;
+    const seed=(this.s.initialSeed+this.r.round*31+this.s.day*13)>>>0;
+    // Favor underpriced lots. Use the market clock, never the fishing RNG.
+    const appeal=o=>o.amount*values[o.get]-o.count*values[o.give]+((o.id*37+seed)%17)/8;
+    offers.sort((a,b)=>appeal(b)-appeal(a));
+    for(const o of offers){
+      const seller=this.s.npcs[o.id-1];
+      let n;
+      for(let i=0;i<this.s.npcs.length;i++){
+        const buyer=this.s.npcs[(i+seed)%this.s.npcs.length];
+        if(buyer!==seller&&this.free(buyer)&&buyer.bag[o.give]>=o.count+Number(["food","water"].includes(o.give))&&
+          (buyer.bag[o.get]===0||wants[buyer.role]===o.get)){n=buyer;break;}
+      }
+      if(!n)continue;
+      seller.bag[o.get]-=o.amount;seller.bag[o.give]+=o.count;
+      n.bag[o.give]-=o.count;n.bag[o.get]+=o.amount;
+      for(const actor of [seller,n]){
+        actor.status="集市成交";
+        this.r.cooldown[actor.id]=this.r.clock+65;
+      }
+      this.s.rankVersion++;
+      this.history(n.name+" 用"+describe(o.give,o.count)+" 换走"+seller.name+"的"+describe(o.get,o.amount));
+      break;
+    }
+  }
+  tick(dt){
+    const r=this.r;
+    if(!r.started&&this.s.day===1&&this.s.elapsed<rules.NIGHT)return false;
+    r.clock+=dt;
+    const round=r.clock+1e-6>=r.nextMatch;
+    if(!round&&!(r.nextResponse<=r.clock+1e-6))return false;
+    delete r.nextResponse;
+    this.acceptRequests();
+    if(round){
+      r.nextMatch=r.clock+interval;r.round++;
+      this.compete();
+    }
+    return true;
+  }
+  expire(){
+    const expired=this.r.plans.filter(p=>p.day<=this.s.day);
+    for(const p of expired){
+      this.release(p.id);
+      this.history(this.s.npcs[p.id-1].name+" 已离开 · 约定到期",true);
+    }
+    if(expired.length)this.g.alert("黄昏了，今天剩下的 "+expired.length+" 笔约定已到期。");
+  }
+  dawn(){
+    for(const p of this.r.requests)this.history("无人接单 · "+describe(p.get,p.amount)+" 求购已到期",true);
+    this.r.requests=[];delete this.r.nextResponse;
+    this.r.cooldown={};
+    this.r.nextMatch=this.r.clock+interval;
+  }
+}
+if(typeof module!=="undefined"&&module.exports)module.exports=Market;else root.IslandMarket=Market;
+})(typeof window!=="undefined"?window:globalThis);
+
+</script>
+  <script>
 /* Local simulation for the Sky Island demo. Rendering and input live separately. */
 (function (root) {
 "use strict";
@@ -1066,6 +1300,7 @@ const FOLLOW_THROUGH=.20;
 const world=typeof module!=="undefined"&&module.exports?require("./world"):root.IslandWorld;
 const rules=typeof module!=="undefined"&&module.exports?require("./survival"):root.SurvivalRules;
 const {ITEMS,RECIPES,DAY,ROD_LIFE,CORPSE_LIFE}=rules;
+const Market=typeof module!=="undefined"&&module.exports?require("./market"):root.IslandMarket;
 const SAVE_VERSION=7;
 const WORLD_WIDTH=world.WIDTH, WORLD_HEIGHT=world.HEIGHT;
 
@@ -1114,11 +1349,9 @@ function inventory(seed=0) {
 
 // Residents keep their own goods. The angler follows the bridge out of Pine
 // before settling on a short circuit between the crossroads and the pond.
-const CLOTHIER=7, SMITH=6, ANGLER=55, COURIER=2;
+const CLOTHIER=7, SMITH=6, ANGLER=55;
 const west=world.nodeById.west;
 const fishingRoute=[world.byId.home,{kind:"pool",id:west.id,pool:west,x:west.approach[0],y:west.approach[1]}];
-
-function waitingPlace(spot){return {x:spot.x+44,y:spot.y-8};}
 
 function initialState(seed) {
   const npcs = Array.from({length:63},(_,i)=>{
@@ -1173,7 +1406,7 @@ class Game {
     }
     // Upgrade pre-radio saves only once, even after the traders have sold out.
     if(!this.s.radio){
-      this.s.radio={plan:null,last:null};
+      this.s.radio={last:null};
       this.s.npcs[CLOTHIER].bag.cloth=(this.s.npcs[CLOTHIER].bag.cloth||0)+1;
       this.s.npcs[SMITH].bag.scrap++;
       const angler=this.s.npcs[ANGLER];
@@ -1181,6 +1414,7 @@ class Game {
     }
     for(const bag of [this.p.bag,...this.s.npcs.map(n=>n.bag),...this.s.field.structures.filter(n=>n.kind==="chest").map(n=>n.stock)])
       bag.ironaxe ??= 0;
+    this.market=new Market(this);
     this.p.bag.club ??= 0;
     for(const npc of this.s.npcs)npc.bag.club ??= 0;
     if(!MELEE[this.p.swingWeapon]){
@@ -1533,7 +1767,9 @@ class Game {
     const p=this.p;
     const f=this.s.field;
     if(this.focusNode&&this.inReach(this.focusNode))return this.focusNode;
-    const guest=this.meeting()?.person;
+    const tracked=this.meeting();
+    const atHand=tracked&&distance(tracked.person,p)>54?this.s.radio.plans.find(o=>o.day===this.s.day&&distance(this.s.npcs[o.id-1],p)<=54):null;
+    const guest=atHand?this.s.npcs[atHand.id-1]:tracked?.person;
     if(guest&&!guest.down&&distance(p,guest)<=54&&this.canSee(guest))
       return {id:"npc-"+guest.id,kind:"person",name:guest.name,x:guest.x,y:guest.y,person:guest};
     const loose=f.drops.filter(n=>n.zone===this.s.zone&&distance(p,n)<52&&this.canSee(n));
@@ -1614,38 +1850,9 @@ class Game {
     return at?.kind==="hearth"&&at.until>this.time;
   }
 
-  offers(){
-    const {day,npcs}=this.s,offers=[];
-    const add=(index,region,give,count,get,voice)=>{
-      const n=npcs[index];
-      if(!n.down&&n.bag[get]>0)offers.push({id:n.id,day:day+1,region,give,count,get,voice});
-    };
-    if(npcs[COURIER].bag.cloth)
-      add(COURIER,"pine","wood",1,"cloth","缺根撑棚的木头！");
-    else add(CLOTHIER,"pine","wood",2,"cloth","风把棚子吹塌了！");
-    add(SMITH,"reed","stone",2,"scrap","垒灶还差两块。");
-    const n=npcs[ANGLER];
-    if(n.catchDay===day){
-      const item=["cloth","scrap","food","wood","stone"].find(k=>n.bag[k]&&n.catches.some(c=>c.item===k));
-      if(item){
-        const voice={food:"鱼还活蹦乱跳呢！",scrap:"钓到云铁了！",wood:"捞了根好木头！",stone:"又是块石头……",cloth:"钩到一卷帆布！"};
-        add(ANGLER,"home",item==="wood"?"stone":"wood",1,item,voice[item]);
-      }
-    }
-    return offers;
-  }
-
-  describePlan(plan){
-    const spot=world.byId[plan.region],person=this.s.npcs[plan.id-1];
-    return {...plan,spot,person,location:spot.id==="home"?"云岬岔路":spot.name+"岔路",
-      cost:{[plan.give]:plan.count},reward:{[plan.get]:1}};
-  }
-
-  meeting(){
-    const {day,elapsed,radio,zone}=this.s;
-    if(zone!=="island"||radio.plan?.day!==day||elapsed>=rules.DUSK)return null;
-    return this.describePlan(radio.plan);
-  }
+  offers(){return this.market.offers();}
+  meeting(id){return this.market.active(id);}
+  book(id,token){return this.market.book(id,token);}
 
   // Cross water only on authored bridges. No exploration cells are marked by the guide.
   meetingRoute(){
@@ -1666,30 +1873,22 @@ class Game {
       const [a,b]=route;
       if(world.segmentDistance(x,y,[a.x,a.y],[b.x,b.y])<42)route.shift();
     }
-    return route.length?route:[m.spot];
-  }
-
-  book(id){
-    if(!this.canListen())return this.deny("黄昏以后，到点燃的篝火旁收听。");
-    const plan=id?this.offers().find(o=>o.id===id):null;
-    if(id&&!plan)return this.deny("对方已经没有这份物资。");
-    this.s.radio.plan=plan&&{id:plan.id,region:plan.region,day:plan.day,give:plan.give,count:plan.count,get:plan.get};
-    if(plan){
-      const {person,cost,location}=this.describePlan(plan);
-      this.log(person.name,"说好了。明天黄昏前，在"+location+"等你带"+itemsText(cost)+"过来。");
-    }else this.log("你","取消了明天的约定。");
-    this.revision++;
-    return true;
+    if(!route.length)route.push(m.spot);
+    if(m.place.kind){
+      if(route.length===1&&distance(this.p,m.spot)<68)route.shift();
+      route.push(m.place);
+    }
+    return route;
   }
 
   spareGoods(npc,cost){
-    const plan=this.s.radio.plan;
-    return Object.entries(cost).every(([k,q])=>npc.bag[k]>=q+Number(plan?.id===npc.id&&plan.get===k));
+    const plan=this.market.plan(npc.id);
+    return Object.entries(cost).every(([k,q])=>npc.bag[k]>=q+(plan?.get===k?plan.amount:0));
   }
 
   exchangeIssue(){
-    const m=this.meeting();
-    if(!m||this.near()?.person!==m.person||distance(m.person,waitingPlace(m.spot))>5)return "到约好的岔路与本人碰面。";
+    const person=this.near()?.person,m=person&&this.meeting(person.id);
+    if(!m||m.person.down||distance(m.person,m.place)>5)return "等对方到约定点再交换。";
     if(!has(m.person.bag,m.reward))return "对方的存货不足。";
     if(!has(this.p.bag,m.cost))return "还缺"+ITEMS[m.give]+" ×"+(m.count-this.p.bag[m.give])+"，黄昏前都能来。";
     const bag={...this.p.bag};
@@ -1700,12 +1899,14 @@ class Game {
   exchange(){
     const issue=this.exchangeIssue();
     if(issue)return this.deny(issue);
-    const {cost,reward,person,give,get,count,day}=this.meeting();
-    const delta={[give]:-count,[get]:1};
+    const {cost,reward,person,give,get,count,amount,day}=this.meeting(this.near().person.id);
+    const delta={[give]:-count,[get]:amount};
     changeBag(this.p.bag,delta);
     changeBag(person.bag,delta,-1);
     person.relation++;person.status=person.activity="完成交换";
-    this.s.radio.plan=null;
+    this.market.release(person.id);
+    this.s.radio.cooldown[person.id]=this.s.radio.clock+65;
+    this.market.history("交货完成 · "+person.name+" · "+itemsText(cost)+" 换 "+itemsText(reward),true);
     this.s.radio.last={day,get,id:person.id};
     this.s.traded++;
     if(get==="food")this.s.field.otherFood=true;
@@ -1909,7 +2110,7 @@ class Game {
       if (npc.casts>=CAST_LIMIT) return false;
       const picked=pool||POOLS[Math.floor(this.random()*POOLS.length)];
       if(!npc.rodUses){
-        if(!b.wood)return false;
+        if(!this.spareGoods(npc,{wood:1}))return false;
         b.wood--;b.rod=1;npc.rodUses=ROD_LIFE;
       }
       if(--npc.rodUses===0)b.rod=0;
@@ -1924,19 +2125,19 @@ class Game {
       npc.status="外出采集补给";
     } else if (act==="trade") {
       const other=this.s.npcs[(npc.id+this.s.day*7+13)%this.s.npcs.length];
-      if (npc!==other && b.wood>=2 && other.bag.food>(other.id===1?2:0)&&this.spareGoods(other,{food:1})) {
+      if (npc!==other && this.spareGoods(npc,{wood:2}) && other.bag.food>(other.id===1?2:0)&&this.spareGoods(other,{food:1})) {
         b.wood-=2; other.bag.wood+=2; other.bag.food--; b.food++;
         npc.status="交换物资";
       } else {
         npc.status="寻找交易对象";
       }
-    } else if (act==="build" && b.wood>=3 && b.stone>=1) {
+    } else if (act==="build" && this.spareGoods(npc,{wood:3,stone:1})) {
       b.wood-=3; b.stone--; npc.level++;
       npc.status="扩建家园";
     } else {
       const resource=["wood","stone","food","water"].includes(act)?act:["wood","stone","food","water"][Math.floor(this.random()*4)];
       if(resource==="wood"&&!b.axe){
-        if(b.wood>=1&&b.stone>=2){b.wood--;b.stone-=2;b.axe=1;}
+        if(this.spareGoods(npc,{wood:1,stone:2})){b.wood--;b.stone-=2;b.axe=1;}
         else return false;
       }
       if(resource==="food"&&this.s.day===1)return false;
@@ -2129,16 +2330,17 @@ class Game {
   dawn() {
     const s=this.s,p=this.p;
     for (const npc of s.npcs) {
-      const actions=this.s.radio.plan?.id===npc.id?3:npc.actions;
+      const actions=this.market.plan(npc.id)?3:npc.actions;
       for(let left=actions;left<2;left++) this.npcAction(npc);
       if (this.spareGoods(npc,{food:1})) npc.bag.food--;
-      if (npc.bag.water) npc.bag.water--;
+      if (this.spareGoods(npc,{water:1})) npc.bag.water--;
       if (npc.gear<3&&this.spareGoods(npc,{wood:3,stone:2})) {
         changeBag(npc.bag,{wood:3,stone:2},-1); npc.gear++;
         npc.status="改善装备";
       }
       npc.casts=0; npc.actions=0; npc.down=false; npc.hp=60; npc.lastGoal=-1; npc.windup=0; npc.cooldown=0; npc.recovery=0;
     }
+    this.market.dawn();
     s.day++; s.elapsed=0; s.casts=0;
     const date=this.meeting();
     if(date)this.log(date.person.name,"今天黄昏前，带上"+itemsText(date.cost)+"到"+date.location+"来找我。");
@@ -2369,11 +2571,8 @@ class Game {
   updateScene(dt,endTime=this.s.elapsed) {
     this.wildlife(dt);
     this.updateOverworld(dt);
-    const plan=this.s.radio.plan;
-    if(plan&&plan.day===this.s.day&&endTime>=rules.DUSK){
-      this.s.radio.plan=null;
-      this.log(this.s.npcs[plan.id-1].name,"天快黑了，我先回去了。下次再约。",true);
-    }
+    this.market.tick(dt);
+    if(endTime>=rules.DUSK&&this.s.radio.plans.some(o=>o.day<=this.s.day))this.market.expire();
     if (this.s.zone==="trial") {
       const npc=this.s.trial.rival, step=this.worldClock%18;
       const dest=step<9?{x:801,y:286}:{x:717,y:350};
@@ -2410,8 +2609,8 @@ class Game {
         }else{n.x+=dx/d*step;n.y+=dy/d*step;}
         continue;
       }
-      const plan=this.s.radio.plan;
-      if(plan?.id===n.id){
+      const plan=this.market.plan(n.id);
+      if(plan){
         const meet=world.byId[plan.region];
         // Every participating route is a spoke from its own crossroads.
         // Retrace that spoke so even late bookings have a short, walkable approach.
@@ -2420,7 +2619,7 @@ class Game {
         if(n.atJunction||distance(n,meet)<5){
           // Leave the signpost and the player's approach clear.
           n.atJunction=true;
-          const pos=waitingPlace(meet),d=distance(n,pos);
+          const pos=this.market.describe(plan).place,d=distance(n,pos);
           if(d>0){
             const step=Math.min(1,(43+i%7*4)*dt/d);
             n.x+=(pos.x-n.x)*step;n.y+=(pos.y-n.y)*step;
@@ -2432,7 +2631,7 @@ class Game {
         delete n.atJunction;
         n.status="赶路";
       }
-      if(n.bag.wood===0&&i!==ANGLER&&n.actions<3&&Math.floor(this.s.elapsed+dt)!==Math.floor(this.s.elapsed)){
+      if(!plan&&n.bag.wood===0&&i!==ANGLER&&n.actions<3&&Math.floor(this.s.elapsed+dt)!==Math.floor(this.s.elapsed)){
         const branch=this.branchSites.find(b=>this.present(b)&&distance(n,b)<48);
         if(branch){n.bag.wood++;n.actions++;this.s.field.branches[branch.id]=this.s.day+3;}
       }
@@ -4262,8 +4461,8 @@ function drawChart(ctx,game,x,y,w,h,large=false){
   const cells=Object.keys(s.explored).map(key=>key.split(",").map(Number));
   let scale=w/(bank&&!large?900:2200),centerX=p.x,centerY=p.y;
   if(large&&cells.length){
-    const marker=world.nodeById.notice;
-    const b=bounds([...cells,...[marker,...route].map(n=>[Math.floor(n.x/cell),Math.floor(n.y/cell)])]),cw=(b.x1-b.x0+1)*cell,ch=(b.y1-b.y0+1)*cell;
+    const marker=world.nodeById.notice,pins=s.radio.plans.filter(o=>o.day===s.day).map(o=>game.meeting(o.id).place);
+    const b=bounds([...cells,...[marker,...route,...pins].map(n=>[Math.floor(n.x/cell),Math.floor(n.y/cell)])]),cw=(b.x1-b.x0+1)*cell,ch=(b.y1-b.y0+1)*cell;
     scale=Math.min(w/(cw+600),h/(ch+500),.36);
     centerX=(b.x1+b.x0+1)*cell/2;centerY=(b.y1+b.y0+1)*cell/2;
   }
@@ -4305,8 +4504,14 @@ function drawChart(ctx,game,x,y,w,h,large=false){
     ctx.strokeText(r.name,r.x,r.y-8/scale);ctx.fillStyle="#eee7c8";ctx.fillText(r.name,r.x,r.y-8/scale);
   }
   if(meeting){
+    if(large)for(const plan of s.radio.plans){
+      if(plan.day!==s.day||plan.id===meeting.id)continue;
+      const other=game.meeting(plan.id);
+      if(!other)continue;
+      oval(ctx,other.place.x,other.place.y,5/scale,5/scale,"#edc585");
+    }
     ctx.save();
-    const ink="#88f3d4",shadow="#102f31",spot=meeting.spot;
+    const ink="#88f3d4",shadow="#102f31",spot=meeting.place;
     const points=[p,...route].map(n=>[n.x,n.y]);
     ctx.setLineDash([6/scale,5/scale]);
     line(ctx,points,shadow,4/scale);line(ctx,points,ink,2/scale);
@@ -4647,7 +4852,7 @@ function createRenderer(canvas,study=null) {
     }
     const guest=game.meeting()?.person;
     for(const [actor,kind,, ,name] of actors) {
-      if(guest===actor&&!actor.down){
+      if(!actor.down&&(guest===actor||kind==="npc"&&game.meeting(actor.id))){
         fx.words(ctx,"◆ "+name+" · 赴约",actor.x,actor.y-72,"#91ffda",14);continue;
       }
       if(kind==="player"||kind==="flame"||actor.down||combat&&!actor.windup)continue;
@@ -4748,7 +4953,8 @@ function icon(key){
   return '<svg class="icon'+(line?"":" ink")+'" aria-hidden="true"><use href="#i-'+symbol+'"/></svg>';
 }
 function face(person){
-  return '<span class="sender-art">'+icon(person.id)+'</span>';
+  const portrait=Object.hasOwn(art,person.id)?person.id:[56,7,8,3][(person.id+Math.floor(person.id/4))%4];
+  return '<span class="sender-art">'+icon(portrait)+'</span>';
 }
 function paint(box){
   for(const canvas of box.querySelectorAll("canvas[data-stock]")){
@@ -4765,7 +4971,7 @@ function paint(box){
 }
 const actionIcons={
   "wear-jacket":"jacket","wear-coat":"coat",deliver:"send",
-  notes:"book",plans:"plan",build:"shelter",atlas:"pin",journal:"pack",radio:"signal",
+  market:"market","hall-mine":"market",notes:"book",plans:"plan",build:"shelter",atlas:"pin",journal:"pack",radio:"signal",
   "burn-ignite":"fire","burn-wood":"wood","burn-fuel":"fuel","camp-rest":"moon","wait-dark":"moon",
   "place-hearth":"fire","place-chest":"chest","work-site":"wood","craft":"spear","meal":"meal",
   sip:"water",fill:"flask","salvage-flint":"flint","travel-swap":"meal","trade-supplies":"meal","trade-wood":"wood",clue:"pool",
@@ -4776,6 +4982,274 @@ function action(key){
   return id?icon(id):"";
 }
 root.IslandIllustrations={action,paint,icon,face};
+})(window);
+
+</script>
+  <script>
+/* The game pauses for reading. The exchange keeps matching live bids while the hall is visible. */
+(function(root){
+"use strict";
+const {ITEMS,world,rules}=root.SkyIsland;
+const {icon,face,paint}=root.IslandIllustrations;
+const $=id=>document.getElementById(id);
+const pretty=k=>k==="cloth"?"帆布":ITEMS[k];
+const amount=(key,n)=>pretty(key)+" ×"+n;
+const stock=(key,n)=>'<span class="lot">'+icon(key)+'<span>'+pretty(key)+' <b>×'+n+'</b></span></span>';
+const quote=o=>'<span class="quote">'+stock(o.give,o.count)+icon("send")+stock(o.get,o.amount)+'</span>';
+const act=(key,title,extra="")=>'<button type="button" data-action="hall-'+key+'" '+extra+'>'+title+'</button>';
+const blank=text=>'<div class="hall-empty">'+icon("market")+text+'</div>';
+const mine=r=>r.plans.length+r.requests.length;
+const options=(items,value)=>items.map(([key,label])=>'<option value="'+key+'"'+(value===key?" selected":"")+'>'+label+'</option>').join("");
+function create({get,open,save,escape,rest}){
+  let tab="browse",filter={q:"",give:"",get:"",range:"",ready:false},draft,notice="",activeGame;
+  function reset(){
+    filter={q:"",give:"",get:"",range:"",ready:false};tab="browse";notice="";
+  }
+  function begin(){
+    const g=get();
+    if(activeGame!==g){activeGame=g;reset();draft=null;}
+    if(!g.s.radio.started){
+      g.s.radio.started=true;
+      g.s.radio.nextMatch=g.s.radio.clock+15;
+    }
+  }
+  function stockOptions(value,all){
+    const g=get();
+    const menu=g.market.goods.map(k=>[k,ITEMS[k]+(all?"":" · 有 "+g.p.bag[k])]);
+    return options(all?[["",all],...menu]:menu,value);
+  }
+  function avatar(person){
+    return '<span class="trader" style="--tint:'+((person.id*137)%360)+'deg">'+face(person)+'</span>';
+  }
+  function titleLine(){
+    const r=get().s.radio;
+    return '<nav class="hall-tabs" aria-label="交易大厅">'+
+      [["browse","全部挂单"],["mine","我的 "+mine(r)],["post","＋ 求购"]].map(([k,t])=>
+        act(k,t,'aria-pressed="'+(tab===k)+'"')).join("")+
+      (get().canListen()?'<button data-action="radio">'+icon("signal")+'夜话</button>':"")+'</nav>';
+  }
+  function filters(){
+    return '<div class="hall-filters"><input id="hall-q" type="search" aria-label="搜索物资、名字或地点" placeholder="搜物资 / 人名 / 地点" maxlength="24" value="'+escape(filter.q)+'">'+
+      '<select id="hall-get" aria-label="想换入">'+stockOptions(filter.get,"想换入")+'</select>'+
+      '<select id="hall-give" aria-label="拿出">'+stockOptions(filter.give,"拿出")+'</select>'+
+      '<select id="hall-range" aria-label="路程">'+options([["","路程"],["near","一桥内"],["far","更远"]],filter.range)+'</select>'+
+      act("ready","我能付",'aria-pressed="'+filter.ready+'"')+'</div>';
+  }
+  function distanceTo(o){
+    const g=get(),p=g.p,spot=world.byId[o.region],here=world.regionAt(p.x,p.y);
+    if(here===spot)return Math.hypot(p.x-spot.x,p.y-spot.y);
+    // Sum distances along the same bridge graph as the map.
+    const queue=[spot],lengths=new Map([[spot,0]]);
+    for(const r of queue){
+      if(r===here)return lengths.get(r)+Math.hypot(p.x-r.x,p.y-r.y);
+      for(const v of r.neighbors)if(!lengths.has(v)){
+        lengths.set(v,lengths.get(r)+Math.hypot(r.x-v.x,r.y-v.y));queue.push(v);
+      }
+    }
+    return Math.hypot(p.x-spot.x,p.y-spot.y);
+  }
+  function closeBy(spot){
+    const p=get().p,here=world.regionAt(p.x,p.y);
+    if(here)return here===spot||here.neighbors.includes(spot);
+    return spot.neighbors.some(n=>world.segmentDistance(p.x,p.y,[spot.x,spot.y],[n.x,n.y])<55);
+  }
+  function seller(o){
+    return '<span class="seller">'+avatar(o.person)+'<span><b>'+escape(o.person.name)+'</b><small>'+escape(o.spot.name)+'</small></span></span>';
+  }
+  function browse(){
+    const g=get(),q=filter.q.trim().toLowerCase(),all=g.offers(),p=g.p;
+    const lots=all.filter(o=>(!filter.give||filter.give===o.give)&&(!filter.get||filter.get===o.get)&&
+      (!filter.range||closeBy(world.byId[o.region])===(filter.range==="near"))&&
+      (!filter.ready||p.bag[o.give]>=o.count)).map(o=>g.market.describe(o)).filter(o=>
+      !q||[o.person.name,o.person.role,o.spot.name,o.location,ITEMS[o.give],ITEMS[o.get],o.get==="food"?"鱼":""].some(s=>s.toLowerCase().includes(q)));
+    for(const o of lots){
+      o.distance=distanceTo(o);
+      o.short=Math.max(0,o.count-p.bag[o.give]);
+      o.score=Number(o.short>0)*100000+o.distance-Number(["cloth","scrap"].includes(o.get))*4200;
+    }
+    lots.sort((a,b)=>a.score-b.score||a.id-b.id);
+    const rows=lots.map(o=>{
+      const after={...p.bag,[o.give]:p.bag[o.give]-o.count,[o.get]:p.bag[o.get]+o.amount};
+      const status=o.short?"缺 "+o.short:after.water>2*p.bag.flask?"需空壶":rules.issue(after,p.spear)?"需腾包":"已备齐";
+      return '<article class="listing">'+seller(o)+quote(o)+
+        '<span class="bid">'+act("take-"+o.token,"接单",'aria-label="接单 · '+escape(o.person.name)+' · '+amount(o.give,o.count)+'换'+amount(o.get,o.amount)+'"')+
+        '<small class="'+(status==="已备齐"?"ready":"")+'">'+status+'</small></span></article>';
+    });
+    return '<div class="board-meta"><b>'+lots.length+' / '+all.length+' 笔</b><span>我付出 → 我收到</span><span>明天黄昏前面交</span></div>'+
+      (rows.length?'<div class="market-grid">'+rows.join("")+'</div>':blank("没有符合条件的挂单")+act("clear","清空筛选"));
+  }
+  function orders(){
+    const g=get(),r=g.s.radio,bag=g.p.bag,needs={};
+    const reserved=r.plans.map(p=>{
+      const m=g.market.describe(p),active=g.meeting()?.id===m.id,today=m.day===g.s.day;
+      needs[p.give]=(needs[p.give]||0)+p.count;
+      return '<article class="appointment-row'+(active?' marked':'')+'">'+
+        '<div class="order-info">'+seller(m)+quote(m)+'</div><div class="order-actions"><small>'+
+        (today?"今天":"明天")+" · "+m.location+' · 黄昏前</small>'+
+        (today?act("track-"+m.id,active?"看路线":"导航"):"")+act("cancel-"+m.id,"取消")+'</div></article>';
+    });
+    const waiting=r.requests.map(o=>'<article class="appointment-row"><div class="order-info"><b>等人接单</b>'+quote(o)+
+      act("withdraw-"+o.request,"撤回")+'</div></article>');
+    const total=Object.entries(needs).map(([k,n])=>'<span class="'+(bag[k]>=n?"ready":"short")+'">'+pretty(k)+' '+bag[k]+'/'+n+'</span>').join("　");
+    const history=r.history.filter(h=>h.mine).slice(0,8);
+    return (total?'<div class="shopping-list">随身 / 总需　'+total+'</div>':"")+
+      (mine(r)?'<div class="market-grid">'+waiting.concat(reserved).join("")+'</div>':blank("还没有约定。去逛逛挂单吧。"))+
+      (history.length?'<div class="my-ledger">'+history.map(h=>'<p>第 '+h.day+' 日　'+escape(h.text)+'</p>').join("")+'</div>':"");
+  }
+  function compose(){
+    const g=get(),bag=g.p.bag;
+    if(!draft){
+      const give=g.market.goods.find(k=>bag[k])||"wood";
+      draft={give,count:give==="stone"&&bag.stone>=2?2:1,get:give==="food"?"wood":"food",amount:1};
+    }
+    const side=(key,n,title)=>'<label>'+title+'<select id="post-'+key+'">'+stockOptions(draft[key])+'</select></label>'+
+      '<select id="post-'+n+'" aria-label="'+title+'数量">'+options([1,2,3].map(i=>[i,i+" 份"]),draft[n])+'</select>';
+    return '<div class="offer-form"><div class="post-fields">'+side("give","count","我付出")+side("get","amount","我想要")+
+      '</div><div id="post-preview">'+preview()+'</div><p>天亮前等人接单，明天当面交换。交货时才扣物资。</p></div>';
+  }
+  function preview(){
+    const {give,count,get:key,amount:n}=draft;
+    const g=get(),issue=g.market.issue(give,count,key,n);
+    return quote(draft)+act("publish",issue||"发布求购",issue?"disabled":"");
+  }
+  function body(){
+    return tab==="mine"?orders():tab==="post"?compose():browse();
+  }
+  function ticker(){
+    const h=get().s.radio.history[0];
+    return '<span class="live-dot"></span>'+escape(notice||h?.text||"交易进行中 · 其他幸存者也能接单");
+  }
+  function panel(){
+    begin();
+    return ["交易大厅",titleLine()+(tab==="browse"?filters():"")+
+      '<div id="hall-scroll" tabindex="0">'+body()+'</div><div class="ticker" role="status">'+ticker()+'</div>'];
+  }
+  function news(){
+    const g=get(),s=g.s,r=s.radio,lines=[];
+    const add=(id,text)=>lines.push({id,text});
+    const fisher=s.npcs.find(n=>n.id===56&&n.catchDay===s.day)||s.npcs.find(n=>n.catchDay===s.day);
+    if(fisher){
+      const c=fisher.catches.at(-1);
+      add(fisher.id,"刚从"+c.pool+(c.item==="food"?"钓了条鱼，还在蹦！":"捞起了"+ITEMS[c.item]+"！"));
+    }
+    const cloth=g.offers().find(o=>o.get==="cloth"&&o.give==="wood");
+    if(cloth)add(cloth.id,"缺木头修棚。"+cloth.count+" 份木材换我一卷帆布，挂大厅了。");
+    const ore=g.offers().find(o=>o.id===7&&o.get==="scrap");
+    if(ore&&ore.give==="stone"&&ore.count===2)add(ore.id,"垒灶还差两块石头，拿云铁换，有人来吗？");
+    const sale=r.history.find(h=>!h.mine);
+    if(sale)add(0,sale.text);
+    if(s.day===1)add(3,"云岬岔路往东南，浆果坡那片明早就熟了。");
+    else add(2,"明早鱼情又要变了，别忘了补钓竿。");
+    return lines;
+  }
+  function ask(topic){
+    const g=get(),s=g.s,chat=s.radio.chat,lines=[];
+    const say=(id,text)=>lines.push({id,text,day:s.day});
+    if(topic==="catch"){
+      const finds=s.recentFinds.filter(x=>x.day===s.day);
+      const unlucky=finds.length===2&&finds.every(x=>x.text.includes("碎石"));
+      say(-1,unlucky?"两竿都捞上来石头……你们呢？":finds.length?"我今天钓到 "+finds.map(x=>x.text).join("、")+"。":"今天还没下竿，你们呢？");
+      const c=s.npcs.find(n=>n.catchDay===s.day);
+      const buyer=unlucky&&g.offers().find(o=>o.give==="stone"&&o.count<=2&&o.get==="scrap");
+      if(buyer)say(buyer.id,"石头我收！来"+world.byId[buyer.region].name+"，给你换云铁。");
+      else if(c)say(c.id,"我在"+c.catches[0].pool+"钓到了"+ITEMS[c.catches[0].item]+"。");
+      else say(2,"我也刚到岸边。明天还有两次机会。");
+    }else if(topic==="price"){
+      say(-1,"手上的东西能换什么？");
+      const lots=g.offers().filter(o=>g.p.bag[o.give]>=o.count).sort((a,b)=>distanceTo(a)-distanceTo(b));
+      const best=lots[0];
+      if(best)say(best.id,"带"+amount(best.give,best.count)+"来"+world.byId[best.region].name+"，我这有"+amount(best.get,best.amount)+"。");
+      else say(8,"先备点木材和碎石吧。也可以自己挂求购。");
+    }else{
+      say(-1,"附近有补给吗？");
+      const area=world.regionAt(g.p.x,g.p.y);
+      const tip=area?.nodes.find(n=>n.kind==="water")||area?.nodes.find(n=>n.kind==="food");
+      say(7,tip?world.compass(tip.x-g.p.x,tip.y-g.p.y)+"边有"+tip.name+(tip.kind==="water"?"，空手就能喝。":s.day===1?"，明天再去。":"，可以摘果子。"):"沿路回岔路，看路牌找水。");
+    }
+    chat.push(...lines);if(chat.length>16)chat.splice(0,chat.length-16);
+    g.revision++;
+  }
+  function conversation(){
+    const s=get().s;
+    return news().concat(s.radio.chat.filter(h=>h.day===s.day)).map(line=>{
+      const person=line.id>0?s.npcs[line.id-1]:null;
+      return '<div class="message'+(line.id<0?" self":"")+'">'+(person?avatar(person):icon(line.id<0?"book":"market"))+
+        '<span><b>'+escape(person?person.name:line.id<0?"我":"成交快讯")+'</b>'+escape(line.text)+'</span></div>';
+    }).join("");
+  }
+  function radio(){
+    begin();
+    const g=get(),s=g.s,n=s.elapsed>=rules.NIGHT,fire=g.near(),forecast=n&&rest(fire);
+    const status=n?'醒来时 '+icon("hunger")+' '+forecast.hunger+icon("drop")+' '+forecast.thirst:"余火 "+Math.ceil(fire.until-g.time)+" 秒";
+    return ["篝火夜话",'<div class="airing">'+icon("signal")+'第 '+s.day+' 夜　明早 2 竿 · '+(g.p.rodUses?"耐久 "+g.p.rodUses:"缺竿")+'</div>'+
+      '<div id="radio-feed" tabindex="0">'+conversation()+'</div>'+
+      '<div class="topics">'+act("ask-catch","晒钓获")+act("ask-price","问行情")+act("ask-road","打听路况")+
+      '<button class="open-hall" data-action="market">'+icon("market")+'交易大厅</button></div>'+
+      '<div class="air-bottom"><div><strong>明日约定 · '+s.radio.plans.length+' 笔</strong><small>'+status+'</small></div>'+
+      '<button data-action="hearth">'+icon("fire")+'照看火堆</button>'+
+      '<button class="turn-in" data-action="'+(n?"camp-rest":"wait-dark")+'">'+icon("moon")+(n?(forecast.dawn?"睡到天亮":"睡到火灭"):"等到入夜")+'</button></div>'];
+  }
+  function refresh(resetScroll=false){
+    const box=$("hall-scroll");
+    if(!box)return;
+    const top=box.scrollTop;
+    if(tab!=="post"){box.innerHTML=body();paint(box);box.scrollTop=resetScroll?0:top;}
+    else{const p=$("post-preview");p.innerHTML=preview();paint(p);}
+    $("modal-body").querySelector('[data-action="hall-mine"]').textContent="我的 "+mine(get().s.radio);
+    $("modal-body").querySelector(".ticker").innerHTML=ticker();
+  }
+  function update(mode,dt){
+    if(!["market","radio"].includes(mode))return;
+    const g=get();
+    const waiting=g.s.radio.requests.length;
+    if(g.market.tick(dt)){
+      notice=waiting>g.s.radio.requests.length?"求购有人接了 · 在「我的」查看约定":"";
+      if(mode==="market")refresh();
+      else{
+        const feed=$("radio-feed"),top=feed.scrollTop,bottom=top+feed.clientHeight>=feed.scrollHeight-8;
+        feed.innerHTML=conversation();paint(feed);feed.scrollTop=bottom?feed.scrollHeight:top;
+        $("modal-body").querySelector(".air-bottom strong").textContent="明日约定 · "+g.s.radio.plans.length+" 笔";
+      }
+      save();
+    }
+  }
+  function handle(key){
+    const g=get(),market=g.market;
+    const [action,arg]=key.split("-");
+    notice="";
+    if(["mine","browse","post"].includes(action)){
+      tab=action;if(action==="post")draft=null;
+      open("market");return;
+    }
+    if(action==="ask"){
+      ask(arg);open("radio");$("radio-feed").scrollTop=$("radio-feed").scrollHeight;
+    }else if(action==="take"){
+      const id=Number(arg);
+      const ok=g.book(id,key.slice(5));
+      notice=ok?"已接单 · "+g.s.npcs[id-1].name+"，可在「我的」查看":g.flash?.text;
+      refresh();
+    }else if(action==="ready"){
+      filter.ready=!filter.ready;
+      $("modal-body").querySelector('[data-action="hall-ready"]').setAttribute("aria-pressed",String(filter.ready));
+      refresh(true);
+    }else if(action==="clear"){reset();open("market");}
+    else if(action==="publish"){
+      if(market.post(draft.give,draft.count,draft.get,draft.amount)){
+        notice="已发布，等待幸存者响应";draft=null;tab="mine";open("market");
+      }else{notice=g.flash?.text;refresh();}
+    }else if(action==="withdraw"){market.withdraw(Number(arg));refresh();}
+    else if(action==="cancel"){market.cancel(Number(arg));refresh();}
+    else if(action==="track"){market.track(Number(arg));open("atlas");}
+    save();
+  }
+  $("modal-body").addEventListener("input",event=>{
+    const el=event.target,[prefix,key]=el.id.split("-");
+    if(prefix==="hall"){filter[key]=el.value;refresh(true);}
+    if(prefix==="post"){draft[key]=["amount","count"].includes(key)?Number(el.value):el.value;refresh();}
+  });
+  return {panel,radio,handle,update,reset};
+}
+root.HallUI={create};
 })(window);
 
 </script>
@@ -4792,7 +5266,7 @@ const render=window.SkyIslandRenderer.createRenderer(map);
 const storageKey=location.pathname.split("/").includes("woodcut") ? "all-survivors-sky-island-woodcut-v1" : "all-survivors-sky-island-v1";
 const sceneParams=new URLSearchParams(location.search);
 const sceneName=sceneParams.get("scene");
-const groveStudy=sceneName==="grove",radioStudy=sceneName==="radio",artStudy=groveStudy||radioStudy||sceneName==="camp";
+const groveStudy=sceneName==="grove",radioStudy=sceneName==="radio"||sceneName==="market",artStudy=groveStudy||radioStudy||sceneName==="camp";
 const keys=new Set(),tappedKeys=new Set();
 const controls={up:["w","arrowup"],down:["s","arrowdown"],left:["a","arrowleft"],right:["d","arrowright"]};
 const motionKeys=Object.values(controls).flat();
@@ -4853,6 +5327,7 @@ if(artStudy){
   $("save").title="重新打开即可重玩此场景";
 }
 let mode=null;
+const hall=window.HallUI.create({get:()=>game,open,save,escape,rest:restForecast});
 let regionTab="news";
 let regionSignature="";
 let barSignature="";
@@ -5108,62 +5583,22 @@ function restOutlook(fire){
 }
 function benefit(item){
   return {cloth:"挎包 · 容量 9.5 kg",scrap:"包铁斧 · 伐木 +1",
-    wood:"可做钓竿",stone:"可做石斧、石刀",food:"饱腹 +30"}[item];
+    wood:"可做钓竿",stone:"可做石斧、石刀",food:"每份饱腹 +30",water:"每份水分 +34",flint:"建篝火",fuel:"火势 +70 秒"}[item];
 }
 function exchangeRow(m){
   const item=(key,n)=>{
-    const label={cloth:"帆布",food:"鲜鱼"}[key]||ITEMS[key];
-    return '<span class="trade-item">'+icon(key==="food"?"fish":key)+'<span>'+label+' <b>×'+n+'</b></span></span>';
+    const label=key==="cloth"?"帆布":ITEMS[key];
+    return '<span class="trade-item">'+icon(key)+'<span>'+label+' <b>×'+n+'</b></span></span>';
   };
   const ready=has(game.p.bag,m.cost);
   return '<span class="barter">'+item(m.give,m.count)+'<span class="give-arrow">'+icon("send")+
-    '<small class="'+(ready?"enough":"")+'">'+(ready?"已备齐":"缺 "+(m.count-game.p.bag[m.give]))+'</small></span>'+item(m.get,1)+'</span>';
+    '<small class="'+(ready?"enough":"")+'">'+(ready?"已备齐":"缺 "+(m.count-game.p.bag[m.give]))+'</small></span>'+item(m.get,m.amount)+'</span>';
 }
-function price(m){
-  return ITEMS[m.give]+" ×"+m.count+" 换 "+ITEMS[m.get]+" ×1";
-}
-function perk(item){
-  const key={cloth:"pack",scrap:"ironaxe",wood:"rod",stone:"knife",food:"hunger"}[item];
-  return '<span class="perk">'+icon(key)+benefit(item)+'</span>';
-}
-function campRadio(){
-  const {s,p}=game,plan=s.radio.plan,fire=game.near(),night=s.elapsed>=rules.NIGHT;
-  const offers=game.offers().map(o=>game.describePlan(o));
-  const booked=offers.find(o=>o.id===plan?.id);
-  const finds=s.recentFinds.filter(f=>f.day===s.day).map(f=>f.text.replace("可食用的鱼","鱼").replace("精织帆布","帆布"));
-  const recap=finds.length?(finds.length===2&&finds[0]===finds[1]?finds[0].replace("×1","×2"):finds.join("、")):"未下竿";
-  const cards=offers.map(m=>{
-    const selected=m===booked;
-    const reply={pine:"山口等你！",reed:"东南桥那头见！",home:"老地方见！"}[m.region];
-    const voice=selected?reply:m.voice;
-    const name=escape(m.person.name);
-    const place=m.region==="home"?m.location:m.spot.name;
-    const label=selected?"已约 · 取消":booked?"改约此人":"约明天";
-    return '<button type="button" class="radio-offer" data-place="'+m.region+'" data-action="book-'+(selected?0:m.id)+'" aria-pressed="'+selected+
-      '" aria-label="'+name+'，'+m.location+'，'+price(m)+'，'+benefit(m.get)+'，'+label+'">'+
-      '<span class="sender">'+icon("grove")+face(m.person)+'<span class="speaker"><b>'+name+'</b><small>'+icon("pin")+place+'</small></span>'+
-      '<span class="voice">'+escape(voice)+'</span></span>'+
-      exchangeRow(m)+perk(m.get)+'<span class="say-yes">'+(selected?icon("check"):"")+label+'</span></button>';
-  });
-  const hint=booked?booked.person.name+" · "+ITEMS[booked.give]+" "+p.bag[booked.give]+"/"+booked.count+" · 明日黄昏前":
-    offers.length?"选一人，明日黄昏前见":"今晚暂无邀约";
-  const forecast=night&&restForecast(fire);
-  const status=night?'醒来时 '+icon("hunger")+'<b aria-label="饱腹 '+forecast.hunger+'">'+forecast.hunger+'</b>'+
-    icon("drop")+'<b aria-label="水分 '+forecast.thirst+'">'+forecast.thirst+'</b>':"余火 "+Math.ceil(fire.until-game.time)+" 秒";
-  return ["篝火夜话",'<div class="airing"><span>'+icon("fish")+'今日 '+escape(recap)+'</span><span>'+icon("rod")+
-    '明早 2 竿 · '+(p.rodUses?"耐久 "+p.rodUses:"缺竿")+'</span></div>'+
-    '<div class="airwaves">'+(cards.join("")||'<div class="quiet-night">'+icon("shelter")+'明早去看看野莓吧。</div>')+'</div>'+
-    '<div class="air-bottom"><div aria-live="polite"><strong>'+escape(hint)+'</strong><small>'+status+'</small></div>'+
-    '<button data-action="hearth">'+icon("fire")+'照看火堆</button>'+
-    '<button class="turn-in" data-action="'+(night?"camp-rest":"wait-dark")+'">'+icon("moon")+
-    (night?(forecast.dawn?"睡到天亮":"睡到火灭"):"等到入夜")+'</button></div>'];
-}
-
 function modalData(page) {
   const s=game.s,p=game.p;
   if(page==="menu"){
     $("menu-island").textContent=$("location").textContent+"　·　"+$("phase").textContent+(artStudy?"　·　临时试景":"");
-    return ["全民空岛求生",options([actionButton("notes","行路手记与排行"),actionButton("close","继续探索")])];
+    return ["全民空岛求生",options([actionButton("notes","行路手记与排行"),actionButton("market","交易大厅","",s.zone!=="island"),actionButton("close","继续探索")])];
   }
   if(page==="build"){
     const plans=Object.entries(rules.BUILDINGS).filter(([id])=>game.knowsBuilding(id));
@@ -5182,13 +5617,14 @@ function modalData(page) {
       actionButton("cancel-site","撤销工地","已交的材料留在脚边。")
     ])];
   }
-  if(page==="radio"&&game.canListen())return campRadio();
+  if(page==="radio"&&game.canListen())return hall.radio();
+  if(page==="market")return hall.panel();
   if(page==="hearth"){
     const hearth=game.near(),burning=hearth.until>game.time,night=s.elapsed>=rules.NIGHT;
     const status=burning?"余火 "+Math.ceil(hearth.until-game.time)+" 秒":hearth.primed?"点火就绪":"火已熄灭";
     const time=night?"距天亮 "+Math.ceil(rules.DAY-s.elapsed)+" 秒":"距入夜 "+Math.ceil(rules.NIGHT-s.elapsed)+" 秒";
     return ["篝火","<p>"+status+"　·　"+time+"</p>"+options([
-      ...(game.canListen()?[actionButton("radio","篝火夜话 · "+(s.radio.plan?"查看约定":"约明天"),"收听时暂停计时")]:[]),
+      ...(game.canListen()?[actionButton("radio","篝火夜话","聊钓获、行情和路况"),actionButton("market","交易大厅","全岛挂单 · "+s.radio.plans.length+" 笔约定")]:[]),
       ...(hearth.primed?[actionButton("burn-ignite","点燃篝火","可燃 "+rules.BUILDINGS.hearth.cost.wood*rules.BURN+" 秒。")]:
         ["fuel","wood"].map(id=>actionButton("burn-"+id,(burning?"添柴":"复燃")+" · "+ITEMS[id],"随身 "+p.bag[id]+" · 可燃 "+rules.BURN+" 秒",!p.bag[id]))),
       ...(!night?[actionButton("wait-dark","等到入夜","消耗食水和燃料")]:[]),
@@ -5203,7 +5639,7 @@ function modalData(page) {
       exchangeRow(m)+'<p>沿青线赴约 · 还剩 '+Math.ceil(rules.DUSK-s.elapsed)+' 秒</p></section>':"";
     return ["行路手记",appointment+"<section><h3>"+escape(tip.title)+"</h3><p>"+escape(tip.desc)+"</p></section>"+
       "<section><h3>电台通告</h3><p>东岗补给箱的位置已标在手绘地图上。其他幸存者也能取用，是否前往由你决定。</p></section>"+
-      options([...(game.canListen()?[actionButton("radio","收听篝火夜话")]:[]),actionButton("plans","查看随身图纸"),actionButton("atlas","看手绘地图","",s.zone!=="island")])];
+      options([...(game.canListen()?[actionButton("radio","收听篝火夜话")]:[]),actionButton("hall-mine","我的交易 · "+(s.radio.plans.length+s.radio.requests.length),"",s.zone!=="island"),actionButton("plans","查看随身图纸"),actionButton("atlas","看手绘地图","",s.zone!=="island")])];
   }
   if(page==="plans"){
     const hints={rod:"耐久 3 次",axe:"伐木",ironaxe:"伐木 +1",knife:"分解取肉",club:"近战 · 占 1 格",flask:"装水 2 份",pack:"9.5 kg · 7 类"};
@@ -5240,7 +5676,7 @@ function modalData(page) {
   if(page==="encounter") {
     const person=game.near()?.person;
     if(!person)return ["路上相遇",options([actionButton("close","继续赶路")])];
-    const m=game.meeting();
+    const m=game.meeting(person.id);
     if(m?.person===person){
       const issue=game.exchangeIssue();
       return [person.name+" · 如约见面",'<div class="handoff">'+face(person)+exchangeRow(m)+'</div>'+options([
@@ -5305,7 +5741,7 @@ function modalData(page) {
   }
   if(page==="atlas"){
     const names=Object.keys(s.visited);
-    return ["手绘地图",'<canvas id="atlas-sheet" width="760" height="430" aria-label="已踏查的地形与地标"></canvas><p>浅色箭头是你的位置。金色方块是东岗补给。'+(game.meeting()?"青色虚线通往约定地点，沿岔路过桥。":"")+'已踏查 '+names.length+' 处地域，见过 '+Object.keys(s.met).length+' 名幸存者。</p>'+
+    return ["手绘地图",'<canvas id="atlas-sheet" width="760" height="430" aria-label="已踏查的地形与地标"></canvas><p>浅色箭头是你的位置。金色方块是东岗补给。'+(game.meeting()?"青线通往当前约定，金色圆点是其他约定。":"")+'已踏查 '+names.length+' 处地域，见过 '+Object.keys(s.met).length+' 名幸存者。</p>'+
       '<p class="atlas-names">'+names.map(escape).join(" · ")+'</p>'];
   }
   if(page==="restart") {
@@ -5344,6 +5780,10 @@ function open(page) {
   if (page==="talent" && !game.s.trial.picks.length) return;
   const targetKind={hearth:"hearth",site:"site",storage:"chest"}[page];
   if(targetKind&&game.near()?.kind!==targetKind){close();return;}
+  if(page==="market"){
+    if(game.s.zone!=="island"){close();return;}
+    modalReceiptId=0;
+  }
   if(page==="radio"){
     if(!game.canListen()){close();return;}
     modalReceiptId=0;
@@ -5394,8 +5834,10 @@ function selectSlot(id) {
 
 function handleAction(key) {
   const beforeFlash=game.flash;
-  if(key.startsWith("book-")){
-    game.book(Number(key.slice(5)));save();open("radio");
+  if(key.startsWith("hall-")){
+    hall.handle(key.slice(5));hud();return;
+  }else if(key==="market"){
+    hall.reset();open("market");
   }else if(key==="deliver"){
     if(game.exchange()){modalReceiptId=game.receipt.id;save();open("received");}
     else open("encounter");
@@ -5491,8 +5933,8 @@ function fieldAdvice() {
     return {goals:[[s.trial.cleared,title,desc]],next:0,title,desc};
   }
   if(game.canListen()){
-    const plan=s.radio.plan,title=plan?"明日赴约 · "+s.npcs[plan.id-1].name:"听听篝火夜话";
-    const desc=plan?"带上"+ITEMS[plan.give]+" ×"+plan.count+"，天亮后沿青色虚线赴约。":"点篝火，听听幸存者今天找到了什么，约好明天的交换。";
+    const plans=s.radio.plans,title=plans.length?"明日赴约 · "+plans.length+" 笔":"听听篝火夜话";
+    const desc=plans.length?"在交易大厅查看要带的材料，天亮后沿青色虚线赴约。":"点篝火听听岛上消息。交易大厅可以接单、发布求购。";
     return {goals:[[false,title,desc]],next:0,title,desc};
   }
   if(s.day===1){
@@ -5531,7 +5973,7 @@ function fieldAdvice() {
   const urgent=p.thirst<=20?["先补充水分",p.bag.water?"水壶里有净水，喝一份再出发。":"就近找泉眼喝水。云岬岔路以西有石缝泉，空手也能喝。"]:
     p.hunger<=20?["先找点吃的",foodAdvice]:null;
   const m=game.meeting();
-  if(m)goals.unshift([false,"赴约 · "+m.person.name,"顺着地图上的青色虚线走，岔路旁有青色菱形标记。"]);
+  if(m)goals.unshift([false,"赴约 · "+m.person.name,"顺着地图青线到"+m.location+"，找青色菱形。"]);
   else if(!nearNight&&s.radio.last?.day===s.day){
     const goal={cloth:"pack",scrap:"ironaxe"}[s.radio.last.get];
     if(goal&&!p.bag[goal]&&p.bag[s.radio.last.get])goals.unshift([false,"制作"+ITEMS[goal],"打开图纸。需要"+itemsText(rules.RECIPES[goal])+"。"]);
@@ -5573,7 +6015,7 @@ function showResult(){
   box.dataset.kind=event.kind;
   if(inside&&mode==="received"&&event.kind==="trade"){
     box.innerHTML='<div class="result-items handover">'+Object.entries(event.changes).map(([key,n])=>
-      '<span class="'+(n>0?"gain":"spent")+'">'+icon(key==="food"?"fish":key)+ITEMS[key]+' <b>'+(n>0?"+":"−")+Math.abs(n)+'</b></span>'
+      '<span class="'+(n>0?"gain":"spent")+'">'+icon(key)+ITEMS[key]+' <b>'+(n>0?"+":"−")+Math.abs(n)+'</b></span>'
     ).join(icon("send"))+'</div>';
     window.IslandIllustrations.paint(box);
     return;
@@ -5606,7 +6048,7 @@ function hud() {
     const wood=p.bag.wood+(site?.delivered.wood||0),flint=p.bag.flint+(site?.delivered.flint||0);
     const cost=rules.BUILDINGS.hearth.cost;
     if(meeting){
-      const m=meeting,dir=Math.hypot(m.spot.x-p.x,m.spot.y-p.y)<54?"已抵达":world.compass(waypoint.x-p.x,waypoint.y-p.y);
+      const m=meeting,dir=Math.hypot(m.place.x-p.x,m.place.y-p.y)<=54?"已抵达":world.compass(waypoint.x-p.x,waypoint.y-p.y);
       supplies.classList.toggle("ready",has(p.bag,m.cost));
       const name=p.hunger<=20||p.thirst<=20?m.person.name+" · ":"";
       supplies.textContent=name+dir+" · "+ITEMS[m.give]+" "+p.bag[m.give]+"/"+m.count;
@@ -5625,6 +6067,10 @@ function hud() {
   $("location").textContent=isTrial?"旧补给站":region?.name||"跨屿吊桥";
   $("location-note").textContent=isTrial?"区域秘境":region?world.BIOMES[region.biome].name:"云海";
   $("atlas").disabled=isTrial;
+  $("trade-hall").disabled=isTrial;
+  const total=s.radio.plans.length+s.radio.requests.length;
+  $("orders-count").hidden=!total;
+  $("orders-count").textContent=String(total);
   for(const [field,value] of [["hp",p.hp],["food",p.hunger],["water",p.thirst],["warmth",p.warmth]]){
     $(field).value=Math.round(value);
     $(field).parentElement.classList.toggle("low",value<=(field==="warmth"?30:20));
@@ -5836,6 +6282,7 @@ window.addEventListener("keydown",event=>{
   if(key==="i"&&!event.repeat){event.preventDefault();open("journal");return;}
   if(key==="n"&&!event.repeat){event.preventDefault();open("notes");return;}
   if(key==="c"&&!event.repeat){event.preventDefault();open("plans");return;}
+  if(key==="t"&&!event.repeat&&game.s.zone==="island"){event.preventDefault();hall.reset();open("market");return;}
   if(key==="m"&&!event.repeat&&game.s.zone==="island"){event.preventDefault();open("atlas");return;}
   if(key==="shift"){keys.add(key);return;}
   if (motionKeys.includes(key)) {
@@ -5870,6 +6317,7 @@ actionControl("sprint",()=>{
 });
 $("save").addEventListener("click",()=>save(true));
 $("atlas").addEventListener("click",()=>open("atlas"));
+$("trade-hall").addEventListener("click",()=>{hall.reset();open("market");});
 $("help").addEventListener("click",()=>open("help"));
 $("plans").addEventListener("click",()=>open("plans"));
 $("menu").addEventListener("click",()=>open("menu"));
@@ -5936,6 +6384,7 @@ function soundEvents(){
 function frame(now) {
   const dt=lastFrame?Math.min(.055,(now-lastFrame)/1000):0;
   lastFrame=now;
+  if(dialogue.open&&!document.hidden)hall.update(mode,dt);
   if(!dialogue.open&&!document.hidden){
     const input=movement();
     const manualAim=game.aimPreview!==null||now<aimUntil;
@@ -5967,7 +6416,7 @@ $("print-art").addEventListener("load",()=>{journalSignature="";hud();});
 if(restored)game.alert("已载入第 "+game.s.day+" 日的本地存档。");
 if(!storageAvailable)$("save-status").textContent="存档不可用";
 if(game.s.trial.picks.length)open("talent");
-else if(radioStudy)open("radio");
+else if(radioStudy)open(sceneName==="market"?"market":"radio");
 hud();
 requestAnimationFrame(frame);
 })();
