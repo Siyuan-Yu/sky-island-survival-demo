@@ -312,6 +312,81 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
   .belt{gap:5px}
 }
 
+/* Radio at the fire. The whole message is a tap target. */
+#dialog[data-page=radio]{
+  width:min(94vw,524px);background:radial-gradient(ellipse at 10% 8%,#553526 0,transparent 43%),#29241f;
+  border-color:#e2b87b;max-height:94dvh
+}
+[data-page=radio] .modal{padding:0 18px 14px}
+[data-page=radio] .modal-heading{padding:8px 0 5px;margin:0;position:static;background:none;border:0}
+[data-page=radio] .modal-heading h2{color:#ffda96}
+[data-page=radio] .modal-heading h2:after{content:"";display:inline-block;vertical-align:middle;width:65px;height:24px;margin-left:14px;background:linear-gradient(90deg,#eab36e,#9e673d00);mask:repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 5px);clip-path:polygon(0 42%,9% 36%,18% 47%,26% 18%,32% 36%,44% 0,51% 33%,60% 15%,69% 33%,78% 24%,86% 39%,100% 46%,100% 54%,86% 61%,78% 76%,69% 67%,60% 85%,51% 67%,44% 100%,32% 64%,26% 82%,18% 53%,9% 64%,0 58%)}
+.airing{display:flex;gap:10px;align-items:center;padding:9px 12px;background:linear-gradient(100deg,#39281ad9,#191d1ea8);border-block:1px solid #c6a16e55}
+.airing .icon{width:38px;height:38px;filter:drop-shadow(0 0 9px #ff8e277a)}
+.airing b,.air-bottom b{font-size:14px;font-weight:500;color:#ffdda4}
+.airing small,.radio-offer small,.air-bottom small{display:block;font-size:12px;line-height:1.45}
+.airwaves{display:grid;gap:7px;margin:10px 0}
+.radio-offer{display:grid;gap:3px;text-align:left;padding:10px 13px;background:linear-gradient(103deg,#51433190,#3c342af2);border:1px solid #bf93634d;border-radius:4px 10px}
+.radio-offer .sender{display:flex;align-items:center;gap:10px}
+.sender b{font:700 18px/1.35 var(--serif);letter-spacing:.06em;color:#ffd58c}
+.sender em{margin-left:auto;font-weight:600;font-style:normal;font-size:13px;border:1px solid #ccaa69a8;color:#fcd596;border-radius:4px 7px;padding:4px 9px}
+.radio-offer .voice{color:#eddebf;font-size:14px;line-height:1.5;margin-bottom:3px}
+.radio-offer strong{font-size:14px;font-weight:600;color:#ffdc9e}
+.radio-offer[aria-pressed=true]{border-color:#98cdaf;background:linear-gradient(110deg,#29493e,#25342d);box-shadow:inset 3px 0 #a7debb}
+.radio-offer[aria-pressed=true] em{color:#243d32;background:#b7e3c6;border-color:#b7e3c6}
+.radio-offer[aria-pressed=true] strong,.radio-offer[aria-pressed=true] b,.appointment h3{color:#bdedca}
+.air-bottom{display:grid;align-items:center;grid-template-columns:1fr 1.3fr;gap:9px}
+.air-bottom div{grid-column:1/-1;line-height:1.6}
+.air-bottom button{min-height:44px;border:1px solid #ae8c5a85;border-radius:5px;color:#ffe9ba}
+.air-bottom .turn-in{background:linear-gradient(#f9d59a,#d4a25c);color:#342414;font-weight:700}
+.options button[data-action=radio],.options button[data-action=deliver]:enabled{border-color:#e4b572;background:linear-gradient(110deg,#6e492c,#463326)}
+@media(max-width:520px){
+  [data-page=radio] .modal{padding:0 12px 12px}
+  .airing{padding:6px 8px}.airing .icon{width:32px;height:32px}
+  .radio-offer{gap:2px;padding:7px 10px}
+  .radio-offer .voice,.airing b,.air-bottom b{font-size:13px}
+  .airwaves{gap:5px;margin:7px 0}
+}
+@media(min-width:610px) and (max-height:630px){
+  #dialog[data-page=radio]{width:min(96vw,810px);max-height:96dvh}
+  [data-page=radio] .modal{padding:0 12px 10px}
+  [data-page=radio] .modal-heading{padding:3px 0}
+  .airing{padding:4px 8px;gap:6px}.airing .icon{width:26px;height:26px}
+  .airing div{display:flex;align-items:center;flex-wrap:wrap;gap:1px 14px}
+  .airwaves{grid-auto-flow:column;grid-auto-columns:1fr;gap:7px;margin:8px 0}
+  .radio-offer{grid-template-rows:auto 1fr auto auto;padding:8px;gap:3px}
+  .radio-offer .voice,.airing b,.air-bottom b,.radio-offer strong{font-size:13px}
+  .radio-offer .sender{gap:6px;flex-wrap:wrap}
+  .sender em{padding:4px 6px;font-size:12px}.sender b{font-size:16px}
+  .air-bottom{grid-template-columns:1fr auto auto}
+  .air-bottom div{grid-column:auto}.air-bottom button{padding:0 14px}
+}
+
+.radio-offer strong i{color:#b0dfb0;font-size:11px;font-weight:500;font-style:normal;margin-left:8px}
+@media(max-height:575px) and (orientation:landscape){
+  #dialog[data-page=atlas]{width:min(94vw,calc(159dvh - 130px));max-height:96dvh}
+  #dialog[data-page=atlas] .modal{padding:0 10px 8px}
+  #dialog[data-page=atlas] .modal-heading{padding:2px 0}
+  #atlas-sheet{margin:0 auto 5px}
+}
+
+@media(max-height:355px) and (max-width:609px){
+  #dialog[data-page=radio]{width:96vw;max-height:96dvh}
+  [data-page=radio] .modal-heading{margin:0;padding:1px 0}
+  [data-page=radio] .modal{padding:0 10px 6px}
+  [data-page=radio] .modal-heading h2:after{display:none}
+  .airing{position:absolute;top:4px;left:125px;right:59px;padding:0 5px;gap:5px;border:0;background:none}
+  .airing .icon{width:25px;height:25px}
+  .airwaves{margin:3px 0;gap:4px}
+  .radio-offer{grid-template-columns:1fr 1.05fr;gap:0 10px;padding:4px 8px;align-items:center}
+  .radio-offer .voice{grid-column:1;grid-row:2;font-size:12px;line-height:1.25;margin:0}
+  .radio-offer .sender{gap:4px}
+  .sender b{font-size:15px}.sender em{font-size:12px;padding:1px 4px}
+  .radio-offer strong,.airing b,.air-bottom b{font-size:12px}
+  .air-bottom{grid-template-columns:1fr auto auto;gap:6px}
+  .air-bottom div{grid-column:auto}.air-bottom button{padding:0 9px;min-height:40px}
+}
+
 </style>
 </head>
 <body>
@@ -660,10 +735,10 @@ if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.Isla
 const world=typeof module!=="undefined"&&module.exports?require("./world"):root.IslandWorld;
 const DAY=480, ROD_LIFE=3, CORPSE_LIFE=150;
 const ITEMS={wood:"木材",stone:"碎石",food:"口粮",water:"净水",scrap:"云铁",coins:"岛币",
-  rod:"粗钓竿",knife:"石刀",axe:"石斧",flask:"水壶",cloth:"精织帆布",pack:"挎包",club:"短木棍",fuel:"干柴束",flint:"打火石",lighter:"打火机"};
+  rod:"粗钓竿",knife:"石刀",axe:"石斧",ironaxe:"包铁斧",flask:"水壶",cloth:"精织帆布",pack:"挎包",club:"短木棍",fuel:"干柴束",flint:"打火石",lighter:"打火机"};
 // Integer grams keep exchange and storage checks exact.
-const MASS={wood:750,stone:650,food:400,water:650,scrap:1400,coins:20,rod:600,knife:450,axe:1050,flask:300,cloth:850,pack:350,club:650,fuel:550,flint:240,lighter:180};
-const RECIPES={rod:{wood:1},knife:{wood:1,stone:1},axe:{wood:1,stone:2},club:{wood:1},flask:{wood:2},pack:{cloth:1,wood:1}};
+const MASS={wood:750,stone:650,food:400,water:650,scrap:1400,coins:20,rod:600,knife:450,axe:1050,ironaxe:1250,flask:300,cloth:850,pack:350,club:650,fuel:550,flint:240,lighter:180};
+const RECIPES={rod:{wood:1},knife:{wood:1,stone:1},axe:{wood:1,stone:2},ironaxe:{axe:1,scrap:1},club:{wood:1},flask:{wood:2},pack:{cloth:1,wood:1}};
 const BUILDINGS={
   hearth:{name:"篝火",cost:{wood:3,flint:1},work:8},
   chest:{name:"木箱",cost:{wood:2},work:6}
@@ -827,6 +902,14 @@ function inventory(seed=0) {
   return seed?{...rules.empty(),wood:1+seed%4,stone:seed%3,food:1+seed%2,water:1+seed%3}:rules.empty();
 }
 
+// Residents keep their own goods. The angler follows the bridge out of Pine
+// before settling on a short circuit between the crossroads and the pond.
+const CLOTHIER=7, SMITH=6, ANGLER=55, COURIER=2;
+const west=world.nodeById.west;
+const fishingRoute=[world.byId.home,{kind:"pool",id:west.id,pool:west,x:west.approach[0],y:west.approach[1]}];
+
+function waitingPlace(spot){return {x:spot.x+44,y:spot.y-8};}
+
 function initialState(seed) {
   const npcs = Array.from({length:63},(_,i)=>{
     const a=ACTIVE[i];
@@ -878,6 +961,16 @@ class Game {
     for(const trip of Object.values(this.s.field.trips)){
       trip.points[2]={x:world.nodeById.notice.x,y:world.nodeById.notice.y};
     }
+    // Upgrade pre-radio saves only once, even after the traders have sold out.
+    if(!this.s.radio){
+      this.s.radio={plan:null,last:null};
+      this.s.npcs[CLOTHIER].bag.cloth=(this.s.npcs[CLOTHIER].bag.cloth||0)+1;
+      this.s.npcs[SMITH].bag.scrap++;
+      const angler=this.s.npcs[ANGLER];
+      if(!angler.bag.rod){angler.bag.rod=1;angler.rodUses=ROD_LIFE;}
+    }
+    for(const bag of [this.p.bag,...this.s.npcs.map(n=>n.bag),...this.s.field.structures.filter(n=>n.kind==="chest").map(n=>n.stock)])
+      bag.ironaxe ??= 0;
     this.p.bag.club ??= 0;
     for(const npc of this.s.npcs)npc.bag.club ??= 0;
     if(!MELEE[this.p.swingWeapon]){
@@ -1207,6 +1300,7 @@ class Game {
   fishReward(id) {
     const roll=this.random(), quality=this.poolGrade(id);
     if(roll<.74-quality*.07)return {food:1};
+    if(roll>.80&&roll<=.84)return {cloth:1};
     if(quality===2&&roll>.87)return {scrap:1};
     return roll>.84?{wood:1}:{stone:1};
   }
@@ -1229,6 +1323,9 @@ class Game {
     const p=this.p;
     const f=this.s.field;
     if(this.focusNode&&this.inReach(this.focusNode))return this.focusNode;
+    const guest=this.meeting()?.person;
+    if(guest&&!guest.down&&distance(p,guest)<=54&&this.canSee(guest))
+      return {id:"npc-"+guest.id,kind:"person",name:guest.name,x:guest.x,y:guest.y,person:guest};
     const loose=f.drops.filter(n=>n.zone===this.s.zone&&distance(p,n)<52&&this.canSee(n));
     const corpses=this.s.zone==="island"?f.beasts.filter(b=>b.down&&!b.removed&&distance(p,b)<58&&this.canSee(b)):[];
     if(corpses.length)return {...corpses[0],kind:"corpse",name:corpses[0].name+"尸体"};
@@ -1291,12 +1388,119 @@ class Game {
     }
     const state=this.s.gathered[node.id]||{day:this.s.day,count:0};
     if (state.day!==this.s.day) { state.day=this.s.day; state.count=0; }
-    const amount=this.yieldCount(node);
+    const amount=this.carryYield(node),left=this.yieldCount(node)-amount;
+    if(left)this.dropStock({[node.kind]:left});
     this.p.bag[node.kind]+=amount;
     state.count++; state.lastNpc=false;
     this.s.gathered[node.id]=state;
     this.s.harvests++;
-    return this.report("gather",node,node.name+" · 采集",state.count===2?"此处已采完，明日恢复":"此处今日还可采 1 次",{[node.kind]:amount});
+    return this.report("gather",node,node.name+" · 采集",left?"带不下的木材 ×"+left+" 已放在脚边":state.count===2?"此处已采完，明日恢复":"此处今日还可采 1 次",{[node.kind]:amount});
+  }
+
+  // Only the agreed price, day and identities live in the save. No NPC or inventory copies.
+  canListen(){
+    if(this.s.elapsed<rules.DUSK||this.s.zone!=="island")return false;
+    const at=this.near();
+    return at?.kind==="hearth"&&at.until>this.time;
+  }
+
+  offers(){
+    const {day,npcs}=this.s,offers=[];
+    const add=(index,region,give,count,get,voice)=>{
+      const n=npcs[index];
+      if(!n.down&&n.bag[get]>0)offers.push({id:n.id,day:day+1,region,give,count,get,voice});
+    };
+    if(npcs[COURIER].bag.cloth)
+      add(COURIER,"pine","wood",1,"cloth","东岗拿的帆布还在。缺根杆子撑棚，你带根木头来？");
+    else add(CLOTHIER,"pine","wood",2,"cloth","山风把棚架吹断了。帮我凑两根木头，备用的帆布归你。");
+    add(SMITH,"reed","stone",2,"scrap","我想在泉边垒个灶。带两块石头来，拿这块云铁去包斧刃吧。");
+    const n=npcs[ANGLER];
+    if(n.catchDay===day){
+      const item=["cloth","scrap","food","wood","stone"].find(k=>n.bag[k]&&n.catches.some(c=>c.item===k));
+      if(item){
+        const c=n.catches.find(c=>c.item===item),need=item==="wood"?"stone":"wood";
+        add(ANGLER,"home",need,1,item,"在"+c.pool+"钓到"+(item==="food"?"一尾鱼":ITEMS[item])+"！"+
+          (need==="wood"?"钓竿快坏了，想换根木头。":"想磨把刀，换块碎石就好。"));
+      }
+    }
+    return offers;
+  }
+
+  describePlan(plan){
+    const spot=world.byId[plan.region],person=this.s.npcs[plan.id-1];
+    return {...plan,spot,person,location:spot.id==="home"?"云岬岔路":spot.name+"岔路",
+      cost:{[plan.give]:plan.count},reward:{[plan.get]:1}};
+  }
+
+  meeting(){
+    const {day,elapsed,radio,zone}=this.s;
+    if(zone!=="island"||radio.plan?.day!==day||elapsed>=rules.DUSK)return null;
+    return this.describePlan(radio.plan);
+  }
+
+  // Cross water only on authored bridges. No exploration cells are marked by the guide.
+  meetingRoute(){
+    const m=this.meeting();
+    if(!m)return [];
+    const {x,y}=this.p,queue=[m.spot],toward=new Map([[m.spot,null]]);
+    for(const r of queue)for(const next of r.neighbors){
+      if(!toward.has(next)){toward.set(next,r);queue.push(next);}
+    }
+    let r=world.regionAt(x,y);
+    if(!r){
+      // On a bridge, find its forward end even if we are nearer the other shore.
+      r=queue.find(b=>b.neighbors.some(a=>toward.get(a)===b&&world.segmentDistance(x,y,[a.x,a.y],[b.x,b.y])<55));
+    }
+    const route=[];
+    while(r){route.push(r);r=toward.get(r);}
+    if(route.length>1){
+      const [a,b]=route;
+      if(world.segmentDistance(x,y,[a.x,a.y],[b.x,b.y])<42)route.shift();
+    }
+    return route.length?route:[m.spot];
+  }
+
+  book(id){
+    if(!this.canListen())return this.deny("黄昏以后，到点燃的篝火旁收听。");
+    const plan=id?this.offers().find(o=>o.id===id):null;
+    if(id&&!plan)return this.deny("对方已经没有这份物资。");
+    this.s.radio.plan=plan&&{id:plan.id,region:plan.region,day:plan.day,give:plan.give,count:plan.count,get:plan.get};
+    if(plan){
+      const {person,cost,location}=this.describePlan(plan);
+      this.log(person.name,"说好了。明天黄昏前，在"+location+"等你带"+itemsText(cost)+"过来。");
+    }else this.log("你","取消了明天的约定。");
+    this.revision++;
+    return true;
+  }
+
+  spareGoods(npc,cost){
+    const plan=this.s.radio.plan;
+    return Object.entries(cost).every(([k,q])=>npc.bag[k]>=q+Number(plan?.id===npc.id&&plan.get===k));
+  }
+
+  exchangeIssue(){
+    const m=this.meeting();
+    if(!m||this.near()?.person!==m.person||distance(m.person,waitingPlace(m.spot))>5)return "到约好的岔路与本人碰面。";
+    if(!has(m.person.bag,m.reward))return "对方的存货不足。";
+    if(!has(this.p.bag,m.cost))return "还缺"+ITEMS[m.give]+" ×"+(m.count-this.p.bag[m.give])+"，黄昏前都能来。";
+    const bag={...this.p.bag};
+    changeBag(bag,m.cost,-1);changeBag(bag,m.reward);
+    return rules.issue(bag,this.p.spear);
+  }
+
+  exchange(){
+    const issue=this.exchangeIssue();
+    if(issue)return this.deny(issue);
+    const {cost,reward,person,give,get,count,day}=this.meeting();
+    const delta={[give]:-count,[get]:1};
+    changeBag(this.p.bag,delta);
+    changeBag(person.bag,delta,-1);
+    person.relation++;person.status=person.activity="完成交换";
+    this.s.radio.plan=null;
+    this.s.radio.last={day,get,id:person.id};
+    this.s.traded++;
+    if(get==="food")this.s.field.otherFood=true;
+    return this.report("trade",person,"与"+person.name+"如约交换","交出"+itemsText(cost)+"，收到"+itemsText(reward),delta);
   }
 
   tradeCost(kind) {
@@ -1310,7 +1514,7 @@ class Game {
     const cost=this.tradeCost(kind);
     if (!has(this.p.bag,cost)) { this.alert("当前物资不足。"); return false; }
     const reward=kind==="supplies"?{food:1,water:1}:{wood:2};
-    if (!has(merchant.bag,reward)) { this.alert(merchant.name+"没有足够的交换物资。"); return false; }
+    if(!this.spareGoods(merchant,reward))return this.deny("对方没有多余的物资，已约好的货要留到见面。");
     const exchange={...reward};
     for(const [k,v] of Object.entries(cost))exchange[k]=(exchange[k]||0)-v;
     if(!this.fits(exchange))return false;
@@ -1409,17 +1613,26 @@ class Game {
 
   yieldCount(node){
     if(node.kind==="corpse")return node.type==="boar"?2:1;
-    return ["wood","stone"].includes(node.kind)?2+Number(this.p.talent==="path"):1;
+    if(!["wood","stone"].includes(node.kind))return 1;
+    return 2+Number(this.p.talent==="path")+Number(node.kind==="wood"&&this.p.bag.ironaxe>0);
+  }
+
+  carryYield(node){
+    let count=this.yieldCount(node);
+    // A better axe must never prevent a load the stone axe could carry.
+    if(node.kind==="wood"&&this.p.bag.ironaxe)
+      while(count>2&&!this.canChange({wood:count}))count--;
+    return count;
   }
 
   harvestIssue(node){
-    if(node.kind==="wood"&&!this.p.bag.axe)return "砍树需要石斧。留意小径上的风折落枝。";
+    if(node.kind==="wood"&&!this.p.bag.axe&&!this.p.bag.ironaxe)return "砍树需要石斧。留意小径上的风折落枝。";
     if(node.kind==="food"&&this.s.day<=1)return "果子还是青的，今天没法吃。";
     if(node.kind==="corpse"&&!this.p.bag.knife)return "分解需要石刀。用一份木材和一份碎石制作。";
     const state=this.s.gathered[node.id];
     if(state?.day===this.s.day&&state.count>=2)return state.lastNpc?"矿坑里只剩新凿痕。今天的云铁已被取完。":"此处的资源今天已采完，明日再来。";
     const item={branch:"wood",brushwood:"fuel",corpse:"food"}[node.kind]||node.kind;
-    const amount=this.yieldCount(node);
+    const amount=this.carryYield(node);
     const bag={...this.p.bag,[item]:this.p.bag[item]+amount};
     return rules.issue(bag,this.p.spear);
   }
@@ -1492,14 +1705,17 @@ class Game {
       }
       if(--npc.rodUses===0)b.rod=0;
       npc.casts++;
-      changeBag(b,this.fishReward(picked.id));
+      const reward=this.fishReward(picked.id);
+      changeBag(b,reward);
+      if(npc.catchDay!==this.s.day){npc.catchDay=this.s.day;npc.catches=[];}
+      npc.catches.push({pool:picked.name,item:Object.keys(reward)[0]});
       npc.status="垂钓";
     } else if (npc.id===1 && act==="trade" && (b.food<3 || b.water<3)) {
       b.food++; b.water++;
       npc.status="外出采集补给";
     } else if (act==="trade") {
       const other=this.s.npcs[(npc.id+this.s.day*7+13)%this.s.npcs.length];
-      if (npc!==other && b.wood>=2 && other.bag.food>(other.id===1?2:0)) {
+      if (npc!==other && b.wood>=2 && other.bag.food>(other.id===1?2:0)&&this.spareGoods(other,{food:1})) {
         b.wood-=2; other.bag.wood+=2; other.bag.food--; b.food++;
         npc.status="交换物资";
       } else {
@@ -1666,7 +1882,7 @@ class Game {
       this.advanceCombat(dt);
       this.worldClock+=dt;
       const beforeHit=this.p.hp;
-      this.updateScene(dt);
+      this.updateScene(dt,t+dt);
       this.wave(this.enemy(),dt);
       const interrupted=this.p.hp<beforeHit;
       s.elapsed+=dt;left-=dt;
@@ -1693,24 +1909,30 @@ class Game {
     const detail="暖意 "+Math.round(this.p.warmth)+" · 饱腹 "+food+" → "+Math.round(this.p.hunger)+
       " · 水分 "+water+" → "+Math.round(this.p.thirst);
     // dawn() already announced the new day at the player's feet.
-    if(this.s.day>start){this.receipt.detail=detail;return true;}
+    if(this.s.day>start){
+      const date=this.meeting();
+      this.receipt.detail=date?date.person.name+"在"+date.location+"等你 · 带"+itemsText(date.cost):detail;
+      return true;
+    }
     return this.report("campfire",fire,"火灭了，你醒来了",detail+" · 可添柴复燃");
   }
 
   dawn() {
     const s=this.s,p=this.p;
     for (const npc of s.npcs) {
-      const actions=npc.actions;
+      const actions=this.s.radio.plan?.id===npc.id?3:npc.actions;
       for(let left=actions;left<2;left++) this.npcAction(npc);
-      if (npc.bag.food) npc.bag.food--;
+      if (this.spareGoods(npc,{food:1})) npc.bag.food--;
       if (npc.bag.water) npc.bag.water--;
-      if (npc.gear<3&&has(npc.bag,{wood:3,stone:2})) {
+      if (npc.gear<3&&this.spareGoods(npc,{wood:3,stone:2})) {
         changeBag(npc.bag,{wood:3,stone:2},-1); npc.gear++;
         npc.status="改善装备";
       }
       npc.casts=0; npc.actions=0; npc.down=false; npc.hp=60; npc.lastGoal=-1; npc.windup=0; npc.cooldown=0; npc.recovery=0;
     }
     s.day++; s.elapsed=0; s.casts=0;
+    const date=this.meeting();
+    if(date)this.log(date.person.name,"今天黄昏前，带上"+itemsText(date.cost)+"到"+date.location+"来找我。");
     s.gathered={}; s.hints={};
 
     this.log("电台","日结完成。幸存者带着前一日的装备与库存继续行动。");
@@ -1935,9 +2157,14 @@ class Game {
     return true;
   }
 
-  updateScene(dt) {
+  updateScene(dt,endTime=this.s.elapsed) {
     this.wildlife(dt);
     this.updateOverworld(dt);
+    const plan=this.s.radio.plan;
+    if(plan&&plan.day===this.s.day&&endTime>=rules.DUSK){
+      this.s.radio.plan=null;
+      this.log(this.s.npcs[plan.id-1].name,"天快黑了，我先回去了。下次再约。",true);
+    }
     if (this.s.zone==="trial") {
       const npc=this.s.trial.rival, step=this.worldClock%18;
       const dest=step<9?{x:801,y:286}:{x:717,y:350};
@@ -1955,7 +2182,7 @@ class Game {
     }
     this.tracks=this.tracks.filter(t=>this.worldClock-t.time<48);
     for(let i=0;i<this.s.npcs.length;i++){
-      const n=this.s.npcs[i],route=world.routes[i],overworld=this.s.zone==="island";
+      const n=this.s.npcs[i],route=n.fishingTrip?fishingRoute:world.routes[i],overworld=this.s.zone==="island";
       const local=overworld&&distance(this.p,n)<world.SIGHT+100;
       if(local&&!this.s.met[n.id]&&this.canSee(n)){this.s.met[n.id]=true;this.s.rankVersion++;}
       if(n.down||route.length===1)continue;
@@ -1974,7 +2201,29 @@ class Game {
         }else{n.x+=dx/d*step;n.y+=dy/d*step;}
         continue;
       }
-      if(n.bag.wood===0&&n.actions<3&&Math.floor(this.s.elapsed+dt)!==Math.floor(this.s.elapsed)){
+      const plan=this.s.radio.plan;
+      if(plan?.id===n.id){
+        const meet=world.byId[plan.region];
+        // Every participating route is a spoke from its own crossroads.
+        // Retrace that spoke so even late bookings have a short, walkable approach.
+        n.pause=0;
+        n.leg=route.findIndex(pt=>pt.x===meet.x&&pt.y===meet.y);
+        if(n.atJunction||distance(n,meet)<5){
+          // Leave the signpost and the player's approach clear.
+          n.atJunction=true;
+          const pos=waitingPlace(meet),d=distance(n,pos);
+          if(d>0){
+            const step=Math.min(1,(43+i%7*4)*dt/d);
+            n.x+=(pos.x-n.x)*step;n.y+=(pos.y-n.y)*step;
+          }
+          n.status=n.activity="等你赴约";n.pause=.2;
+          continue;
+        }
+      }else if(n.atJunction){
+        delete n.atJunction;
+        n.status="赶路";
+      }
+      if(n.bag.wood===0&&i!==ANGLER&&n.actions<3&&Math.floor(this.s.elapsed+dt)!==Math.floor(this.s.elapsed)){
         const branch=this.branchSites.find(b=>this.present(b)&&distance(n,b)<48);
         if(branch){n.bag.wood++;n.actions++;this.s.field.branches[branch.id]=this.s.day+3;}
       }
@@ -1982,6 +2231,9 @@ class Game {
       const dest=route[n.leg],dx=dest.x-n.x,dy=dest.y-n.y,d=Math.hypot(dx,dy);
       const speed=43+(i%7)*4;
       if(d<5){
+        if(i===ANGLER&&!n.fishingTrip&&!dest.kind){
+          n.fishingTrip=true;n.leg=0;continue;
+        }
         if(!dest.kind&&!n.bag.wood&&!n.bag.rod&&n.actions<3){
           const region=world.REGIONS.find(r=>r.x===dest.x&&r.y===dest.y);
           const branch=region&&this.branchSites.find(b=>b.region===region.id&&this.present(b));
@@ -2146,7 +2398,7 @@ function prompt(game,node){
   if(node===game.buildingSite)return "施工 "+Math.floor(node.work)+" / "+window.SkyIsland.rules.BUILDINGS[node.project].work;
   if(node.kind==="hearth")return node.primed?"点燃篝火":node.until>game.time?"照看篝火":"余烬 · 重新生火";
   if(node.kind==="pool"&&!game.p.bag.rod)return "先用落枝制作钓竿";
-  if(node.kind==="wood"&&!game.p.bag.axe)return "砍树需要石斧";
+  if(node.kind==="wood"&&!game.p.bag.axe&&!game.p.bag.ironaxe)return "砍树需要石斧";
   if(node.kind==="food"&&game.s.day===1)return "果实未熟";
   if(node.kind==="pool"&&game.s.casts>=CAST_LIMIT)return "今日钓次已用尽";
   if((game.s.gathered[node.id]?.count||0)>=2)return "已采完 · 明日恢复";
@@ -3797,11 +4049,12 @@ function drawChart(ctx,game,x,y,w,h,large=false){
   const s=game.s,cell=world.CELL,p=game.p;
   ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
   ctx.fillStyle=bank&&!large?"#332d27":"#183136";ctx.fillRect(x,y,w,h);
+  const meeting=game.meeting(),route=game.meetingRoute();
   const cells=Object.keys(s.explored).map(key=>key.split(",").map(Number));
   let scale=w/(bank&&!large?900:2200),centerX=p.x,centerY=p.y;
   if(large&&cells.length){
     const marker=world.nodeById.notice;
-    const b=bounds([...cells,[Math.floor(marker.x/cell),Math.floor(marker.y/cell)]]),cw=(b.x1-b.x0+1)*cell,ch=(b.y1-b.y0+1)*cell;
+    const b=bounds([...cells,...[marker,...route].map(n=>[Math.floor(n.x/cell),Math.floor(n.y/cell)])]),cw=(b.x1-b.x0+1)*cell,ch=(b.y1-b.y0+1)*cell;
     scale=Math.min(w/(cw+600),h/(ch+500),.36);
     centerX=(b.x1+b.x0+1)*cell/2;centerY=(b.y1+b.y0+1)*cell/2;
   }
@@ -3841,6 +4094,27 @@ function drawChart(ctx,game,x,y,w,h,large=false){
     if(!s.visited[r.name]||!s.explored[world.cellKey(r.x,r.y)])continue;
     ctx.font="600 "+(13/scale)+"px "+font;ctx.textAlign="center";ctx.strokeStyle="#203e40";ctx.lineWidth=3/scale;
     ctx.strokeText(r.name,r.x,r.y-8/scale);ctx.fillStyle="#eee7c8";ctx.fillText(r.name,r.x,r.y-8/scale);
+  }
+  if(meeting){
+    ctx.save();
+    const ink="#88f3d4",shadow="#102f31",spot=meeting.spot;
+    const points=[p,...route].map(n=>[n.x,n.y]);
+    ctx.setLineDash([6/scale,5/scale]);
+    line(ctx,points,shadow,4/scale);line(ctx,points,ink,2/scale);
+    ctx.setLineDash([]);
+    if(large){
+      const tx=Math.max(x0+64/scale,Math.min(x0+(w-64)/scale,spot.x));
+      const ty=spot.y+(spot.y>y0+(h-40)/scale?-24:23)/scale;
+      ctx.font="bold "+(15/scale)+"px "+font;ctx.textAlign="center";ctx.lineWidth=4/scale;ctx.strokeStyle=shadow;ctx.fillStyle=ink;
+      const title="约见 · "+meeting.person.name;
+      ctx.strokeText(title,tx,ty);ctx.fillText(title,tx,ty);
+    }
+    const next=large?spot:route[0],dx=next.x-p.x,dy=next.y-p.y;
+    const k=large?1:Math.min(1,Math.min(w,h)*.38/(Math.hypot(dx,dy)*scale||1));
+    ctx.translate(p.x+k*dx,p.y+k*dy);ctx.scale(1/scale,1/scale);
+    ctx.rotate(k<1?Math.atan2(dy,dx):0);
+    path(ctx,k<1?[[11,0],[-7,-9],[-3,0],[-7,9]]:[[0,-8],[7,0],[0,8],[-7,0]]);
+    ctx.strokeStyle=shadow;ctx.lineWidth=3;ctx.stroke();ctx.fillStyle=ink;ctx.fill();ctx.restore();
   }
   ctx.translate(p.x,p.y);ctx.rotate(p.facing);ctx.scale(1/scale,1/scale);
   if(!large&&bank)ctx.scale(2.35,2.35);
@@ -4162,7 +4436,11 @@ function createRenderer(canvas,study=null) {
         fillPoly(ctx,[[x,y-r*1.4],[x+1.2,y-1],[x+r,y],[x+1.2,y+1],[x,y+r*1.4],[x-1.2,y+1],[x-r,y],[x-1.2,y-1]],"#fff4c3");
       }
     }
+    const guest=game.meeting()?.person;
     for(const [actor,kind,, ,name] of actors) {
+      if(guest===actor&&!actor.down){
+        fx.words(ctx,"◆ "+name+" · 赴约",actor.x,actor.y-72,"#91ffda",14);continue;
+      }
       if(kind==="player"||kind==="flame"||actor.down||combat&&!actor.windup)continue;
       if(kind!=="hostile"&&!(actor.windup>0)&&Math.hypot(actor.x-p.x,actor.y-p.y)>70)continue;
       if(kind==="wildlife"){
@@ -4252,7 +4530,7 @@ const render=window.SkyIslandRenderer.createRenderer(map);
 const storageKey=location.pathname.split("/").includes("woodcut") ? "all-survivors-sky-island-woodcut-v1" : "all-survivors-sky-island-v1";
 const sceneParams=new URLSearchParams(location.search);
 const sceneName=sceneParams.get("scene");
-const groveStudy=sceneName==="grove",artStudy=groveStudy||sceneName==="camp";
+const groveStudy=sceneName==="grove",radioStudy=sceneName==="radio",artStudy=groveStudy||radioStudy||sceneName==="camp";
 const keys=new Set(),tappedKeys=new Set();
 const controls={up:["w","arrowup"],down:["s","arrowdown"],left:["a","arrowleft"],right:["d","arrowright"]};
 const motionKeys=Object.values(controls).flat();
@@ -4274,7 +4552,7 @@ function load() {
 }
 function freshGame(){
   if(!artStudy)return new Game();
-  const study=new Game(197),grove=world.nodeById.grove;
+  const study=new Game(radioStudy?22:197),grove=world.nodeById.grove;
   if(groveStudy){
     study.place("island",grove.x+46,grove.y+140);
     const gatherer=study.s.npcs[2];
@@ -4287,6 +4565,15 @@ function freshGame(){
     Object.assign(boar,{x:grove.x+147,y:grove.y+95,homeX:grove.x+147,homeY:grove.y+95});
     if(sceneParams.get("light")==="night")study.s.elapsed=rules.NIGHT+12;
     return study;
+  }
+  if(radioStudy){
+    // A disposable unlucky first night. Roll both casts with normal pond rules.
+    study.p.bag.wood=1;study.make("rod");
+    study.advanceTime(170);
+    study.place("island",...world.nodeById.west.approach);
+    study.fish(world.nodeById.west);study.fish(world.nodeById.west);
+    study.advanceTime(rules.NIGHT+12-study.s.elapsed);
+    study.p.thirst=88;
   }
   const x=grove.x+125,y=grove.y+50;
   study.place("island",x-31,y+12);
@@ -4553,6 +4840,44 @@ function restOutlook(fire){
   rules.needs(after,remaining,false);
   return (remaining+.01<rules.DAY-game.s.elapsed?"火灭时会醒":"可以睡到天亮")+" · 预计饱腹 "+Math.round(after.hunger)+"、水分 "+Math.round(after.thirst);
 }
+function routeTip(m){
+  const region=world.regionAt(game.p.x,game.p.y)?.id;
+  const goal=region==="home"&&m.region!=="home"?"从云岬岔路过"+(m.region==="pine"?"东北":"东南")+"吊桥，到"+m.location:"沿地图上的青色虚线去"+m.location;
+  return goal+"，黄昏前和"+m.person.name+"当面换。还剩 "+Math.ceil(rules.DUSK-game.s.elapsed)+" 秒。";
+}
+function benefit(item){
+  return {cloth:"再加 1 木材做挎包，能背 9.5 kg",scrap:"和石斧合成包铁斧，每次多砍 1 木材",
+    wood:"能做一根新钓竿",stone:"可用于制作石斧或石刀",food:"不用带水壶，换完就能吃"}[item];
+}
+function price(m){
+  return ITEMS[m.give]+" ×"+m.count+"　换　"+ITEMS[m.get]+" ×1";
+}
+function campRadio(){
+  const {s,p}=game,plan=s.radio.plan,fire=game.near(),night=s.elapsed>=rules.NIGHT;
+  const offers=game.offers().map(o=>game.describePlan(o));
+  const booked=offers.find(o=>o.id===plan?.id);
+  const finds=s.recentFinds.filter(f=>f.day===s.day).map(f=>f.text.replace("可食用的鱼","鱼"));
+  const recap=finds.length?"今天钓到 "+(finds.length===2&&finds[0]===finds[1]?finds[0].replace("×1","×2"):finds.join("、")):"今天没下竿";
+  const status=night?restOutlook(fire):"还没入夜，留意余火";
+  const cards=offers.map(m=>{
+    const selected=m===booked,ready=has(p.bag,m.cost);
+    const reply={pine:"我在山口的路牌旁等你，过东北桥就到。",reed:"行，过东南桥来找我。路上记得摘点野莓。",home:"不用跑远，就在云岬岔路的路牌旁见。"}[m.region];
+    return '<button type="button" class="radio-offer" data-action="book-'+(selected?0:m.id)+'" aria-pressed="'+selected+'">'+
+      '<span class="sender"><b>'+escape(m.person.name)+'</b><small>'+m.location+'</small><em>'+(selected?"取消约定":"约明天")+'</em></span>'+
+      '<span class="voice">'+escape(selected?reply:m.voice)+'</span>'+
+      '<strong>'+price(m)+(ready?'<i>已备齐</i>':'')+'</strong><small>'+benefit(m.get)+'</small></button>';
+  });
+  const hint=booked?"已约"+booked.person.name+" · 随身"+ITEMS[booked.give]+" "+p.bag[booked.give]+"/"+booked.count+" · 明天黄昏前见":
+    offers.length?"明天黄昏前当面交换，今晚可以改约。":"今晚没人求购，明早可以去采熟透的野莓。";
+  return ["篝火夜话",'<div class="airing"><svg class="icon ink" aria-hidden="true"><use href="#i-fire"/></svg><div>'+
+    '<b>'+escape(recap)+'</b><small>明早鱼情会变，可钓两次。'+(p.rodUses===1?"手里的竿只剩一次。":!p.bag.rod?"做竿要 1 木材。":"")+'</small></div></div>'+
+    '<div class="airwaves">'+cards.join("")+'</div>'+
+    '<div class="air-bottom"><div aria-live="polite"><b>'+escape(hint)+'</b><small>'+status+'</small></div>'+
+    '<button data-action="hearth">照看火堆</button>'+
+    (night?'<button class="turn-in" data-action="camp-rest">'+(fire.until>=game.time+rules.DAY-s.elapsed?"睡到天亮":"睡到火灭")+'</button>':
+    '<button class="turn-in" data-action="wait-dark">等到入夜</button>')+'</div>'];
+}
+
 function modalData(page) {
   const s=game.s,p=game.p;
   if(page==="menu"){
@@ -4576,11 +4901,13 @@ function modalData(page) {
       actionButton("cancel-site","撤销工地","已交的材料留在脚边。")
     ])];
   }
+  if(page==="radio"&&game.canListen())return campRadio();
   if(page==="hearth"){
     const hearth=game.near(),burning=hearth.until>game.time,night=s.elapsed>=rules.NIGHT;
     const status=burning?"余火 "+Math.ceil(hearth.until-game.time)+" 秒":hearth.primed?"木材已经铺好，可以点火。":"余火已熄，可以添柴复燃。";
     const time=night?"距天亮 "+Math.ceil(rules.DAY-s.elapsed)+" 秒":"距入夜 "+Math.ceil(rules.NIGHT-s.elapsed)+" 秒";
     return ["篝火","<p>"+status+"　·　"+time+"</p>"+options([
+      ...(game.canListen()?[actionButton("radio","篝火夜话 · "+(s.radio.plan?"查看约定":"听听大家在收什么"),"可以约好明天的交换。听频道时火势和时间暂停。")]:[]),
       ...(hearth.primed?[actionButton("burn-ignite","点燃篝火","铺好的木材可燃 "+rules.BUILDINGS.hearth.cost.wood*rules.BURN+" 秒。")]:
         ["fuel","wood"].map(id=>actionButton("burn-"+id,(burning?"添柴":"复燃")+" · "+ITEMS[id],"随身 "+p.bag[id]+" · 可燃 "+rules.BURN+" 秒",!p.bag[id]))),
       ...(!night?[actionButton("wait-dark","守在这里直到入夜","等待照常消耗食水，燃着的木柴也会烧尽。")]:[]),
@@ -4590,13 +4917,15 @@ function modalData(page) {
     ])];
   }
   if(page==="notes"){
-    const tip=fieldAdvice();
-    return ["行路手记","<section><h3>"+escape(tip.title)+"</h3><p>"+escape(tip.desc)+"</p></section>"+
+    const tip=fieldAdvice(),m=game.meeting();
+    const appointment=m?'<section class="appointment"><h3>'+escape(m.person.name)+' · '+price(m)+'</h3><p>'+escape(routeTip(m))+
+      ' 随身'+ITEMS[m.give]+' '+p.bag[m.give]+'/'+m.count+'。'+benefit(m.get)+'。</p></section>':"";
+    return ["行路手记",appointment+"<section><h3>"+escape(tip.title)+"</h3><p>"+escape(tip.desc)+"</p></section>"+
       "<section><h3>电台通告</h3><p>东岗补给箱的位置已标在手绘地图上。其他幸存者也能取用，是否前往由你决定。</p></section>"+
-      options([actionButton("plans","查看随身图纸"),actionButton("atlas","看手绘地图","",s.zone!=="island")])];
+      options([...(game.canListen()?[actionButton("radio","收听篝火夜话")]:[]),actionButton("plans","查看随身图纸"),actionButton("atlas","看手绘地图","",s.zone!=="island")])];
   }
   if(page==="plans"){
-    const hints={rod:"每根可下竿三次",axe:"砍树获得木材",knife:"趁尸体新鲜分解取肉",club:"占一个携带位，第一栏改用木棍",flask:"木制水壶可装两份水",pack:"容量提升到 9.5 kg、七类物资"};
+    const hints={rod:"每根可下竿三次",axe:"砍树获得木材",ironaxe:"每次多砍 1 木材，带不下的留在脚边",knife:"趁尸体新鲜分解取肉",club:"占一个携带位，第一栏改用木棍",flask:"木制水壶可装两份水",pack:"容量提升到 9.5 kg、七类物资"};
     return ["随身图纸",'<p>'+carrying()+'</p>'+options(Object.entries(rules.RECIPES).map(([id,cost])=>{
       const materials=Object.entries(cost).map(([k,v])=>ITEMS[k]+" "+p.bag[k]+"/"+v).join(" · ");
       return actionButton("make-"+id,p.bag[id]?ITEMS[id]+" · 已有":"制作"+ITEMS[id],materials+"　"+hints[id],Boolean(p.bag[id])||!has(p.bag,cost));
@@ -4630,12 +4959,33 @@ function modalData(page) {
   if(page==="encounter") {
     const person=game.near()?.person;
     if(!person)return ["路上相遇",options([actionButton("close","继续赶路")])];
+    const m=game.meeting();
+    if(m?.person===person){
+      const issue=game.exchangeIssue();
+      return [person.name+" · 如约见面","<p>“"+(issue?"别急，我等你到黄昏。":"你来啦！说好的"+ITEMS[m.get]+"，给你留着呢。")+"”</p><p>"+carrying()+"</p>"+options([
+        actionButton("deliver",price(m),issue||benefit(m.get),!!issue),
+        actionButton("journal","整理随身物资","随身"+ITEMS[m.give]+" "+p.bag[m.give]+"/"+m.count),
+        actionButton("close","稍后再来","黄昏前还剩 "+Math.ceil(rules.DUSK-s.elapsed)+" 秒。")
+      ])];
+    }
     const region=world.regionAt(person.x,person.y);
     const nearby=region?.nodes.find(n=>n.kind==="water"||n.kind==="food");
     const clue=nearby?"沿"+world.compass(nearby.x-person.x,nearby.y-person.y)+"边走能找到"+nearby.name+"。":"这段吊桥很长，过桥以后能找到歇脚处。";
     return [person.name+" · "+person.role,'<p>“'+escape(clue)+'”</p>'+options([
       actionButton("travel-swap","交换一份口粮和净水",itemsText(game.tradeCost("supplies"))+"。对方随身有口粮 "+person.bag.food+"、净水 "+person.bag.water+"。",!has(p.bag,game.tradeCost("supplies"))||!person.bag.food||!person.bag.water),
       actionButton("close","各自赶路")
+    ])];
+  }
+  if(page==="received"){
+    const {get,id}=s.radio.last,tool={cloth:"pack",scrap:"ironaxe",wood:"rod",stone:"knife"}[get];
+    const ready=tool&&has(p.bag,rules.RECIPES[tool])&&!p.bag[tool];
+    const here=world.regionAt(p.x,p.y);
+    const tip=here?.nodes.find(n=>n.kind==="water")||here?.nodes.find(n=>n.kind==="food");
+    const hint=tip?"<p>“谢啦。"+world.compass(tip.x-p.x,tip.y-p.y)+"边有"+tip.name+"，"+(tip.kind==="water"?"记得喝口水再走。":"那边的果子已经熟了。")+"”</p>":"";
+    return [s.npcs[id-1].name+" · 交易完成",hint+options([
+      ...(ready?[actionButton("make-"+tool,"现在制作"+ITEMS[tool],itemsText(rules.RECIPES[tool]))]:[]),
+      ...(get==="food"?[actionButton("close","收下口粮","点第三栏食用。")]:[
+        actionButton("plans","查看随身图纸",benefit(get)),actionButton("close","继续探索")])
     ])];
   }
   if(page==="trade") {
@@ -4674,7 +5024,7 @@ function modalData(page) {
   }
   if(page==="atlas"){
     const names=Object.keys(s.visited);
-    return ["手绘地图",'<canvas id="atlas-sheet" width="760" height="430" aria-label="已踏查的地形与地标"></canvas><p>浅色箭头是你的位置。金色方块标记电台公布的东岗补给箱。已踏查 '+names.length+' 处地域，见过 '+Object.keys(s.met).length+' 名幸存者。</p>'+
+    return ["手绘地图",'<canvas id="atlas-sheet" width="760" height="430" aria-label="已踏查的地形与地标"></canvas><p>浅色箭头是你的位置。金色方块是东岗补给。'+(game.meeting()?"青色虚线通往约定地点，沿岔路过桥。":"")+'已踏查 '+names.length+' 处地域，见过 '+Object.keys(s.met).length+' 名幸存者。</p>'+
       '<p class="atlas-names">'+names.map(escape).join(" · ")+'</p>'];
   }
   if(page==="restart") {
@@ -4713,6 +5063,10 @@ function open(page) {
   if (page==="talent" && !game.s.trial.picks.length) return;
   const targetKind={hearth:"hearth",site:"site",storage:"chest"}[page];
   if(targetKind&&game.near()?.kind!==targetKind){close();return;}
+  if(page==="radio"){
+    if(!game.canListen()){close();return;}
+    modalReceiptId=0;
+  }
   mode=page;
   const [title,markup]=modalData(page);
   $("modal-title").textContent=title;
@@ -4758,7 +5112,12 @@ function selectSlot(id) {
 
 function handleAction(key) {
   const beforeFlash=game.flash;
-  if(key==="wear-jacket"||key==="wear-coat"){
+  if(key.startsWith("book-")){
+    game.book(Number(key.slice(5)));save();open("radio");
+  }else if(key==="deliver"){
+    if(game.exchange()){modalReceiptId=game.receipt.id;save();open("received");}
+    else open("encounter");
+  }else if(key==="wear-jacket"||key==="wear-coat"){
     game.p.outfit=key==="wear-coat"?"coat":"jacket";
     save();open("journal");
   }else if(key.startsWith("place-")){
@@ -4797,7 +5156,7 @@ function handleAction(key) {
       case "travel-swap": if(game.trade("supplies"))close();else open("encounter");break;
       case "salvage-flint": if(game.salvageFlint())modalReceiptId=game.receipt.id;open("journal");break;
       case "craft": if(game.craft())modalReceiptId=game.receipt.id;open("hearth");break;
-      case "wait-dark": game.waitNight();open("hearth");save();break;
+      case "wait-dark": game.waitNight();open(game.canListen()?"radio":"hearth");save();break;
       case "camp-rest": game.rest();close();save();break;
       case "meal": game.campMeal();open("hearth");break;
       case "clue": if(game.recordClue()) close();break;
@@ -4849,6 +5208,11 @@ function fieldAdvice() {
     const desc="可以随时从回程门返回云岬岛，调查进度会保留。";
     return {goals:[[s.trial.cleared,title,desc]],next:0,title,desc};
   }
+  if(game.canListen()){
+    const plan=s.radio.plan,title=plan?"明日赴约 · "+s.npcs[plan.id-1].name:"听听篝火夜话";
+    const desc=plan?"带上"+ITEMS[plan.give]+" ×"+plan.count+"，天亮后沿青色虚线赴约。":"点篝火，听听幸存者今天找到了什么，约好明天的交换。";
+    return {goals:[[false,title,desc]],next:0,title,desc};
+  }
   if(s.day===1){
     const nearby=game.near(),site=s.field.structures.find(n=>n.kind==="site"&&n.project==="hearth");
     const hearth=game.localHearth(),built=s.field.structures.some(n=>n.kind==="hearth");
@@ -4875,6 +5239,7 @@ function fieldAdvice() {
   }
   const nearNight=s.elapsed>=rules.DUSK;
   const foodAdvice=p.bag.food?"随身有口粮，可以现在吃一份。":game.near()?.kind==="food"?"眼前的果子已经成熟，采下一份吃。":
+    world.regionAt(p.x,p.y)?.id==="home"?"野莓今天熟了。从云岬岔路往东南找浆果坡，吃了再赶路。":
     p.bag.rod&&s.casts<CAST_LIMIT?"今天还有钓次，去池边试钓。也可以带石刀分解新鲜的猎物。":"留意新鲜猎物。分解需要石刀，木材和碎石各一份。也可以找人换口粮。";
   const goals=[
     [!nearNight||!!game.localFire(),"留意天色","带上燃料，入夜后可以在火边睡暖。",0],
@@ -4883,6 +5248,12 @@ function fieldAdvice() {
   ];
   const urgent=p.thirst<=20?["先补充水分",p.bag.water?"水壶里有净水，喝一份再出发。":"就近找泉眼喝水。云岬岔路以西有石缝泉，空手也能喝。"]:
     p.hunger<=20?["先找点吃的",foodAdvice]:null;
+  const m=game.meeting();
+  if(m)goals.unshift([false,"赴约 · "+m.person.name,"顺着地图上的青色虚线走，岔路旁有青色菱形标记。"]);
+  else if(!nearNight&&s.radio.last?.day===s.day){
+    const goal={cloth:"pack",scrap:"ironaxe"}[s.radio.last.get];
+    if(goal&&!p.bag[goal]&&p.bag[s.radio.last.get])goals.unshift([false,"制作"+ITEMS[goal],"打开图纸。需要"+itemsText(rules.RECIPES[goal])+"。"]);
+  }
   if(urgent)goals.unshift([false,...urgent,1]);
   const next=goals.findIndex(([done])=>!done);
   const title=next<0?"自由探索":goals[next][1];
@@ -4938,14 +5309,19 @@ function hud() {
     clock.querySelector("use").setAttribute("href",night?"#i-moon":"#i-sun");
   }
   const fire=game.localFire(),site=s.field.structures.find(n=>n.kind==="site"&&n.project==="hearth");
-  const supplies=$("fire-supply");
+  const supplies=$("fire-supply"),meeting=game.meeting(),waypoint=game.meetingRoute()[0];
   const built=s.field.structures.some(n=>n.kind==="hearth");
   supplies.hidden=s.zone==="trial";
   supplies.classList.toggle("ready",!!fire||!!site||has(p.bag,rules.BUILDINGS.hearth.cost));
   if(!supplies.hidden){
     const wood=p.bag.wood+(site?.delivered.wood||0),flint=p.bag.flint+(site?.delivered.flint||0);
     const cost=rules.BUILDINGS.hearth.cost;
-    if(fire)supplies.textContent="取暖中 · 余火 "+Math.ceil(fire.until-game.time)+" 秒";
+    if(meeting){
+      const m=meeting,dir=Math.hypot(m.spot.x-p.x,m.spot.y-p.y)<54?"已抵达":world.compass(waypoint.x-p.x,waypoint.y-p.y);
+      supplies.classList.toggle("ready",has(p.bag,m.cost));
+      const name=p.hunger<=20||p.thirst<=20?m.person.name+" · ":"";
+      supplies.textContent=name+dir+" · "+ITEMS[m.give]+" "+p.bag[m.give]+"/"+m.count;
+    }else if(fire)supplies.textContent="取暖中 · 余火 "+Math.ceil(fire.until-game.time)+" 秒";
     else if(built||s.day>1)supplies.textContent="查看行路手记 ›";
     else if(wood<cost.wood||flint<cost.flint)
       supplies.textContent="木材 "+Math.min(cost.wood,wood)+"/"+cost.wood+"　火石 "+Math.min(cost.flint,flint)+"/"+cost.flint;
@@ -4973,7 +5349,7 @@ function hud() {
   $("interact").disabled=!node||!!busy||!!game.attackPose();
   document.body.classList.toggle("in-danger",!!danger);
   document.body.classList.toggle("doing-work",!!busy);
-  const label=node?.kind==="pool"&&s.casts>=CAST_LIMIT?"查看钓次":node?actionLabel[node.kind]:"交互";
+  const label=meeting&&node?.person===meeting.person?"赴约":node?.kind==="pool"&&s.casts>=CAST_LIMIT?"查看钓次":node?actionLabel[node.kind]:"交互";
   $("interact-label").textContent=busy?(game.fieldAction?"进行中":"施工中"):coarse.matches?label.split(" · ")[0]:label;
   $("nearby").textContent=danger?(coarse.matches?"危险 · 快闪避":"危险 · 空格闪避"):"";
   $("nearby").parentElement.classList.toggle("urgent",!!danger);
@@ -4981,6 +5357,7 @@ function hud() {
   $("dodge").classList.toggle("recovering",p.attack>.12||p.dodge>.12);
   $("map-context").textContent=node?.kind==="pool"?(game.clue(node.id)||"今日余竿 "+(CAST_LIMIT-s.casts)+" / "+CAST_LIMIT):isTrial?
     (s.trial.cleared?"观风台已修复":s.trial.relayOn?"东侧观风台已供电":"先到南侧接通机组"):
+    meeting?meeting.location+" · 赴约还剩 "+Math.ceil(rules.DUSK-s.elapsed)+" 秒":
     (node?.kind==="scrap"&&s.gathered[node.id]?.count>=2?"矿坑已空 · 明日再探":
       region?.nodes.some(n=>n.kind==="water"&&Math.hypot(p.x-n.x,p.y-n.y)<380)?"附近石缝间传来水声":
       region&&Math.hypot(p.x-region.x,p.y-region.y)<220?
@@ -5301,6 +5678,7 @@ $("print-art").addEventListener("load",()=>{journalSignature="";hud();});
 if(restored)game.alert("已载入第 "+game.s.day+" 日的本地存档。");
 if(!storageAvailable)$("save-status").textContent="存档不可用";
 if(game.s.trial.picks.length)open("talent");
+else if(radioStudy)open("radio");
 hud();
 requestAnimationFrame(frame);
 })();
