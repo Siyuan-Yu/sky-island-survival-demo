@@ -312,57 +312,28 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
   .belt{gap:5px}
 }
 
-/* Radio at the fire. The whole message is a tap target. */
-#dialog[data-page=radio]{
-  width:min(94vw,524px);background:radial-gradient(ellipse at 10% 8%,#553526 0,transparent 43%),#29241f;
-  border-color:#e2b87b;max-height:94dvh
+/* Illustrated menus use the field atlas and the same line icons as the belt. */
+.stock-art{display:block;object-fit:contain}
+.modal .options .illustrated{grid-template-columns:auto minmax(0,1fr);column-gap:11px;align-items:center}
+.modal .illustrated>:is(.icon,.stock-art){grid-row:1/3;width:37px;height:34px;align-self:center;justify-self:center}
+.modal .illustrated>:is(strong,small){grid-column:2}
+.modal .illustrated>strong:last-child{grid-row:1/3}
+.modal .illustrated:disabled>:is(.icon,.stock-art){opacity:.82}
+.modal .illustrated .icon:not(.ink){color:var(--brass);padding:4px}
+.modal .illustrated:not(:disabled):hover{background:linear-gradient(115deg,#67503c,#493a2b)}
+#dialog[data-page=notes] .illustrated{display:flex;align-items:center;justify-content:center;gap:5px;text-align:left}
+#dialog[data-page=notes] .illustrated .icon{width:24px;height:24px;padding:0}
+.inventory-item{display:flex;align-items:center;gap:8px}
+.inventory-item :is(.icon,.stock-art){width:30px;height:30px}
+.modal .options button[data-action=radio],.modal .options button[data-action=deliver]:enabled{border-color:#e4b572;background:linear-gradient(110deg,#6e492c,#463326)}
+[data-page=hearth] .options button[data-action=radio]{grid-column:1/-1}
+@media(min-width:610px) and (max-height:640px){
+  #dialog[data-page=hearth]{width:min(94vw,650px)}
+  #dialog[data-page=hearth] .options{grid-template-columns:1fr 1fr;gap:5px}
+  #dialog[data-page=hearth] .options button{padding:6px 10px}
+  #dialog[data-page=hearth] .modal-heading{padding:3px 0;margin-bottom:6px}
+  #dialog[data-page=hearth] .options{margin-top:6px}
 }
-[data-page=radio] .modal{padding:0 18px 14px}
-[data-page=radio] .modal-heading{padding:8px 0 5px;margin:0;position:static;background:none;border:0}
-[data-page=radio] .modal-heading h2{color:#ffda96}
-[data-page=radio] .modal-heading h2:after{content:"";display:inline-block;vertical-align:middle;width:65px;height:24px;margin-left:14px;background:linear-gradient(90deg,#eab36e,#9e673d00);mask:repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 5px);clip-path:polygon(0 42%,9% 36%,18% 47%,26% 18%,32% 36%,44% 0,51% 33%,60% 15%,69% 33%,78% 24%,86% 39%,100% 46%,100% 54%,86% 61%,78% 76%,69% 67%,60% 85%,51% 67%,44% 100%,32% 64%,26% 82%,18% 53%,9% 64%,0 58%)}
-.airing{display:flex;gap:10px;align-items:center;padding:9px 12px;background:linear-gradient(100deg,#39281ad9,#191d1ea8);border-block:1px solid #c6a16e55}
-.airing .icon{width:38px;height:38px;filter:drop-shadow(0 0 9px #ff8e277a)}
-.airing b,.air-bottom b{font-size:14px;font-weight:500;color:#ffdda4}
-.airing small,.radio-offer small,.air-bottom small{display:block;font-size:12px;line-height:1.45}
-.airwaves{display:grid;gap:7px;margin:10px 0}
-.radio-offer{display:grid;gap:3px;text-align:left;padding:10px 13px;background:linear-gradient(103deg,#51433190,#3c342af2);border:1px solid #bf93634d;border-radius:4px 10px}
-.radio-offer .sender{display:flex;align-items:center;gap:10px}
-.sender b{font:700 18px/1.35 var(--serif);letter-spacing:.06em;color:#ffd58c}
-.sender em{margin-left:auto;font-weight:600;font-style:normal;font-size:13px;border:1px solid #ccaa69a8;color:#fcd596;border-radius:4px 7px;padding:4px 9px}
-.radio-offer .voice{color:#eddebf;font-size:14px;line-height:1.5;margin-bottom:3px}
-.radio-offer strong{font-size:14px;font-weight:600;color:#ffdc9e}
-.radio-offer[aria-pressed=true]{border-color:#98cdaf;background:linear-gradient(110deg,#29493e,#25342d);box-shadow:inset 3px 0 #a7debb}
-.radio-offer[aria-pressed=true] em{color:#243d32;background:#b7e3c6;border-color:#b7e3c6}
-.radio-offer[aria-pressed=true] strong,.radio-offer[aria-pressed=true] b,.appointment h3{color:#bdedca}
-.air-bottom{display:grid;align-items:center;grid-template-columns:1fr 1.3fr;gap:9px}
-.air-bottom div{grid-column:1/-1;line-height:1.6}
-.air-bottom button{min-height:44px;border:1px solid #ae8c5a85;border-radius:5px;color:#ffe9ba}
-.air-bottom .turn-in{background:linear-gradient(#f9d59a,#d4a25c);color:#342414;font-weight:700}
-.options button[data-action=radio],.options button[data-action=deliver]:enabled{border-color:#e4b572;background:linear-gradient(110deg,#6e492c,#463326)}
-@media(max-width:520px){
-  [data-page=radio] .modal{padding:0 12px 12px}
-  .airing{padding:6px 8px}.airing .icon{width:32px;height:32px}
-  .radio-offer{gap:2px;padding:7px 10px}
-  .radio-offer .voice,.airing b,.air-bottom b{font-size:13px}
-  .airwaves{gap:5px;margin:7px 0}
-}
-@media(min-width:610px) and (max-height:630px){
-  #dialog[data-page=radio]{width:min(96vw,810px);max-height:96dvh}
-  [data-page=radio] .modal{padding:0 12px 10px}
-  [data-page=radio] .modal-heading{padding:3px 0}
-  .airing{padding:4px 8px;gap:6px}.airing .icon{width:26px;height:26px}
-  .airing div{display:flex;align-items:center;flex-wrap:wrap;gap:1px 14px}
-  .airwaves{grid-auto-flow:column;grid-auto-columns:1fr;gap:7px;margin:8px 0}
-  .radio-offer{grid-template-rows:auto 1fr auto auto;padding:8px;gap:3px}
-  .radio-offer .voice,.airing b,.air-bottom b,.radio-offer strong{font-size:13px}
-  .radio-offer .sender{gap:6px;flex-wrap:wrap}
-  .sender em{padding:4px 6px;font-size:12px}.sender b{font-size:16px}
-  .air-bottom{grid-template-columns:1fr auto auto}
-  .air-bottom div{grid-column:auto}.air-bottom button{padding:0 14px}
-}
-
-.radio-offer strong i{color:#b0dfb0;font-size:11px;font-weight:500;font-style:normal;margin-left:8px}
 @media(max-height:575px) and (orientation:landscape){
   #dialog[data-page=atlas]{width:min(94vw,calc(159dvh - 130px));max-height:96dvh}
   #dialog[data-page=atlas] .modal{padding:0 10px 8px}
@@ -370,27 +341,266 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
   #atlas-sheet{margin:0 auto 5px}
 }
 
-@media(max-height:355px) and (max-width:609px){
-  #dialog[data-page=radio]{width:96vw;max-height:96dvh}
-  [data-page=radio] .modal-heading{margin:0;padding:1px 0}
-  [data-page=radio] .modal{padding:0 10px 6px}
-  [data-page=radio] .modal-heading h2:after{display:none}
-  .airing{position:absolute;top:4px;left:125px;right:59px;padding:0 5px;gap:5px;border:0;background:none}
-  .airing .icon{width:25px;height:25px}
-  .airwaves{margin:3px 0;gap:4px}
-  .radio-offer{grid-template-columns:1fr 1.05fr;gap:0 10px;padding:4px 8px;align-items:center}
-  .radio-offer .voice{grid-column:1;grid-row:2;font-size:12px;line-height:1.25;margin:0}
-  .radio-offer .sender{gap:4px}
-  .sender b{font-size:15px}.sender em{font-size:12px;padding:1px 4px}
-  .radio-offer strong,.airing b,.air-bottom b{font-size:12px}
-  .air-bottom{grid-template-columns:1fr auto auto;gap:6px}
-  .air-bottom div{grid-column:auto}.air-bottom button{padding:0 9px;min-height:40px}
+/* Camp radio. The illustrated face, the offer and the reply share one focus target. */
+#dialog[data-page=radio]{
+  --gutter:20px;--gap:14px;--inset:13px;--head:64px;
+  --scene:146px;--item:62px;--stamp:38px;--name:26px;
+  width:min(94vw,940px);max-height:96dvh;max-width:98vw;
+  background:radial-gradient(ellipse at 10% 0%,#5b3b24,transparent 53%),linear-gradient(135deg,#322820,#201d1a 85%);
+  border:1px solid #dcb573;border-radius:12px 20px;overflow-x:hidden;
+  box-shadow:inset 0 0 0 3px #35251c,inset 0 0 0 4px #b485514f,0 18px 80px #110d09b5
+}
+[data-page=radio] .modal{padding:0 var(--gutter) var(--gap)}
+[data-page=radio] .modal-heading{height:var(--head);position:static;background:transparent;margin:0;padding:0;border:0}
+[data-page=radio] .modal-heading h2{font-size:25px;letter-spacing:.1em;display:flex;align-items:center;color:#ffdfa1}
+[data-page=radio] .modal-heading h2:before{content:"";display:block;width:9px;height:9px;transform:rotate(45deg);background:#ffbf68;box-shadow:0 0 9px #e98740;margin:0 13px 0 4px}
+[data-page=radio] #close-dialog{width:36px;height:36px;color:#eac895}
+[data-page=radio] #close-dialog:focus-visible:not(:hover){outline-offset:0}
+.airing{position:absolute;right:calc(var(--gutter) + 60px);top:0;height:var(--head);display:flex;align-items:center;color:#f0dcbd;gap:16px;font-size:14px;pointer-events:none}
+.airing span{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.airing span+span{border-left:1px solid #b891655e;padding-left:16px}
+.airing .icon{width:27px;height:27px}
+.airwaves{display:flex;gap:var(--gap);justify-content:center}
+.radio-offer{
+  --light:#ffca7b;--haze:#b16839;--mount:#703d28;--trees:#452c22;--sky:#4c3026;
+  isolation:isolate;position:relative;flex:1 1 0;min-width:0;max-width:330px;
+  display:flex;flex-direction:column;align-items:stretch;text-align:left;
+  padding:0 0 var(--inset);overflow:hidden;border:1px solid #a58052;border-radius:7px 13px;
+  background:radial-gradient(ellipse at 50% 46%,#54402b99,transparent 66%),linear-gradient(165deg,#463629,#2b241d 80%);
+  box-shadow:inset 0 0 0 3px #281d15,inset 0 0 0 4px #a281503d,0 5px 10px #0c090535;
+  transition:border-color .2s,background-color .2s
+}
+.radio-offer[data-place=reed]{--light:#ffe498;--haze:#a2ac66;--mount:#596e48;--trees:#2b4336;--sky:#243e34}
+.radio-offer[data-place=home]{--light:#ffdea3;--haze:#779ba6;--mount:#4d6976;--trees:#2e424e;--sky:#263a46}
+.sender{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+  height:var(--scene);padding:0 0 0 48%;background:
+    radial-gradient(circle at 22% 40%,var(--light) 0 17%,transparent 17.6%),
+    radial-gradient(ellipse at 13% 55%,var(--light),var(--haze) 42%,var(--sky) 74%);
+  border-bottom:1px solid #e3b76a99;overflow:hidden
+}
+.sender:before,.sender:after{content:"";position:absolute;inset:0;z-index:-2}
+.sender:before{background:var(--mount);clip-path:polygon(0 57%,8% 65%,14% 59%,23% 62%,36% 52%,44% 55%,63% 40%,72% 44%,90% 27%,100% 32%,100% 100%,0 100%)}
+.sender:after{background:linear-gradient(0deg,#100e0baf,transparent 53%),linear-gradient(90deg,transparent 26%,var(--sky) 75%,transparent 145%);opacity:.83}
+.sender>.stock-art{position:absolute;bottom:-18%;right:-9%;width:66%;height:112%;object-fit:cover;z-index:-1;opacity:.46;filter:brightness(.45) saturate(.6)}
+.sender .sender-art{z-index:0}
+.sender-art{width:54%;height:96%;bottom:0;left:-4%;position:absolute;pointer-events:none;
+  mask-image:linear-gradient(black 85%,transparent 106%),linear-gradient(90deg,black 85%,transparent);mask-composite:intersect;filter:drop-shadow(1px 1px 2px #190f0d65)}
+.sender-art canvas{height:100%;width:100%;object-fit:cover;object-position:50% top}
+.speaker,.voice{position:relative;z-index:1;text-shadow:0 1px 3px #110a06,0 0 6px #150b0866;white-space:nowrap}
+.speaker b{display:block;font:700 var(--name)/1.24 var(--serif);letter-spacing:.09em;color:#fff1d2}
+.speaker small{display:flex;align-items:center;gap:3px;font-size:13px;color:#ffe2a7;margin:2px 0 0}
+.speaker .icon{width:14px;height:14px;stroke-width:2.3}
+.voice{margin:9px 0 0;color:#fff6e5;font-size:14px}
+.barter{display:grid;grid-template-columns:1fr .48fr 1fr;align-items:center;justify-content:center;text-align:center;gap:2px;padding:13px var(--inset) 8px}
+.trade-item{display:flex;flex-direction:column;align-items:center;gap:4px;color:#f6e9ca;font-size:15px;white-space:nowrap}
+.trade-item :is(.icon,.stock-art){width:calc(var(--item)*1.23);height:var(--item);filter:drop-shadow(0 3px 2px #130b09a6)}
+.trade-item b{font-weight:600;color:#ffd58f;font-variant-numeric:tabular-nums}
+.give-arrow{display:grid;justify-items:center;align-content:center;gap:4px;color:#e8bb75}
+.give-arrow .icon{width:34px;height:18px}
+.give-arrow small{color:#d9b58c;white-space:nowrap;font-size:12px}
+.give-arrow .enough{color:#b3e5bb}
+.perk{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;color:#f3cf93;white-space:nowrap;margin:0 var(--inset);padding:8px 0 10px;border-top:1px solid #eac08334}
+.perk .icon{width:22px;height:22px}
+.say-yes,.air-bottom button{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:4px 8px;border:1px solid #b48649;color:#ffe0a3;font-weight:600;white-space:nowrap}
+.say-yes{margin:auto var(--inset) 0;min-height:var(--stamp);background:linear-gradient(#67482f,#4d3523);box-shadow:inset 0 0 0 2px #37211466}
+.say-yes .icon{width:18px;height:18px}
+.radio-offer[aria-pressed=true]{border-color:#b9f1bf;background:linear-gradient(160deg,#34574a,#25392f);box-shadow:inset 0 0 0 3px #20352c,inset 0 0 0 4px #97d6b877,0 0 12px #89b8852d}
+.radio-offer[aria-pressed=true] .say-yes{color:#1c382e;border-color:#ceebbe;background:linear-gradient(#c5ebc2,#91c9ae);box-shadow:inset 0 0 0 2px #3157444f}
+.radio-offer[aria-pressed=true] .perk,.appointment h3{color:#bfeac1}
+.air-bottom{display:flex;gap:12px;align-items:center;margin-top:var(--gap)}
+.air-bottom div{flex:1}
+.air-bottom strong{font-size:15px;font-weight:500;color:#ffe6ba}
+.air-bottom small{display:flex;align-items:center;font-size:13px;margin-top:2px}
+.air-bottom small .icon{width:17px;height:17px;margin:0 3px 0 8px}
+.air-bottom button{min-height:48px;padding:0 18px}
+.air-bottom button .icon{width:26px;height:26px}
+.air-bottom .turn-in{color:#362214;background:linear-gradient(#ffdf9f,#dda75c);border-color:#ffd998;box-shadow:inset 0 0 0 2px #87522655}
+.quiet-night{padding:25px;display:grid;justify-items:center;gap:7px;color:var(--muted)}
+.quiet-night canvas{width:110px}
+.handoff,.appointment{--item:45px;--inset:10px;position:relative;border-block:1px solid var(--line);background:#211c18}
+.handoff{padding-left:24%}
+.handoff .sender-art{width:27%;left:0}
+.handoff .barter,.appointment .barter{max-width:320px;margin:auto}
+.appointment{padding:10px;text-align:center}
+.appointment p{margin:0}
+@media(prefers-reduced-motion:no-preference){
+  .radio-offer[aria-pressed=true] .sender-art{animation:greet .45s ease-out}
+  .radio-offer[aria-pressed=true] .say-yes svg{animation:deal .35s ease-out}
+  .radio-offer[aria-pressed=true] .trade-item:last-child>:first-child{animation:deal .37s ease-out}
+  .radio-offer:hover:not([aria-pressed=true]) .give-arrow .icon{animation:offer .95s ease-in-out infinite alternate}
+  @keyframes offer{to{transform:translateX(4px)}}
+  @keyframes greet{35%{transform:translateY(3px) rotate(3deg)}}
+  @keyframes deal{0%{transform:scale(.78)}55%{transform:scale(1.1)}}
+}
+
+/* Narrow portrait: fit three choices in a single column without shrinking the item names. */
+@media(max-width:699px) and (min-height:481px){
+  #dialog[data-page=radio]{--gutter:12px;--gap:9px;--inset:6px;--head:46px;--name:19px;
+    --scene:clamp(126px,20.5dvh,164px);--item:clamp(36px,6.4dvh,54px);--stamp:31px;width:min(96vw,470px)}
+  [data-page=radio] .modal-heading h2{font-size:21px}
+  [data-page=radio] #close-dialog{height:31px;width:31px;font-size:21px}
+  .airing{position:static;height:auto;justify-content:center;gap:8px;font-size:12px;padding-bottom:7px;flex-wrap:wrap}
+  .airing span+span{padding-left:8px}.airing .icon{width:22px;height:21px}
+  .airwaves{display:grid;grid-template-columns:minmax(0,1fr)}
+  .radio-offer{max-width:none;display:grid;grid-template-columns:34% 1fr auto;grid-template-rows:auto 1fr auto;column-gap:0;padding:0}
+  .sender{grid-column:1;grid-row:1/4;justify-content:flex-end;align-items:center;padding:0;border:0;border-right:1px solid #deb07770;background-position:center}
+  .sender-art{top:1%;width:100%;height:66%;left:0;mask-image:linear-gradient(black 78%,transparent)}
+  .speaker{width:100%;text-align:center;background:linear-gradient(transparent,#1a1713ce 25%,#1a1713e6);padding:10px 0 2px}
+  .speaker small{justify-content:center;font-size:12px;margin:0}
+  .speaker .icon{width:11px;height:11px}
+  .voice{display:block;font-size:11px;line-height:1.35;margin:0;width:100%;background:#1a1713e6;color:#ffdc9d;padding:0 0 5px;text-align:center}
+  .barter{grid-column:2/4;padding:6px var(--inset) 4px}
+  .trade-item{font-size:13px;gap:1px}
+  .give-arrow small{font-size:11px}.give-arrow .icon{width:26px;height:15px}
+  .perk{grid-column:2/4;font-size:12px;border:0;padding:0;height:22px}
+  .perk .icon{width:19px;height:19px}
+  .say-yes{grid-column:2/4;margin:0 9px 7px;font-size:13px}
+  .air-bottom{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .air-bottom div{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px}
+  .air-bottom strong,.air-bottom small{font-size:12px;margin:0}
+  .air-bottom small .icon{margin:0 2px 0 5px;width:15px;height:15px}
+  .air-bottom button{padding:0;min-height:41px;font-size:14px}
+  .air-bottom button .icon{width:23px;height:23px}
+  .handoff .sender-art{width:24%;top:auto;height:80%}
+}
+@media(min-width:700px) and (max-width:820px),(max-height:560px) and (min-width:700px),(max-height:480px){
+  #dialog[data-page=radio]{--gap:9px;--gutter:12px;--inset:8px;--head:48px;--scene:clamp(86px,25dvh,123px);--item:clamp(38px,12.5dvh,54px);--name:21px;--stamp:33px;width:min(97vw,930px)}
+  [data-page=radio] .modal-heading h2{font-size:21px}
+  [data-page=radio] #close-dialog{height:31px;width:31px;font-size:22px}
+  .airing{font-size:13px;gap:10px;right:calc(var(--gutter) + 48px)}
+  .airing .icon{width:23px;height:23px}
+  .sender{padding-left:47%}
+  .speaker small{font-size:12px}.voice{font-size:12px;margin-top:5px}
+  .barter{padding:6px var(--inset) 5px}
+  .trade-item{font-size:13px;gap:1px}
+  .give-arrow .icon{width:28px;height:16px}
+  .perk{padding:4px 0 5px;font-size:13px}
+  .perk .icon{width:19px;height:19px}
+  .say-yes{font-size:14px}
+  .air-bottom{gap:8px}
+  .air-bottom strong{font-size:13px}
+  .air-bottom small{font-size:12px;margin-top:0}
+  .air-bottom button{padding:0 13px;min-height:42px;font-size:14px}
+}
+@media(max-height:365px),(max-width:705px) and (max-height:480px){
+  #dialog[data-page=radio]{--gap:6px;--gutter:10px;--inset:6px;--head:39px;--scene:clamp(72px,23dvh,92px);--item:clamp(32px,11.5dvh,43px);--name:18px;--stamp:28px}
+  [data-page=radio] .modal-heading h2{font-size:18px}
+  [data-page=radio] .modal-heading h2:before{margin-right:8px}
+  [data-page=radio] #close-dialog{height:27px;width:27px;font-size:19px}
+  .airing{font-size:12px;gap:7px;right:calc(var(--gutter) + 38px)}
+  .airing span+span{padding-left:7px}.airing .icon{width:19px;height:19px}
+  .sender{padding-left:45%}
+  .voice{font-size:11px;margin:3px 0 0}
+  .speaker small{font-size:11px}.speaker .icon{width:11px;height:11px}
+  .barter{padding:3px 4px}
+  .trade-item{font-size:12px}
+  .give-arrow .icon{width:23px;height:13px}
+  .give-arrow small{font-size:11px}
+  .perk{padding:2px 0 3px;font-size:12px}
+  .perk .icon,.air-bottom small .icon{width:15px;height:15px}
+  .say-yes{font-size:13px}
+  .air-bottom button{min-height:36px;font-size:13px;padding:0 9px}
+  .air-bottom button .icon{width:20px;height:20px}
+}
+
+@media(max-width:699px) and (max-height:610px) and (min-height:481px){
+  #dialog[data-page=radio]{--scene:117px;--head:42px;--name:16px;--gap:6px;--item:32px;--stamp:26px}
+  .airing{gap:4px;font-size:11px}
+  .airing span{gap:3px}
+  .airing span+span{padding-left:4px}
+  .voice{font-size:10px}
+}
+
+#dialog-result .handover{display:flex;justify-content:center;align-items:center;gap:12px;margin:0;flex-wrap:nowrap}
+.handover span{display:flex;gap:5px;align-items:center;white-space:nowrap}
+.handover span :is(.icon,.stock-art){width:40px;height:36px}
+.handover>.icon{width:25px;color:var(--brass)}
+@media(max-width:380px){
+  #dialog-result .handover{gap:5px;font-size:13px}
+  .handover span :is(.icon,.stock-art){width:29px;height:28px}
 }
 
 </style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="glyphs" aria-hidden="true">
+  <!-- Small hand-painted objects for deals, recipes and the camp. -->
+  <symbol id="i-cloth" viewBox="0 0 64 56">
+    <g stroke-width="2.2" stroke-linejoin="round">
+      <path d="m8 32 8-17 22-10 12 3 8 15-4 15-26 14-16-6z" fill="#b67f54"/>
+      <path d="M9 32 36 17l21 7-2 13-25 13-19-6z" fill="#d9ac77"/>
+      <path d="M10 38q2 7 10 7l11 3 22-12-11-2-28-1z" fill="#f6ddaa"/>
+      <path d="m31 41 23-13-1 4-22 13zm0 6 23-13" stroke="#8e603e" stroke-width="1.2"/>
+      <path d="M13 19 38 5q15-5 19 9 4 12-4 16L29 43z" fill="#f5dda5"/>
+      <path d="M29 28 55 13q5 9-2 16L29 42Z" stroke="none" fill="#bb8558"/>
+      <path d="M22 19 43 8m-17 13 19-10m-18 13 23-13" stroke="#fff2c8" stroke-width="2"/>
+      <path d="M29 43c-9 4-24-5-20-18 3-10 15-10 20-1 5 9 1 16-6 14-7-1-10-11-4-13 4-1 8 7 4 8" fill="#e4bc87"/>
+      <path d="M11 27q3-9 10-8" stroke="#fff2cf"/>
+      <path d="m22 14 7-4q13 2 13 17l1 14-8 5V29q-1-12-13-15Z" fill="#b94736"/>
+      <path d="M34 31q-13-6-8 1l10 2-6 9m9-14q9-12 8-3l-6 6 9 3m-14-6 6 3-3 4-5-3z" fill="#d8623c"/>
+      <path d="m26 14 6 2 4 5m2 13v7" stroke="#ffab67" stroke-width="1.8"/>
+    </g>
+  </symbol>
+  <symbol id="i-fish" viewBox="0 0 68 56">
+    <g stroke-width="2.1" stroke-linejoin="round">
+      <path d="m20 30-4-13 8 1 3-7 9 1 6 6-8 11zm13 8 6 8 6-12" fill="#cf7739"/>
+      <path d="m19 34-16-4 7 11-1 11 13-11" fill="#e99149"/>
+      <path d="m13 40-5-6m8 7-5 6m13-20-3-6 5 3 1-8 5 6" stroke="#935338" stroke-width="1.5"/>
+      <path d="M16 35Q23 11 47 9q12-1 17 7l-4 4 3 1Q53 42 22 40l-3 4Z" fill="#74b6ae"/>
+      <path d="M18 35Q29 8 55 11 33 19 22 34Z" fill="#286976" stroke="none"/>
+      <path d="M21 39q17-3 26-14l15-6v4Q49 43 21 39Z" fill="#ffe3aa" stroke="none"/>
+      <path d="M43 14q-4 12 10 16m1-3 5-2" stroke="#624636" fill="none"/>
+      <circle cx="53" cy="17" r="4" fill="#ffedb9"/><circle cx="54" cy="17" r="1.5" fill="#281b19"/>
+      <path d="m42 26-13 2 4 6z" fill="#e78e40"/>
+      <path d="m36 18 2 3-3 2m-5 0 1 2-4 2m-3 4 2 1-2 3m10-2 3 1 3-2" stroke="#daecc8" stroke-width="1.6" fill="none"/>
+    </g>
+  </symbol>
+  <symbol id="i-axe" viewBox="0 0 48 48">
+    <path d="M6 38 31 5l6 3-25 35-6-1Z" fill="#b87143"/><path d="M9 38 32 8" stroke="#f9c485"/>
+    <path d="M15 10 24 3l14 9 7 2q0 13-11 18l-6-12-11-4Z" fill="#928175"/>
+    <path d="m16 11 8-6 11 8 7 2-5 6-8-4Z" fill="#dec69d" stroke="none"/>
+    <path d="m19 9 14 12-6-12-6 10 11-6-6 8" fill="none" stroke="#77492a" stroke-width="3.5"/>
+    <path d="M36 28q5-5 6-11" stroke="#ffecc1" stroke-width="3"/>
+  </symbol>
+  <symbol id="i-ironaxe" viewBox="0 0 48 48">
+    <path d="M4 40Q12 25 33 4l6 4Q17 31 12 45l-6-1z" fill="#bc7a47"/>
+    <path d="m13 28 5 4-8-1 6 5-8-2 5 6-7-3" stroke="#643b29" fill="none"/>
+    <path d="m17 11 6-8 14 9 8-1q1 17-15 23l-3-13Z" fill="#43878b"/>
+    <path d="m30 34-1-5q10-4 12-17l4-1q1 17-15 23Z" fill="#b2f2db"/>
+    <path d="m23 6 12 8 4 1-4 4-9-4Z" fill="#9ed7cb" stroke="none"/>
+    <path d="m22 15 9-9 3 3-8 9Z" fill="#ebae54"/><path d="m22 22 5 4m-7-1 5 3" stroke="#ecc477"/>
+  </symbol>
+  <symbol id="i-knife" viewBox="0 0 44 44">
+    <path d="m4 34 12-12 6 7-12 12-6-2Z" fill="#aa693f"/>
+    <path d="M15 20Q25 6 41 3L33 21l-13 9Z" fill="#8ea4a0"/>
+    <path d="m38 8-7 12-10 6 1-5Z" stroke="none" fill="#f6ebc3"/>
+    <path d="m12 23 10 9m-9-6 4 6m-7-3 4 6m-7-3 4 5" stroke="#573821" stroke-width="2.8"/>
+  </symbol>
+  <symbol id="i-rod" viewBox="0 0 44 44">
+    <path d="M6 38Q19 9 37 5v22" fill="none" stroke-width="3"/><path d="M6 38Q19 9 37 5" stroke="#efb269" stroke-width="2.2" fill="none"/>
+    <path d="m3 37 7-12 5 3-7 13Z" fill="#904e32"/><circle cx="17" cy="30" r="4" fill="#fab953"/>
+    <path d="M37 28v5q-2 7-7 2l-1-4 3 2" fill="none" stroke="#e4ddc6"/>
+    <ellipse cx="37" cy="24" rx="3.6" ry="5.4" fill="#f57246"/><path d="M35 26h4" stroke="#fff1c0"/>
+  </symbol>
+  <symbol id="i-lighter" viewBox="0 0 40 40">
+    <path d="m11 13 13-3 4 26-14 2Z" fill="#e17437"/><path d="m10 13-1-7 7-2 6 1 2 5Z" fill="#eac789"/>
+    <path d="m8 7 5-3 2 5-6 1Z" fill="#a3bbb3"/><path d="m14 16 3 18" stroke="#ffb773"/>
+  </symbol>
+  <symbol id="i-jacket" viewBox="0 0 42 42">
+    <path d="M13 6 3 13l-2 14 8 2 2-10-2 17h24l-2-17 2 10 8-2-2-14-11-7Z" fill="#a24438"/>
+    <path d="M10 6q9-5 20 0l-9 10Z" fill="#dd9980"/>
+    <path d="m14 10 7 6 7-6-4 26h-5Z" fill="#f0dbaf"/>
+    <path d="m2 22 7 2m24 0 7-2M11 30l5-3m15 3-5-3" fill="none" stroke="#6d342b"/>
+  </symbol>
+  <symbol id="i-coat" viewBox="0 0 42 42">
+    <path d="M14 5 6 9 1 23l7 3 5-12-7 23 12 3 3-13 3 13 12-3-7-23 5 12 7-3-5-14-8-4Z" fill="#36675e"/>
+    <path d="m13 4 8 5 8-5-2 9-6 5-6-5Z" fill="#e8d5ae"/>
+    <path d="m13 9 8 9 8-9m-8 9v11m-10-2 5-3m9 0 6 3" fill="none" stroke="#1c403b"/>
+    <path d="M18 20h6m-6 4h6" stroke="#ecb675"/>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" stroke-width="3"/></symbol>
+  <symbol id="i-send" viewBox="0 0 34 18"><path d="m1 9 20-2-4-6 16 8-16 8 4-6Z" stroke="none" fill="currentColor"/></symbol>
+  <symbol id="i-signal" viewBox="0 0 26 24"><path d="M2 10v4m4-7v10m5-14v18m5-14v10m4-13v16m4-11v6" stroke-width="2"/></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21C6 16 2 13 2 8A5.5 5.5 0 0 1 12 5 5.5 5.5 0 0 1 22 8C22 13 18 16 12 21Z" fill="#ed8069"/><path d="M5 9Q5 6 8 6" stroke="#ffe5c9"/></symbol>
   <symbol id="i-hunger" viewBox="0 0 24 24"><path d="M11 16 7 20Q7 23 4 22Q2 21 3 19Q0 16 5 16L9 12" fill="#e8d5b4"/><path d="M7 14C4 7 14-2 20 5S15 21 10 17Z" fill="#e6a455"/><path d="M10 10Q11 6 15 6" stroke="#fff0b8"/></symbol>
   <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 1Q16 8 19 12A8 8 0 1 1 5 12Q9 6 12 1Z" fill="#79c2da"/><path d="M8 13Q6 16 10 18" stroke="#d5f6ff"/></symbol>
@@ -870,11 +1080,11 @@ const TRIAL_NODES = [
 ];
 const WALLS = [{x:475,y:270,w:53,h:136},{x:625,y:212,w:62,h:103},{x:689,y:398,w:54,h:66}];
 const TALENTS = {
-  scout: {name:"观潮", description:"走近钓池即可辨认当日的水纹倾向。"},
-  artisan: {name:"巧手", description:"长矛配方少消耗 1 份木材，篝火旁可再做一份口粮。"},
-  barter: {name:"识价", description:"栖木的补给交易少收 1 份木材。"},
-  path: {name:"山径熟客", description:"采木、采石时额外拿到 1 份基础材料。"},
-  steady: {name:"呼吸节律", description:"闪避的精力消耗减半。"}
+  scout: {name:"观潮", description:"近看钓池辨鱼情"},
+  artisan: {name:"巧手", description:"制矛省 1 木材 · 营火可备餐"},
+  barter: {name:"识价", description:"栖木补给少收 1 木材"},
+  path: {name:"山径熟客", description:"采木、采石各 +1"},
+  steady: {name:"呼吸节律", description:"闪避消耗减半"}
 };
 const ACTIVE = [
   {name:"栖木", role:"行商", color:"#ecb879"},
@@ -1411,16 +1621,15 @@ class Game {
       if(!n.down&&n.bag[get]>0)offers.push({id:n.id,day:day+1,region,give,count,get,voice});
     };
     if(npcs[COURIER].bag.cloth)
-      add(COURIER,"pine","wood",1,"cloth","东岗拿的帆布还在。缺根杆子撑棚，你带根木头来？");
-    else add(CLOTHIER,"pine","wood",2,"cloth","山风把棚架吹断了。帮我凑两根木头，备用的帆布归你。");
-    add(SMITH,"reed","stone",2,"scrap","我想在泉边垒个灶。带两块石头来，拿这块云铁去包斧刃吧。");
+      add(COURIER,"pine","wood",1,"cloth","缺根撑棚的木头！");
+    else add(CLOTHIER,"pine","wood",2,"cloth","风把棚子吹塌了！");
+    add(SMITH,"reed","stone",2,"scrap","垒灶还差两块。");
     const n=npcs[ANGLER];
     if(n.catchDay===day){
       const item=["cloth","scrap","food","wood","stone"].find(k=>n.bag[k]&&n.catches.some(c=>c.item===k));
       if(item){
-        const c=n.catches.find(c=>c.item===item),need=item==="wood"?"stone":"wood";
-        add(ANGLER,"home",need,1,item,"在"+c.pool+"钓到"+(item==="food"?"一尾鱼":ITEMS[item])+"！"+
-          (need==="wood"?"钓竿快坏了，想换根木头。":"想磨把刀，换块碎石就好。"));
+        const voice={food:"鱼还活蹦乱跳呢！",scrap:"钓到云铁了！",wood:"捞了根好木头！",stone:"又是块石头……",cloth:"钩到一卷帆布！"};
+        add(ANGLER,"home",item==="wood"?"stone":"wood",1,item,voice[item]);
       }
     }
     return offers;
@@ -4519,12 +4728,65 @@ root.SkyIslandRenderer={createRenderer,cameraFor,drawChart};
 
 </script>
   <script>
+// The field and the menus use the same atlases. Redraw once if a sheet is still decoding.
+(function(root){
+"use strict";
+const art={
+  grove:["bank-pines",0,0,760,509],
+  wood:["field-art",17,891,400,322], scrap:["field-art",426,869,393,342],
+  stone:["print-art",768,768,256,256], flint:["print-art",768,256,256,256],
+  fuel:["print-art",256,256,256,256], chest:["print-art",768,512,256,256],
+  shelter:["field-art",6,12,401,364], pool:["field-art",417,63,405,287],
+  8:["field-art",901,390,227,231],7:["field-art",467,389,271,238],
+  56:["field-art",98,388,242,233],3:["npc-poses",37,527,157,140]
+};
+const aliases={food:"meal",flask:"bottle",water:"drop",hearth:"fire",coins:"sun"};
+function icon(key){
+  if(Object.hasOwn(art,key))return '<canvas class="stock-art" data-stock="'+key+'" width="144" height="120" aria-hidden="true"></canvas>';
+  const symbol=aliases[key]||key;
+  const line=["pin","check","send","signal","book","hand","dodge","run"].includes(symbol);
+  return '<svg class="icon'+(line?"":" ink")+'" aria-hidden="true"><use href="#i-'+symbol+'"/></svg>';
+}
+function face(person){
+  return '<span class="sender-art">'+icon(person.id)+'</span>';
+}
+function paint(box){
+  for(const canvas of box.querySelectorAll("canvas[data-stock]")){
+    const id=canvas.dataset.stock,[sheet,x,y,w,h]=art[id],image=document.getElementById(sheet);
+    const draw=()=>{
+      if(!canvas.isConnected||!image.naturalWidth)return;
+      const ctx=canvas.getContext("2d"),portrait=canvas.parentElement.classList.contains("sender-art");
+      const scale=portrait?canvas.height/h:Math.min(canvas.width/w,canvas.height/h);
+      ctx.imageSmoothingQuality="high";
+      ctx.drawImage(image,x,y,w,h,(canvas.width-w*scale)/2,(canvas.height-h*scale)/2,w*scale,h*scale);
+    };
+    if(image.complete)draw();else image.addEventListener("load",draw,{once:true});
+  }
+}
+const actionIcons={
+  "wear-jacket":"jacket","wear-coat":"coat",deliver:"send",
+  notes:"book",plans:"plan",build:"shelter",atlas:"pin",journal:"pack",radio:"signal",
+  "burn-ignite":"fire","burn-wood":"wood","burn-fuel":"fuel","camp-rest":"moon","wait-dark":"moon",
+  "place-hearth":"fire","place-chest":"chest","work-site":"wood","craft":"spear","meal":"meal",
+  sip:"water",fill:"flask","salvage-flint":"flint","travel-swap":"meal","trade-supplies":"meal","trade-wood":"wood",clue:"pool",
+  "talent-scout":"pool","talent-artisan":"spear","talent-path":"axe","talent-barter":"coins","talent-steady":"dodge"
+};
+function action(key){
+  const id=actionIcons[key]||(/^(?:make|take)-/.test(key)?key.slice(5):null);
+  return id?icon(id):"";
+}
+root.IslandIllustrations={action,paint,icon,face};
+})(window);
+
+</script>
+  <script>
 /* Browser controls, HUD, dialogs and local persistence. */
 (function () {
 "use strict";
 const {Game,ITEMS,TALENTS,rules,CAST_LIMIT,world,itemsText,has}=window.SkyIsland;
 const $=id=>document.getElementById(id);
 const map=$("map");
+const {icon,face}=window.IslandIllustrations;
 const dialogue=$("dialog");
 const render=window.SkyIslandRenderer.createRenderer(map);
 const storageKey=location.pathname.split("/").includes("woodcut") ? "all-survivors-sky-island-woodcut-v1" : "all-survivors-sky-island-v1";
@@ -4823,7 +5085,8 @@ function save(show=false) {
 }
 
 function actionButton(key,title,hint="",disabled=false) {
-  return '<button type="button" class="option" data-action="'+key+'"'+(disabled?" disabled":"")+'><strong>'+escape(title)+'</strong>'+
+  const art=window.IslandIllustrations.action(key);
+  return '<button type="button" class="option'+(art?" illustrated":"")+'" data-action="'+key+'"'+(disabled?" disabled":"")+'>'+art+'<strong>'+escape(title)+'</strong>'+
     (hint?'<small>'+escape(hint)+'</small>':"")+'</button>';
 }
 
@@ -4833,49 +5096,67 @@ function carrying(){
   const l=game.loadout();
   return (game.p.bag.pack?"挎包":"无背包")+" · "+(l.grams/1000).toFixed(2)+" / "+l.maxGrams/1000+" kg · "+l.slots+"/"+l.maxSlots+" 类";
 }
-
-function restOutlook(fire){
+function restForecast(fire){
   const remaining=Math.min(fire.until-game.time,rules.DAY-game.s.elapsed);
   const after={hp:game.p.hp,hunger:game.p.hunger,thirst:game.p.thirst};
   rules.needs(after,remaining,false);
-  return (remaining+.01<rules.DAY-game.s.elapsed?"火灭时会醒":"可以睡到天亮")+" · 预计饱腹 "+Math.round(after.hunger)+"、水分 "+Math.round(after.thirst);
+  return {dawn:remaining+.01>=rules.DAY-game.s.elapsed,hunger:Math.round(after.hunger),thirst:Math.round(after.thirst)};
 }
-function routeTip(m){
-  const region=world.regionAt(game.p.x,game.p.y)?.id;
-  const goal=region==="home"&&m.region!=="home"?"从云岬岔路过"+(m.region==="pine"?"东北":"东南")+"吊桥，到"+m.location:"沿地图上的青色虚线去"+m.location;
-  return goal+"，黄昏前和"+m.person.name+"当面换。还剩 "+Math.ceil(rules.DUSK-game.s.elapsed)+" 秒。";
+function restOutlook(fire){
+  const a=restForecast(fire);
+  return (a.dawn?"睡到天亮":"火灭会醒")+" · 饱腹 "+a.hunger+" · 水分 "+a.thirst;
 }
 function benefit(item){
-  return {cloth:"再加 1 木材做挎包，能背 9.5 kg",scrap:"和石斧合成包铁斧，每次多砍 1 木材",
-    wood:"能做一根新钓竿",stone:"可用于制作石斧或石刀",food:"不用带水壶，换完就能吃"}[item];
+  return {cloth:"挎包 · 容量 9.5 kg",scrap:"包铁斧 · 伐木 +1",
+    wood:"可做钓竿",stone:"可做石斧、石刀",food:"饱腹 +30"}[item];
+}
+function exchangeRow(m){
+  const item=(key,n)=>{
+    const label={cloth:"帆布",food:"鲜鱼"}[key]||ITEMS[key];
+    return '<span class="trade-item">'+icon(key==="food"?"fish":key)+'<span>'+label+' <b>×'+n+'</b></span></span>';
+  };
+  const ready=has(game.p.bag,m.cost);
+  return '<span class="barter">'+item(m.give,m.count)+'<span class="give-arrow">'+icon("send")+
+    '<small class="'+(ready?"enough":"")+'">'+(ready?"已备齐":"缺 "+(m.count-game.p.bag[m.give]))+'</small></span>'+item(m.get,1)+'</span>';
 }
 function price(m){
-  return ITEMS[m.give]+" ×"+m.count+"　换　"+ITEMS[m.get]+" ×1";
+  return ITEMS[m.give]+" ×"+m.count+" 换 "+ITEMS[m.get]+" ×1";
+}
+function perk(item){
+  const key={cloth:"pack",scrap:"ironaxe",wood:"rod",stone:"knife",food:"hunger"}[item];
+  return '<span class="perk">'+icon(key)+benefit(item)+'</span>';
 }
 function campRadio(){
   const {s,p}=game,plan=s.radio.plan,fire=game.near(),night=s.elapsed>=rules.NIGHT;
   const offers=game.offers().map(o=>game.describePlan(o));
   const booked=offers.find(o=>o.id===plan?.id);
-  const finds=s.recentFinds.filter(f=>f.day===s.day).map(f=>f.text.replace("可食用的鱼","鱼"));
-  const recap=finds.length?"今天钓到 "+(finds.length===2&&finds[0]===finds[1]?finds[0].replace("×1","×2"):finds.join("、")):"今天没下竿";
-  const status=night?restOutlook(fire):"还没入夜，留意余火";
+  const finds=s.recentFinds.filter(f=>f.day===s.day).map(f=>f.text.replace("可食用的鱼","鱼").replace("精织帆布","帆布"));
+  const recap=finds.length?(finds.length===2&&finds[0]===finds[1]?finds[0].replace("×1","×2"):finds.join("、")):"未下竿";
   const cards=offers.map(m=>{
-    const selected=m===booked,ready=has(p.bag,m.cost);
-    const reply={pine:"我在山口的路牌旁等你，过东北桥就到。",reed:"行，过东南桥来找我。路上记得摘点野莓。",home:"不用跑远，就在云岬岔路的路牌旁见。"}[m.region];
-    return '<button type="button" class="radio-offer" data-action="book-'+(selected?0:m.id)+'" aria-pressed="'+selected+'">'+
-      '<span class="sender"><b>'+escape(m.person.name)+'</b><small>'+m.location+'</small><em>'+(selected?"取消约定":"约明天")+'</em></span>'+
-      '<span class="voice">'+escape(selected?reply:m.voice)+'</span>'+
-      '<strong>'+price(m)+(ready?'<i>已备齐</i>':'')+'</strong><small>'+benefit(m.get)+'</small></button>';
+    const selected=m===booked;
+    const reply={pine:"山口等你！",reed:"东南桥那头见！",home:"老地方见！"}[m.region];
+    const voice=selected?reply:m.voice;
+    const name=escape(m.person.name);
+    const place=m.region==="home"?m.location:m.spot.name;
+    const label=selected?"已约 · 取消":booked?"改约此人":"约明天";
+    return '<button type="button" class="radio-offer" data-place="'+m.region+'" data-action="book-'+(selected?0:m.id)+'" aria-pressed="'+selected+
+      '" aria-label="'+name+'，'+m.location+'，'+price(m)+'，'+benefit(m.get)+'，'+label+'">'+
+      '<span class="sender">'+icon("grove")+face(m.person)+'<span class="speaker"><b>'+name+'</b><small>'+icon("pin")+place+'</small></span>'+
+      '<span class="voice">'+escape(voice)+'</span></span>'+
+      exchangeRow(m)+perk(m.get)+'<span class="say-yes">'+(selected?icon("check"):"")+label+'</span></button>';
   });
-  const hint=booked?"已约"+booked.person.name+" · 随身"+ITEMS[booked.give]+" "+p.bag[booked.give]+"/"+booked.count+" · 明天黄昏前见":
-    offers.length?"明天黄昏前当面交换，今晚可以改约。":"今晚没人求购，明早可以去采熟透的野莓。";
-  return ["篝火夜话",'<div class="airing"><svg class="icon ink" aria-hidden="true"><use href="#i-fire"/></svg><div>'+
-    '<b>'+escape(recap)+'</b><small>明早鱼情会变，可钓两次。'+(p.rodUses===1?"手里的竿只剩一次。":!p.bag.rod?"做竿要 1 木材。":"")+'</small></div></div>'+
-    '<div class="airwaves">'+cards.join("")+'</div>'+
-    '<div class="air-bottom"><div aria-live="polite"><b>'+escape(hint)+'</b><small>'+status+'</small></div>'+
-    '<button data-action="hearth">照看火堆</button>'+
-    (night?'<button class="turn-in" data-action="camp-rest">'+(fire.until>=game.time+rules.DAY-s.elapsed?"睡到天亮":"睡到火灭")+'</button>':
-    '<button class="turn-in" data-action="wait-dark">等到入夜</button>')+'</div>'];
+  const hint=booked?booked.person.name+" · "+ITEMS[booked.give]+" "+p.bag[booked.give]+"/"+booked.count+" · 明日黄昏前":
+    offers.length?"选一人，明日黄昏前见":"今晚暂无邀约";
+  const forecast=night&&restForecast(fire);
+  const status=night?'醒来时 '+icon("hunger")+'<b aria-label="饱腹 '+forecast.hunger+'">'+forecast.hunger+'</b>'+
+    icon("drop")+'<b aria-label="水分 '+forecast.thirst+'">'+forecast.thirst+'</b>':"余火 "+Math.ceil(fire.until-game.time)+" 秒";
+  return ["篝火夜话",'<div class="airing"><span>'+icon("fish")+'今日 '+escape(recap)+'</span><span>'+icon("rod")+
+    '明早 2 竿 · '+(p.rodUses?"耐久 "+p.rodUses:"缺竿")+'</span></div>'+
+    '<div class="airwaves">'+(cards.join("")||'<div class="quiet-night">'+icon("shelter")+'明早去看看野莓吧。</div>')+'</div>'+
+    '<div class="air-bottom"><div aria-live="polite"><strong>'+escape(hint)+'</strong><small>'+status+'</small></div>'+
+    '<button data-action="hearth">'+icon("fire")+'照看火堆</button>'+
+    '<button class="turn-in" data-action="'+(night?"camp-rest":"wait-dark")+'">'+icon("moon")+
+    (night?(forecast.dawn?"睡到天亮":"睡到火灭"):"等到入夜")+'</button></div>'];
 }
 
 function modalData(page) {
@@ -4886,8 +5167,8 @@ function modalData(page) {
   }
   if(page==="build"){
     const plans=Object.entries(rules.BUILDINGS).filter(([id])=>game.knowsBuilding(id));
-    return ["建造图纸","<p>选一张图纸，在附近空地标出工地。材料可以分次送到。</p>"+options(
-      plans.map(([id,plan])=>actionButton("place-"+id,"选择"+plan.name+"的位置",itemsText(plan.cost)+" · "+plan.work+" 点施工",s.zone!=="island"))
+    return ["建造图纸","<p>选址后可分批交料。</p>"+options(
+      plans.map(([id,plan])=>actionButton("place-"+id,plan.name,itemsText(plan.cost)+" · "+plan.work+" 点施工",s.zone!=="island"))
     )];
   }
   if(page==="site"){
@@ -4904,36 +5185,36 @@ function modalData(page) {
   if(page==="radio"&&game.canListen())return campRadio();
   if(page==="hearth"){
     const hearth=game.near(),burning=hearth.until>game.time,night=s.elapsed>=rules.NIGHT;
-    const status=burning?"余火 "+Math.ceil(hearth.until-game.time)+" 秒":hearth.primed?"木材已经铺好，可以点火。":"余火已熄，可以添柴复燃。";
+    const status=burning?"余火 "+Math.ceil(hearth.until-game.time)+" 秒":hearth.primed?"点火就绪":"火已熄灭";
     const time=night?"距天亮 "+Math.ceil(rules.DAY-s.elapsed)+" 秒":"距入夜 "+Math.ceil(rules.NIGHT-s.elapsed)+" 秒";
     return ["篝火","<p>"+status+"　·　"+time+"</p>"+options([
-      ...(game.canListen()?[actionButton("radio","篝火夜话 · "+(s.radio.plan?"查看约定":"听听大家在收什么"),"可以约好明天的交换。听频道时火势和时间暂停。")]:[]),
-      ...(hearth.primed?[actionButton("burn-ignite","点燃篝火","铺好的木材可燃 "+rules.BUILDINGS.hearth.cost.wood*rules.BURN+" 秒。")]:
+      ...(game.canListen()?[actionButton("radio","篝火夜话 · "+(s.radio.plan?"查看约定":"约明天"),"收听时暂停计时")]:[]),
+      ...(hearth.primed?[actionButton("burn-ignite","点燃篝火","可燃 "+rules.BUILDINGS.hearth.cost.wood*rules.BURN+" 秒。")]:
         ["fuel","wood"].map(id=>actionButton("burn-"+id,(burning?"添柴":"复燃")+" · "+ITEMS[id],"随身 "+p.bag[id]+" · 可燃 "+rules.BURN+" 秒",!p.bag[id]))),
-      ...(!night?[actionButton("wait-dark","守在这里直到入夜","等待照常消耗食水，燃着的木柴也会烧尽。")]:[]),
-      actionButton("camp-rest","在火边睡下",night&&burning?restOutlook(hearth):"入夜且篝火燃烧时可睡。",!night||!burning),
+      ...(!night?[actionButton("wait-dark","等到入夜","消耗食水和燃料")]:[]),
+      actionButton("camp-rest","在火边睡下",night&&burning?restOutlook(hearth):"夜间需有火",!night||!burning),
       actionButton("craft",p.spear?"木柄长矛已备好":"制作木柄长矛",itemsText(game.craftCost()),p.spear||!has(p.bag,game.craftCost())),
       ...(p.talent==="artisan"?[actionButton("meal","准备口粮","木材 ×1，每日一次。",!p.bag.wood||s.mealDay===s.day)]:[])
     ])];
   }
   if(page==="notes"){
     const tip=fieldAdvice(),m=game.meeting();
-    const appointment=m?'<section class="appointment"><h3>'+escape(m.person.name)+' · '+price(m)+'</h3><p>'+escape(routeTip(m))+
-      ' 随身'+ITEMS[m.give]+' '+p.bag[m.give]+'/'+m.count+'。'+benefit(m.get)+'。</p></section>':"";
+    const appointment=m?'<section class="appointment"><h3>'+escape(m.person.name)+' · '+m.location+'</h3>'+
+      exchangeRow(m)+'<p>沿青线赴约 · 还剩 '+Math.ceil(rules.DUSK-s.elapsed)+' 秒</p></section>':"";
     return ["行路手记",appointment+"<section><h3>"+escape(tip.title)+"</h3><p>"+escape(tip.desc)+"</p></section>"+
       "<section><h3>电台通告</h3><p>东岗补给箱的位置已标在手绘地图上。其他幸存者也能取用，是否前往由你决定。</p></section>"+
       options([...(game.canListen()?[actionButton("radio","收听篝火夜话")]:[]),actionButton("plans","查看随身图纸"),actionButton("atlas","看手绘地图","",s.zone!=="island")])];
   }
   if(page==="plans"){
-    const hints={rod:"每根可下竿三次",axe:"砍树获得木材",ironaxe:"每次多砍 1 木材，带不下的留在脚边",knife:"趁尸体新鲜分解取肉",club:"占一个携带位，第一栏改用木棍",flask:"木制水壶可装两份水",pack:"容量提升到 9.5 kg、七类物资"};
+    const hints={rod:"耐久 3 次",axe:"伐木",ironaxe:"伐木 +1",knife:"分解取肉",club:"近战 · 占 1 格",flask:"装水 2 份",pack:"9.5 kg · 7 类"};
     return ["随身图纸",'<p>'+carrying()+'</p>'+options(Object.entries(rules.RECIPES).map(([id,cost])=>{
       const materials=Object.entries(cost).map(([k,v])=>ITEMS[k]+" "+p.bag[k]+"/"+v).join(" · ");
-      return actionButton("make-"+id,p.bag[id]?ITEMS[id]+" · 已有":"制作"+ITEMS[id],materials+"　"+hints[id],Boolean(p.bag[id])||!has(p.bag,cost));
+      return actionButton("make-"+id,ITEMS[id]+" · "+hints[id],p.bag[id]?"已携带":materials,Boolean(p.bag[id])||!has(p.bag,cost));
     }))];
   }
   if(page==="spring"){
-    return [game.near()?.name||"泉水",'<p>可在泉边喝水。每只水壶能带走两份，每份重 0.65 kg。</p>'+options([
-      actionButton("sip","就地喝水","水分 "+Math.round(p.thirst)+" / 100",p.thirst>=100),
+    return [game.near()?.name||"泉水",'<p>每壶 2 份 · 每份 0.65 kg</p>'+options([
+      actionButton("sip","喝水 · 水分 +45","水分 "+Math.round(p.thirst)+" / 100",p.thirst>=100),
       actionButton("fill","装一份水",p.bag.flask?"壶内 "+p.bag.water+" / "+2*p.bag.flask:"需要水壶",!game.canChange({water:1})),
       actionButton("close","离开泉边")
     ])];
@@ -4942,7 +5223,7 @@ function modalData(page) {
     const stock=page==="dispatch"?s.field.stock:game.near()?.stock||{};
     const available=Object.entries(stock).filter(([,n])=>n>0);
     return [page==="dispatch"?"东岗公共补给箱":"地上的物资",'<p>'+carrying()+'</p>'+
-      (available.length?options(available.map(([id,q])=>actionButton("take-"+id,"拿走一份"+ITEMS[id],"剩 "+q+" 份"+(page==="dispatch"&&!s.field.opened?" · 首次整理用时 50 秒":"")+" · 每份 "+rules.MASS[id]/1000+" kg"+(game.canChange({[id]:1})?"":" · 随身带不下"),!game.canChange({[id]:1})))):'<p>这里已经空了。</p>')];
+      (available.length?options(available.map(([id,q])=>actionButton("take-"+id,ITEMS[id]+" ×1","剩 "+q+" 份"+(page==="dispatch"&&!s.field.opened?" · 首取 50 秒":"")+" · 每份 "+rules.MASS[id]/1000+" kg"+(game.canChange({[id]:1})?"":" · 随身带不下"),!game.canChange({[id]:1})))):'<p>这里已经空了。</p>')];
   }
   if(page==="shelter"){
     return [game.near().name,"<p>棚屋附近可以找空地搭一堆自己的篝火。</p>"+options([actionButton("build","查看建造图纸")])];
@@ -4952,7 +5233,7 @@ function modalData(page) {
     const rows=Object.keys(ITEMS).map(key=>{
       const deposit=actionButton("in-"+key,"存入","",!p.bag[key]);
       const withdraw=actionButton("out-"+key,"取出","",!chest.stock[key]||!game.canChange({[key]:1}));
-      return '<section><div class="list-line"><b>'+ITEMS[key]+'</b><span>随身 '+p.bag[key]+' · 储物 '+chest.stock[key]+'</span></div><div class="storage-buttons">'+deposit+withdraw+'</div></section>';
+      return '<section><div class="list-line"><b class="inventory-item">'+icon(key)+ITEMS[key]+'</b><span>随身 '+p.bag[key]+' · 储物 '+chest.stock[key]+'</span></div><div class="storage-buttons">'+deposit+withdraw+'</div></section>';
     });
     return [chest.name,rows.join("")];
   }
@@ -4962,8 +5243,8 @@ function modalData(page) {
     const m=game.meeting();
     if(m?.person===person){
       const issue=game.exchangeIssue();
-      return [person.name+" · 如约见面","<p>“"+(issue?"别急，我等你到黄昏。":"你来啦！说好的"+ITEMS[m.get]+"，给你留着呢。")+"”</p><p>"+carrying()+"</p>"+options([
-        actionButton("deliver",price(m),issue||benefit(m.get),!!issue),
+      return [person.name+" · 如约见面",'<div class="handoff">'+face(person)+exchangeRow(m)+'</div>'+options([
+        actionButton("deliver","确认交换",issue||benefit(m.get),!!issue),
         actionButton("journal","整理随身物资","随身"+ITEMS[m.give]+" "+p.bag[m.give]+"/"+m.count),
         actionButton("close","稍后再来","黄昏前还剩 "+Math.ceil(rules.DUSK-s.elapsed)+" 秒。")
       ])];
@@ -4972,7 +5253,7 @@ function modalData(page) {
     const nearby=region?.nodes.find(n=>n.kind==="water"||n.kind==="food");
     const clue=nearby?"沿"+world.compass(nearby.x-person.x,nearby.y-person.y)+"边走能找到"+nearby.name+"。":"这段吊桥很长，过桥以后能找到歇脚处。";
     return [person.name+" · "+person.role,'<p>“'+escape(clue)+'”</p>'+options([
-      actionButton("travel-swap","交换一份口粮和净水",itemsText(game.tradeCost("supplies"))+"。对方随身有口粮 "+person.bag.food+"、净水 "+person.bag.water+"。",!has(p.bag,game.tradeCost("supplies"))||!person.bag.food||!person.bag.water),
+      actionButton("travel-swap","口粮 + 净水",itemsText(game.tradeCost("supplies"))+" · 余 "+Math.min(person.bag.food,person.bag.water)+" 组",!has(p.bag,game.tradeCost("supplies"))||!person.bag.food||!person.bag.water),
       actionButton("close","各自赶路")
     ])];
   }
@@ -4981,18 +5262,18 @@ function modalData(page) {
     const ready=tool&&has(p.bag,rules.RECIPES[tool])&&!p.bag[tool];
     const here=world.regionAt(p.x,p.y);
     const tip=here?.nodes.find(n=>n.kind==="water")||here?.nodes.find(n=>n.kind==="food");
-    const hint=tip?"<p>“谢啦。"+world.compass(tip.x-p.x,tip.y-p.y)+"边有"+tip.name+"，"+(tip.kind==="water"?"记得喝口水再走。":"那边的果子已经熟了。")+"”</p>":"";
+    const hint=tip?"<p>“谢啦！"+world.compass(tip.x-p.x,tip.y-p.y)+"边有"+tip.name+"。”</p>":"";
     return [s.npcs[id-1].name+" · 交易完成",hint+options([
-      ...(ready?[actionButton("make-"+tool,"现在制作"+ITEMS[tool],itemsText(rules.RECIPES[tool]))]:[]),
-      ...(get==="food"?[actionButton("close","收下口粮","点第三栏食用。")]:[
-        actionButton("plans","查看随身图纸",benefit(get)),actionButton("close","继续探索")])
+      ...(ready?[actionButton("make-"+tool,"制作"+ITEMS[tool],itemsText(rules.RECIPES[tool]))]:
+        get==="food"?[]:[actionButton("plans","查看图纸",benefit(get))]),
+      actionButton("close",get==="food"?"收下口粮":"继续探索",get==="food"?"点第三栏食用":"")
     ])];
   }
   if(page==="trade") {
     const stock=s.npcs[0].bag;
     return ["栖木商摊",'<p>栖木用自己的库存换材料。你也可以向他问一条今日钓池线索。</p>'+options([
-      actionButton("trade-supplies","换取口粮和净水",itemsText(game.tradeCost("supplies"))+"。库存 "+stock.food+" 份口粮、"+stock.water+" 份净水。",!has(p.bag,game.tradeCost("supplies"))||!stock.food||!stock.water),
-      actionButton("trade-wood","换取两份木材",itemsText(game.tradeCost("wood"))+"。库存 "+stock.wood+" 份木材。",!has(p.bag,game.tradeCost("wood"))||stock.wood<2),
+      actionButton("trade-supplies","换取口粮和净水",itemsText(game.tradeCost("supplies"))+" · 余 "+Math.min(stock.food,stock.water)+" 组",!has(p.bag,game.tradeCost("supplies"))||!stock.food||!stock.water),
+      actionButton("trade-wood","换取两份木材",itemsText(game.tradeCost("wood"))+" · 余 "+stock.wood+" 木材",!has(p.bag,game.tradeCost("wood"))||stock.wood<2),
       actionButton("clue","打听钓池线索","只对当前游戏日有效。")
     ])];
   }
@@ -5017,7 +5298,7 @@ function modalData(page) {
   if(page==="journal") {
     const history=s.recentFinds.map(entry=>'<div class="list-line"><span>第 '+entry.day+' 日 · '+escape(entry.pool)+'</span><b>'+escape(entry.text)+'</b></div>').join("");
     const talent=p.talent?'<p><b>'+TALENTS[p.talent].name+'</b> · '+TALENTS[p.talent].description+'</p>':'<p>完成补给站试炼后可选择天赋。</p>';
-    return ["物资与天赋",'<section><h3>'+carrying()+'</h3>'+Object.keys(ITEMS).filter(id=>p.bag[id]).map(id=>'<div class="list-line"><span>'+ITEMS[id]+' ×'+p.bag[id]+(id==="rod"?" · 耐久 "+p.rodUses+"/"+rules.ROD_LIFE:"")+'</span><button data-action="drop-'+id+'">'+(id==="water"?"倒掉":"放下")+'一份</button></div>').join("")+options([...(p.bag.lighter?[actionButton("salvage-flint","从打火机取出打火石","消耗打火机 ×1，得到打火石 ×1。")]:[]),actionButton("plans","打开图纸")])+
+    return ["物资与天赋",'<section><h3>'+carrying()+'</h3>'+Object.keys(ITEMS).filter(id=>p.bag[id]).map(id=>'<div class="list-line"><span class="inventory-item">'+icon(id)+ITEMS[id]+' ×'+p.bag[id]+(id==="rod"?" · 耐久 "+p.rodUses+"/"+rules.ROD_LIFE:"")+'</span><button data-action="drop-'+id+'">'+(id==="water"?"倒掉":"放下")+'一份</button></div>').join("")+options([...(p.bag.lighter?[actionButton("salvage-flint","从打火机取出打火石","打火机 ×1 → 火石 ×1")]:[]),actionButton("plans","打开图纸")])+
       '</section><section><h3>外套</h3>'+options([actionButton("wear-jacket","酒红短夹克","",p.outfit!=="coat"),actionButton("wear-coat","松青长风衣","",p.outfit==="coat")])+
       '</section><section><h3>垂钓记录</h3>'+(history||'<p>还没有垂钓记录。</p>')+
       '</section><section><h3>长期天赋</h3>'+talent+(s.trial.picks.length?options([actionButton("talent","领取待选天赋")]):"")+'</section>'];
@@ -5074,6 +5355,7 @@ function open(page) {
   $("preferences").hidden=page!=="menu";
   $("logbook").hidden=page!=="notes";
   $("modal-body").innerHTML=markup;
+  window.IslandIllustrations.paint($("modal-body"));
   dialogue.dataset.page=page;
   dialogue.scrollTop=0;
   $("close-dialog").hidden=page==="talent";
@@ -5279,7 +5561,7 @@ function showResult(){
   const inside=dialogue.open&&event&&modalReceiptId===event.id;
   const visible=!game.touch&&!game.inCombat()&&event&&event.zone===game.s.zone&&(inside||!dialogue.open&&!game.fieldAction&&!game.buildingSite&&age<(event.performed?2.6:4))&&!game.flash;
   const casting=event?.kind==="fish"&&!event.performed&&age<.9;
-  const signature=[event?.id,Boolean(visible),Boolean(inside),casting].join("/");
+  const signature=[event?.id,Boolean(visible),Boolean(inside),casting,mode].join("/");
   if(signature===resultSignature)return;
   resultSignature=signature;
   dialogBox.hidden=!(visible&&inside);sceneBox.hidden=!(visible&&!inside);
@@ -5289,6 +5571,13 @@ function showResult(){
   const detail=casting?"正在收线…":event.detail;
   const items=casting?[]:FieldPresentation.deltaList(event.changes);
   box.dataset.kind=event.kind;
+  if(inside&&mode==="received"&&event.kind==="trade"){
+    box.innerHTML='<div class="result-items handover">'+Object.entries(event.changes).map(([key,n])=>
+      '<span class="'+(n>0?"gain":"spent")+'">'+icon(key==="food"?"fish":key)+ITEMS[key]+' <b>'+(n>0?"+":"−")+Math.abs(n)+'</b></span>'
+    ).join(icon("send"))+'</div>';
+    window.IslandIllustrations.paint(box);
+    return;
+  }
   box.innerHTML='<strong>'+escape(title)+'</strong><small>'+escape(detail)+'</small>'+
     (items.length?'<div class="result-items">'+items.map(item=>'<span class="'+(item.gain?"gain":"spent")+'">'+escape(item.label)+' <b>'+item.value+'</b></span>').join("")+'</div>':"");
 }
