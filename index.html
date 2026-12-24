@@ -120,9 +120,10 @@ kbd{font:600 11px/1.35 system-ui,sans-serif;border-radius:4px;padding:1px 4px;ba
 .result-card small{margin-top:2px;color:#efdbb6}
 .result-items{display:flex;gap:6px;margin-top:4px}
 .result-items .gain{color:#c5eb9c}.result-items .spent{color:#ffab80}
-.energy-ring{position:absolute;width:24px;height:24px;border-radius:50%;transform:translate(12px,-2px);background:conic-gradient(var(--energy,#9ce167) var(--sweep,360deg),#30291d 0);border:2px solid #30261e;box-shadow:0 1px 3px #21191699;opacity:0;transition:opacity .2s}
+.energy-ring{position:absolute;width:24px;height:24px;border-radius:50%;transform:translate(-50%,-50%);background:conic-gradient(var(--energy,#9ce167) var(--sweep,360deg),#30291d 0);border:2px solid #30261e;box-shadow:0 1px 3px #21191699;opacity:0;transition:opacity .2s}
 .energy-ring:after{content:"";position:absolute;inset:4px;border-radius:50%;background:#2b2d21}
 .energy-ring.visible{opacity:1}.energy-ring.winded{--energy:#f7b761}
+.action-buttons #interact[hidden]{display:none}
 /* Journal pages and pausing menus */
 dialog{padding:0;width:min(94vw,496px);max-height:89dvh;border:1px solid #d8b577;color:var(--paper);border-radius:9px 17px;background:#322b21;box-shadow:var(--trim),0 14px 66px #140d0c85;scrollbar-width:thin;scrollbar-color:#8d7049 transparent;overscroll-behavior:contain}
 dialog::backdrop{background:#18120c87;backdrop-filter:blur(3px)}
@@ -476,6 +477,9 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
   .topics button{padding-inline:4px}
   .topics .open-hall{flex:1.8}
   .air-bottom button{flex-direction:column;min-width:25%}
+  .air-bottom>div{min-width:0}
+  .air-bottom small{flex-wrap:wrap}
+  .air-bottom small span{display:inline-flex;align-items:center;gap:2px}
   .hall-tabs [data-action=radio]{padding-inline:5px}
   .handoff .sender-art{width:24%;top:auto;height:80%}
 }
@@ -920,6 +924,11 @@ body:has(#dialog.camp[open]) .viewport>:not(#map){visibility:hidden}
 .goods button{flex:1;background:#ecf8ef11;padding:4px}
 #dialog.camp .goods button:disabled{background:#ffffff07;color:#afbeb8}
 .goods button>.line-art{width:20px;height:20px}
+.goods button.provision{flex:2}
+#dialog.camp .goods .provision small{display:block;font-size:11px;line-height:1.35}
+@media(max-width:390px){
+  .goods button.provision>.line-art{display:none}
+}
 .kit{padding:12px 0}
 .kit>.stock-art{width:58px;height:52px;object-fit:contain}
 .kit>div{flex:1}
@@ -1549,7 +1558,8 @@ function site(region,id,kind,name,dx,dy){
 }
 site("home","home","trailhead","云岬岔路",0,0);
 site("home","grove","wood","松石林",-370,-305);
-site("pine","notice","dispatch","东岗补给箱",-1310,570);
+// Beyond the pine crossroads, still in line with the bridge from home.
+site("pine","notice","dispatch","东岗补给箱",1615,-704);
 site("home","seep","water","石缝泉",-405,110);
 site("home","west","pool","云岬裂隙",-320,305);
 site("home","ridge","stone","风化石脊",525,-125);
@@ -1601,7 +1611,7 @@ for(const r of REGIONS){
   const woods=r.nodes.filter(n=>n.kind==="wood");
   const timber=r.id==="home"?nodes.find(n=>n.id==="grove"):woods[0]||r.nodes[0];
   const along=(n,f)=>[Math.round((n.x-r.x)*f),Math.round((n.y-r.y)*f)];
-  const [gravelX,gravelY]=along(gravel,.64);
+  const [gravelX,gravelY]=r.id==="home"?[756,-472]:along(gravel,.64);
   site(r.id,r.id+"-flint","flint","黑纹燧石滩",gravelX-16,gravelY-48);
   site(r.id,r.id+"-fuel","brushwood","干枯灌丛",...along(timber,.70));
   const second=r.nodes.find(n=>n.id===r.id+"-wild-12");
@@ -1698,7 +1708,7 @@ function sitePlan(site){
 }
 // A visible forecast. The same gust applies to every exposed fire at this instant.
 const GUST=414,WINDBREAK=150;
-function wind(day){return [12,42,24][(day-1)%3];}
+function wind(day){return day===1?48:[12,42,24][(day-1)%3];}
 function empty(){return Object.fromEntries(Object.keys(ITEMS).map(k=>[k,0]));}
 function loadout(bag,spear=false){
   const grams=Object.entries(MASS).reduce((sum,[k,m])=>sum+m*(bag[k]||0),spear?850:0);
@@ -1728,11 +1738,13 @@ function branchSites(seed){
       out.push({kind:"branch",id:r.id+"-branch-"+i,name:"风折落枝",x,y,region:r.id});
     }
   }
-  // Extra windfall follows the existing paths; keep seeded finds and old harvest IDs stable.
+  // Keep one visible teaching find on the southwest path. Follow three
+  // different longer trails for the others. IDs survive reloads and regrowth.
   const crossroads=world.byId.home;
-  for(const [i,id] of ["grove","west","orchard","ridge"].entries()){
+  const scatter=stream(seed^0x4bd91c);
+  for(const [i,id] of ["home-wild-9","west","home-wild-16","home-wild-10"].entries()){
     const [x,y]=world.nodeById[id].approach;
-    const f=.42;
+    const f=i===1?.42:.43+scatter()*.39;
     out.push({kind:"branch",id:"home-trail-branch-"+i,name:"风折落枝",region:"home",
       x:Math.round(crossroads.x+(x-crossroads.x)*f),y:Math.round(crossroads.y+(y-crossroads.y)*f)});
   }
@@ -1766,20 +1778,27 @@ function needs(player,seconds,moving){
     player.hp-=Math.max(0,seconds-before/rate)*damage;
   }
 }
-const DUSK=280,NIGHT=354,BURN=70;
-const WORK={branch:30,brushwood:54,flint:42,fish:64,dispatch:50,wood:36};
+const DUSK=280,NIGHT=354,BURN=70,STARTER=40;
+const WORK={branch:30,brushwood:54,flint:42,fish:64,dispatch:50,sort:24,wood:36,stone:24};
+// Only the part spent working in darkness runs at two thirds speed.
+function workTime(kind,time){
+  const cost=WORK[kind]||0,start=time%DAY;
+  const light=Math.max(0,NIGHT-start);
+  const slow=Math.min(Math.max(0,cost-light),(DAY-Math.max(start,NIGHT))*2/3);
+  return cost+slow/2;
+}
 function climate(p,elapsed,dt,heat){
   const night=elapsed>=NIGHT,dusk=elapsed>=DUSK;
   const target=heat?100:night?5:dusk?55:82;
-  const rate=heat?1.8:night?.62:.28;
+  const rate=heat?1.8:night?1.1:.28;
   const before=p.warmth;
   p.warmth+=Math.sign(target-before)*Math.min(Math.abs(target-before),rate*dt);
   if(night&&!heat){
     const coldTime=Math.max(0,dt-Math.max(0,before-30)/rate);
-    p.hp-=coldTime*.16;
+    p.hp-=coldTime*.24;
   }
 }
-const api={DUSK,NIGHT,BURN,WORK,climate,DAY,ROD_LIFE,CORPSE_LIFE,ITEMS,MASS,RECIPES,BUILDINGS,empty,loadout,issue,branchSites,start,needs,
+const api={DUSK,NIGHT,BURN,STARTER,WORK,workTime,climate,DAY,ROD_LIFE,CORPSE_LIFE,ITEMS,MASS,RECIPES,BUILDINGS,empty,loadout,issue,branchSites,start,needs,
   sitePlan,CABIN_KITS,GUST,WINDBREAK,wind};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.SurvivalRules=api;
 })(typeof window==="undefined"?globalThis:window);
@@ -2027,7 +2046,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=Market;else root.I
 
 const WIDTH = 1100;
 const HEIGHT = 690;
-const CAST_LIMIT = 2;
+const CAST_LIMIT = 3;
 const WALK_SPEED=205, SPRINT_SPEED=335;
 const ENERGY={max:100,sprintPerSecond:40,dodge:35,delay:.7,recovery:32};
 const INPUT_BUFFER=.12;
@@ -2119,7 +2138,7 @@ function initialState(seed) {
     version:SAVE_VERSION, seed:(seed>>>0)||197, initialSeed:seed>>>0, day:1, elapsed:0,
     zone:"island", player:{...INITIAL_POS, hp:100, hunger:89, thirst:93, facing:0.5, slot:1,
       bag:inventory(), rodUses:0, spear:false, talent:null, cooldown:0, attack:0, attackRange:0, aimAngle:0, dodge:0, energy:ENERGY.max, energyDelay:0, winded:false, queuedSlot:1},
-    field:rules.start(seed), npcs, casts:0, fished:0, harvests:0, traded:0, fought:false, hints:{}, gathered:{}, cacheDay:0, campLevel:0, mealDay:0, visited:{}, explored:{}, landmarks:{}, met:{},
+    field:rules.start(seed), npcs, casts:0, fished:0, harvests:0, traded:0, fought:false, hints:{}, gathered:{}, cacheDay:0, mealDay:0, visited:{}, explored:{}, landmarks:{}, met:{},
     trial:{attempts:0, cleared:false, relayOn:false, picks:[], claimed:false, rival:{x:733,y:294}, guard:{x:773,y:346,hp:80,cooldown:0,windup:0,down:false}},
     news:[],
     recentFinds:[],
@@ -2144,6 +2163,7 @@ class Game {
     this.s = saved || initialState(seed);
     this.p.warmth ??= 82;
     this.s.field.structures ??= [];
+    delete this.s.campLevel; // Old saves used a spear flag for camp development.
     this.s.field.nextStructure ??= 1;
     this.buildingSite=null;
     this.placement=null;
@@ -2306,6 +2326,17 @@ class Game {
     if(node.kind==="branch")return !(this.s.field.branches[node.id]>this.s.day);
     return !(this.s.field.forage[node.id]?.until>this.s.day);
   }
+  // The gesture and its compressed work time are a single claim. Neither
+  // reservation belongs in a save, since interrupted gestures never resume.
+  branchFree(node){
+    return node.id!==this.fieldAction?.node.id&&node.id!==this.pickingBranch&&this.present(node);
+  }
+  collectBranch(npc,node){
+    if(!this.branchFree(node))return;
+    npc.bag.wood++;npc.actions++;
+    this.s.field.branches[node.id]=this.s.day+3;
+    this.s.rankVersion++;
+  }
   loadout(){return rules.loadout(this.p.bag,this.p.spear);}
   canChange(changes,spear=this.p.spear){
     const bag={...this.p.bag};
@@ -2374,8 +2405,8 @@ class Game {
     if(!node)return false;
     const stock=kind==="dispatch"?f.stock:node.stock;
     if(!ITEMS[item]||!stock[item]||!this.fits({[item]:1}))return false;
-    if(kind==="dispatch"&&!f.opened){
-      if(!this.work("dispatch"))return false;
+    if(kind==="dispatch"){
+      if(!this.work(f.opened?"sort":"dispatch"))return false;
       f.opened=true;
       if(!stock[item])return this.deny("整理货箱时，这件物资已被取走。");
     }
@@ -2551,10 +2582,13 @@ class Game {
 
   fishReward(id) {
     const roll=this.random(), quality=this.poolGrade(id);
-    if(roll<.74-quality*.07)return {food:1};
-    if(roll>.80&&roll<=.84)return {cloth:1};
-    if(quality===2&&roll>.87)return {scrap:1};
-    return roll>.84?{wood:1}:{stone:1};
+    if(roll<.58-quality*.08)return {food:1};
+    if(roll<.67)return {wood:1};
+    if(roll<.76)return {stone:1};
+    if(roll<.81)return {cloth:1};
+    if(roll<.86)return {scrap:1};
+    if(roll<.94-quality*.02)return {lighter:1};
+    return {axe:1};
   }
 
   // A deliberate tap wins over a second, slightly closer object only while in reach.
@@ -2629,7 +2663,7 @@ class Game {
   }
 
   fishingIssue(){
-    if(this.s.casts>=CAST_LIMIT)return "今天已用完两次垂钓，明天再来。";
+    if(this.s.casts>=CAST_LIMIT)return "今天的三竿已用完，明天再来。";
     if(!this.p.bag.rod||!this.p.rodUses)return "还缺钓竿。用一份木材在「图纸」里制作粗钓竿。";
     return "";
   }
@@ -2670,12 +2704,14 @@ class Game {
     }
     if(node.kind==="branch"){
       if(!this.present(node))return false;
-      if(!this.work("branch",elapsed))return false;
-      if(!this.present(node))return this.deny("这处落枝已被附近的幸存者取走。");
+      this.pickingBranch=node.id;
+      try{
+        if(!this.work("branch",elapsed))return false;
+      }finally{this.pickingBranch=null;}
       this.p.bag.wood++;this.s.field.branches[node.id]=this.s.day+3;this.s.harvests++;
       return this.report("gather",node,"拾起一根落枝","可送到篝火工地，或在「图纸」里制作工具。",{wood:1});
     }
-    if(node.kind==="wood"&&!this.work("wood",elapsed))return false;
+    if((node.kind==="wood"||node.kind==="stone")&&!this.work(node.kind,elapsed))return false;
     const state=this.s.gathered[node.id]||{day:this.s.day,count:0};
     if (state.day!==this.s.day) { state.day=this.s.day; state.count=0; }
     const amount=this.carryYield(node),left=this.yieldCount(node)-amount;
@@ -2709,11 +2745,12 @@ class Game {
     const id=this.s.field.destination;
     if(this.s.zone!=="island"||!id)return null;
     if(id==="north")return world.nodeById.gate;
+    if(id==="east")return world.nodeById.notice;
     return this.s.field.structures.find(n=>n.id===id);
   }
 
-  routeTo(m){
-    const {x,y}=this.p,queue=[m.spot],toward=new Map([[m.spot,null]]);
+  routeTo(m,from=this.p){
+    const {x,y}=from,queue=[m.spot],toward=new Map([[m.spot,null]]);
     for(const r of queue)for(const next of r.neighbors){
       if(!toward.has(next)){toward.set(next,r);queue.push(next);}
     }
@@ -2730,7 +2767,7 @@ class Game {
     }
     if(!route.length)route.push(m.spot);
     if(m.place.kind){
-      if(route.length===1&&distance(this.p,m.spot)<68)route.shift();
+      if(route.length===1&&distance(from,m.spot)<68)route.shift();
       route.push(m.place);
     }
     return route;
@@ -2811,7 +2848,6 @@ class Game {
     changeBag(this.p.bag,this.craftCost(),-1);
     this.p.spear=true;
     this.p.slot=2;
-    this.s.campLevel=1;
     return this.report("craft",this.p,"木柄长矛已装备","已切换至快捷栏 2",Object.fromEntries(Object.entries(this.craftCost()).map(([id,q])=>[id,-q])));
   }
 
@@ -2872,7 +2908,7 @@ class Game {
     this.touch=null;this.pendingAction=null;
     const [label,duration]=action;
     const kind=n.kind==="pool"?"fish":"gather";
-    const cost=rules.WORK[kind==="fish"?"fish":n.kind]||0;
+    const cost=rules.workTime(kind==="fish"?"fish":n.kind,this.time);
     this.p.facing=Math.atan2(n.y-this.p.y,n.x-this.p.x);
     this.fieldAction={node:n,kind,label,duration,cost,time:this.worldClock,zone:this.s.zone,
       x:n.x,y:n.y,fromX:this.p.x,fromY:this.p.y};
@@ -3016,6 +3052,15 @@ class Game {
       this.s.field.structures.some(n=>["hearth","chest","cabin"].includes(n.kind));
   }
 
+  needsBuildingAxe(){
+    const b=this.p.bag,sites=this.s.field.structures;
+    if(b.axe||b.ironaxe)return false;
+    const pending=sites.filter(n=>n.project==="cabin");
+    if(!pending.length)return this.knowsBuilding("cabin")&&!sites.some(n=>n.kind==="cabin");
+    return pending.some(n=>rules.BUILDINGS.cabin.steps.slice(n.stage)
+      .reduce((sum,step)=>sum+step.cost.wood,0)>(n.delivered.wood||0)+b.wood);
+  }
+
   siteIssue(x,y,project=this.placement?.project){
     const point={x,y},region=world.regionAt(x,y);
     if(this.s.zone!=="island"||!Number.isFinite(x)||!Number.isFinite(y)||!region)return "请选岛上的空地。";
@@ -3098,7 +3143,7 @@ class Game {
     if(site.kind==="hearth"){site.primed=true;site.until=0;}
     else{site.stock=rules.empty();site.rodUses=0;}
     delete site.project;delete site.delivered;delete site.work;delete site.stage;
-    this.report("craft",site,site.name+"建好了",site.kind==="hearth"?"可以生火了 · 已解锁木屋和木箱":
+    this.report("craft",site,site.name+"建好了",site.kind==="hearth"?"引火 "+rules.STARTER+" 秒 · 另备 "+this.firePlan(site).extra+" 份柴过夜":
       site.kind==="cabin"?"关门就能过夜 · 屋内可储物、装陷阱":"靠近按 E 存取物资。");
   }
 
@@ -3115,9 +3160,10 @@ class Game {
 
   useProvisions(item){
     const home=this.near();
-    if(home?.kind!=="cabin"||!["food","water"].includes(item)||!home.stock[item])return false;
+    if(home?.kind!=="cabin"||!["food","water"].includes(item))return false;
     const drink=item==="water",key=drink?"thirst":"hunger";
     if(this.p[key]>=100)return this.deny(drink?"现在不渴。":"已经吃饱了。");
+    if(!home.stock[item])return this.use(drink?4:3);
     home.stock[item]--;
     this.p[key]=Math.min(100,this.p[key]+(drink?34:30));
     if(drink)this.s.field.drank=true;
@@ -3180,7 +3226,18 @@ class Game {
   sight(){
     if(this.s.elapsed<rules.DUSK)return world.SIGHT;
     const fog=clamp((this.s.elapsed-rules.DUSK)/(rules.NIGHT-rules.DUSK),0,1);
-    return world.SIGHT-fog*(this.localFire()?80:165);
+    return world.SIGHT-fog*(this.localFire()?80:195);
+  }
+
+  // Before lighting, plan to ignite at nightfall. A lit fire also burns
+  // through the remaining daylight. This is a target, not a sleep gate.
+  firePlan(fire){
+    const lit=fire?.until>this.time;
+    const start=lit?this.s.elapsed:Math.max(this.s.elapsed,rules.NIGHT);
+    const remaining=lit?fire.until-this.time:fire?.primed?rules.STARTER:0;
+    const extra=Math.max(0,Math.ceil((DAY-start+this.windLoss(fire)-remaining)/rules.BURN));
+    const held=this.p.bag.fuel+this.p.bag.wood;
+    return {extra,held,missing:Math.max(0,extra-held)};
   }
 
   fuelFire(id){
@@ -3189,8 +3246,8 @@ class Game {
     const burning=hearth.until>this.time;
     if(hearth.primed){
       if(id!=="ignite")return false;
-      hearth.primed=false;hearth.until=this.time+rules.BUILDINGS.hearth.cost.wood*rules.BURN;
-      return this.report("campfire",hearth,"篝火点燃","搭建时铺好的三份木材开始燃烧。");
+      hearth.primed=false;hearth.until=this.time+rules.STARTER;
+      return this.report("campfire",hearth,"引火柴已点燃","可燃 "+rules.STARTER+" 秒。添木材或干柴才能久烧。");
     }
     if(!["fuel","wood"].includes(id)||!this.p.bag[id])return this.deny("需要一束干柴或一份木材。");
     this.p.bag[id]--;hearth.until=Math.max(this.time,hearth.until)+rules.BURN;
@@ -3198,11 +3255,11 @@ class Game {
   }
 
   work(kind,elapsed=0){
-    return this.advanceTime(Math.max(0,rules.WORK[kind]-elapsed));
+    return this.advanceTime(Math.max(0,rules.workTime(kind,this.time-elapsed)-elapsed));
   }
 
   // Advance deliberate work and rest through the same needs, cold, fuel and day boundaries as walking.
-  advanceTime(seconds){
+  advanceTime(seconds,{rescue=false}={}){
     this.pendingAction=null;
     let left=seconds;
     while(left>.000001){
@@ -3210,17 +3267,20 @@ class Game {
       const boundary=t<rules.DUSK?rules.DUSK:t<rules.NIGHT?rules.NIGHT:t<rules.GUST?rules.GUST:DAY;
       const dt=Math.min(left,boundary-t,fire?fire.until-this.time:Infinity,.5);
       rules.needs(this.p,dt,false);
-      if(s.zone==="island")rules.climate(this.p,t,dt,!!fire||this.indoors);
+      if(!rescue&&s.zone==="island")rules.climate(this.p,t,dt,!!fire||this.indoors);
       this.recoverEnergy(dt);
-      this.advanceCombat(dt);
+      if(!rescue)this.advanceCombat(dt);
       this.worldClock+=dt;
       const beforeHit=this.p.hp;
       this.updateScene(dt,t+dt);
-      if(!this.indoors)this.wave(this.enemy(),dt);
+      if(!rescue&&!this.indoors)this.wave(this.enemy(),dt);
       this.nightWind(t,t+dt);
       const interrupted=this.p.hp<beforeHit;
       s.elapsed+=dt;left-=dt;
       if(s.elapsed>=DAY-.000001)this.dawn();
+      // A rescue still advances hunger, appointments, fuel and day boundaries.
+      // Resolve the player's recovery only once, on arrival.
+      if(rescue)continue;
       if(this.p.hp<=0){this.defeat();return false;}
       if(interrupted)return this.deny("受到袭击，动作中断。先脱离危险。");
     }
@@ -3327,7 +3387,7 @@ class Game {
     s.gathered={}; s.hints={};
 
     this.log("电台","日结完成。幸存者带着前一日的装备与库存继续行动。");
-    return this.report("dawn",p,"第 "+s.day+" 日 · 天亮了","钓次恢复到 2 / 2，时间与幸存者的行动继续推进");
+    return this.report("dawn",p,"第 "+s.day+" 日 · 天亮了","钓次恢复到 "+CAST_LIMIT+" / "+CAST_LIMIT+"，时间与幸存者的行动继续推进");
   }
 
   enterTrial() {
@@ -3391,23 +3451,47 @@ class Game {
     return rival.relation<0||rival.down?rival:null;
   }
 
+  lastCamp(){
+    return this.s.field.structures.find(n=>n.id===this.s.field.lastRest);
+  }
+
+  rescueDuration(from=this.s.zone==="trial"?world.nodeById.gate:this.p){
+    const dest=this.lastCamp()||INITIAL_POS,spot=world.regionAt(dest.x,dest.y);
+    if(!spot||world.regionAt(from.x,from.y)===spot)return 0;
+    // Use the bridge route from the overworld entrance, never the interior coordinates.
+    const road=this.routeTo({spot,place:dest},from);
+    if(road.at(-1)!==dest)road.push(dest);
+    const length=road.reduce((sum,n,i)=>sum+distance(i?road[i-1]:from,n),0);
+    return Math.ceil(length/WALK_SPEED);
+  }
+
   defeat() {
     const wasTrial=this.s.zone==="trial";
-    if (this.p.bag.food>0) this.p.bag.food--;
+    const lost=this.p.bag.food>0,seconds=this.rescueDuration();
+    if(lost)this.p.bag.food--;
     const cause=this.p.hunger<=0?"饥饿":this.p.thirst<=0?"缺水":this.p.warmth<30?"受寒":wasTrial?"机关攻击":"受伤";
+    this.fieldAction=null;
+    this.pickingBranch=null;
+    this.receipt=null;
+    if(wasTrial)this.s.trial.guard.windup=0;
+    if(seconds)this.advanceTime(seconds,{rescue:true});
     this.p.hp=63;this.p.warmth=Math.max(55,this.p.warmth);
     this.p.energy=ENERGY.max;this.p.energyDelay=0;this.p.winded=false;
     this.p.hunger=Math.max(28,this.p.hunger);
     this.p.thirst=Math.max(28,this.p.thirst);
     this.s.npcs[3].windup=0;
-    const last=this.s.field.structures.find(n=>n.id===this.s.field.lastRest);
+    const last=this.lastCamp();
     const dest=last||INITIAL_POS;
     this.place("island",dest.x,dest.y);
-    return this.tell("你因"+cause+"倒下，在"+(last?.kind==="cabin"?"上次休息的木屋":last?"上次休息的篝火旁":"云岬岔路")+"醒来，损失至多一份随身口粮。");
+    return this.tell("因"+cause+"倒下 · 在"+(last?.kind==="cabin"?"木屋":last?"篝火旁":"云岬岔路")+"醒来"+
+      (seconds?" · 救援耗时 "+seconds+" 秒":"")+(lost?" · 口粮 −1":""));
   }
 
   inCombat(){
     return this.p.attack>0||this.p.dodge>0||this.aimPreview!=null||!!this.threat()||
+      // Don't flash the gather button between two point-blank boar attacks.
+      (this.s.zone==="island"&&this.s.field.beasts.some(b=>b.type==="boar"&&!b.down&&
+        b.cooldown>0&&distance(b,this.p)<=MELEE.fist.reach&&this.canSee(b)))||
       this.effects.some(e=>e.zone===this.s.zone&&(e.kind==="hit"||e.kind==="swing")&&this.worldClock-e.time<.78);
   }
 
@@ -3593,7 +3677,7 @@ class Game {
           if(trip.returning)delete n.twigTrip;
           else{
             trip.returning=true;
-            if(this.present(branch)){n.bag.wood++;n.actions++;this.s.field.branches[branch.id]=this.s.day+3;}
+            this.collectBranch(n,branch);
           }
         }else{n.x+=dx/d*step;n.y+=dy/d*step;}
         continue;
@@ -3621,8 +3705,8 @@ class Game {
         n.status="赶路";
       }
       if(!plan&&n.bag.wood===0&&i!==ANGLER&&n.actions<3&&Math.floor(this.s.elapsed+dt)!==Math.floor(this.s.elapsed)){
-        const branch=this.branchSites.find(b=>this.present(b)&&distance(n,b)<48);
-        if(branch){n.bag.wood++;n.actions++;this.s.field.branches[branch.id]=this.s.day+3;}
+        const branch=this.branchSites.find(b=>this.branchFree(b)&&distance(n,b)<48);
+        if(branch)this.collectBranch(n,branch);
       }
       if(n.pause>0){n.pause-=dt;continue;}
       const dest=route[n.leg],dx=dest.x-n.x,dy=dest.y-n.y,d=Math.hypot(dx,dy);
@@ -3633,7 +3717,7 @@ class Game {
         }
         if(!dest.kind&&!n.bag.wood&&!n.bag.rod&&n.actions<3){
           const region=world.REGIONS.find(r=>r.x===dest.x&&r.y===dest.y);
-          const branch=region&&this.branchSites.find(b=>b.region===region.id&&this.present(b));
+          const branch=region&&this.branchSites.find(b=>b.region===region.id&&this.branchFree(b));
           if(branch)n.twigTrip={id:branch.id,origin:{x:dest.x,y:dest.y},returning:false};
         }
         if(dest.kind){
@@ -3757,9 +3841,27 @@ class Game {
   }
 
   standings() {
-    const score=(bag,gear,level)=>bag.wood+bag.stone+2*(bag.food+bag.water)+4*bag.scrap+2*bag.coins+gear*6+level*4;
+    const value=({wood=0,stone=0,food=0,water=0,scrap=0,coins=0})=>wood+stone+2*(food+water)+4*scrap+2*coins;
+    const score=(bag,gear,level)=>value(bag)+gear*6+level*4;
     const entries=this.s.npcs.map(n=>({id:n.id,name:n.name,role:n.role,score:score(n.bag,n.gear,n.level),you:false}));
-    entries.push({name:"漂流者",role:"你",score:score(this.p.bag,this.p.spear?2:1,this.s.campLevel+1),you:true});
+    // Deposits and delivered materials retain their value. Count the work
+    // only when a stage or kit is complete, deriving it from real structures.
+    let development=score(this.p.bag,this.p.spear?2:1,1);
+    for(const n of this.s.field.structures){
+      if(n.kind==="site"){
+        development+=value(n.delivered);
+        for(const step of rules.BUILDINGS[n.project].steps?.slice(0,n.stage)||[])
+          development+=value(step.cost)+4;
+        continue;
+      }
+      const plan=rules.BUILDINGS[n.kind];
+      if(!plan)continue;
+      development+=value(plan.cost)+4*(plan.steps?.length||1);
+      if(n.stock)development+=value(n.stock);
+      if(n.kind==="cabin")for(const [id,kit] of Object.entries(rules.CABIN_KITS))
+        if(n[id])development+=value(kit.cost)+4;
+    }
+    entries.push({name:"漂流者",role:"你",score:development,you:true});
     return entries.sort((a,b)=>b.score-a.score||Number(b.you)-Number(a.you)||a.name.localeCompare(b.name,"zh"));
   }
 }
@@ -3805,6 +3907,7 @@ function prompt(game,node){
   if(node.project==="cabin")return "木屋 · "+gameRules.sitePlan(node).name;
   if(node===game.buildingSite)return "施工 "+Math.floor(node.work)+" / "+window.SkyIsland.rules.BUILDINGS[node.project].work;
   if(node.kind==="hearth")return node.primed?"点燃篝火":node.until>game.time?"照看篝火":"余烬 · 重新生火";
+  if(node.kind==="pool"&&game.s.casts>=CAST_LIMIT)return "今日钓次已用尽";
   if(node.kind==="pool"&&!game.p.bag.rod)return "先用落枝制作钓竿";
   if(node.kind==="wood"&&!game.p.bag.axe&&!game.p.bag.ironaxe)return "砍树需要石斧";
   if(node.kind==="corpse"){
@@ -3812,9 +3915,12 @@ function prompt(game,node){
     if(game.harvestIssue(node))return "腾出背包再分解";
   }
   if(node.kind==="food"&&game.s.day===1)return "果实未熟";
-  if(node.kind==="pool"&&game.s.casts>=CAST_LIMIT)return "今日钓次已用尽";
   if((game.s.gathered[node.id]?.count||0)>=2)return "已采完 · 明日恢复";
-  if(node.kind==="wood")return "伐木 ×"+game.yieldCount(node)+" · "+gameRules.WORK.wood+"秒";
+  const cost=gameRules.workTime(node.kind==="pool"?"fish":node.kind,game.time);
+  if(cost&&node.kind!=="dispatch"){
+    const verb=node.kind==="wood"?"伐木 ×"+game.yieldCount(node):verbs[node.kind].split(" · ")[0];
+    return verb+" · "+Math.ceil(cost)+"秒";
+  }
   if(node.kind==="cache"&&game.s.npcs[3].relation<0&&!game.s.npcs[3].down&&Math.hypot(node.x-game.s.npcs[3].x,node.y-game.s.npcs[3].y)<115)return "物资有人看守";
   return verbs[node.kind]||"交互";
 }
@@ -7228,7 +7334,10 @@ function createRenderer(canvas,study=null) {
       const beast=kind==="wildlife",small=beast&&a.type==="hare";
       nearby.push({x:a.x,y:a.y,rx:small?22:beast?32:25,ry:small?25:beast?24:31,amount:.95*clamp01((155-d)/28)});
     }
-    const depth=([actor,kind])=>actor.y+(kind==="flame"?12:0);
+    // Fishing and trading can put two people on precisely the same approach.
+    // Keep the survivor readable without moving a pickup or combat target.
+    const sharedSpot=(actor,kind)=>kind==="npc"&&Math.abs(actor.x-p.x)<18&&Math.abs(actor.y-p.y)<28;
+    const depth=([actor,kind])=>sharedSpot(actor,kind)?Math.min(actor.y,p.y-1):actor.y+(kind==="flame"?12:0);
     const scene=[...scenery,...actors,...flames.map(f=>[f,"flame"])].sort((a,b)=>depth(a)-depth(b));
     for(const [actor,kind,color,heading] of scene) {
       if(kind==="cabin"){root.CabinArt.draw(ctx,actor,p,dusk,fx.smooth?t:0,inspection?.node===actor);continue;}
@@ -7290,8 +7399,11 @@ function createRenderer(canvas,study=null) {
         }
         continue;
       }
+      const overlap=sharedSpot(actor,kind);
+      if(overlap){ctx.save();ctx.globalAlpha*=.38;}
       if(bank)bank.figure(ctx,actor,flames,dusk,g=>character(g,actor,kind,color,facing,walk,game),false,impact,t);
       else character(ctx,actor,kind,color,facing,walk,game);
+      if(overlap)ctx.restore();
       if(kind==="hostile"&&!actor.down)bar(ctx,actor.x,actor.y-(actor===s.trial.guard?24:52),actor.hp,trial?80:60,"#ffae87");
     }
     if(!painted)shadeHorizon(ctx,p,view);
@@ -7310,6 +7422,7 @@ function createRenderer(canvas,study=null) {
     }
     const guest=game.meeting()?.person;
     if(!inspection)for(const [actor,kind,, ,name] of actors) {
+      if(kind==="npc"&&(combat||trial&&Math.hypot(actor.x-s.trial.guard.x,actor.y-s.trial.guard.y)<90&&!s.trial.guard.down))continue;
       if(!actor.down&&(guest===actor||kind==="npc"&&game.meeting(actor.id))){
         fx.words(ctx,"◆ "+name+" · 赴约",actor.x,actor.y-72,"#91ffda",14);continue;
       }
@@ -7324,7 +7437,7 @@ function createRenderer(canvas,study=null) {
       const hostile=kind==="hostile";
       let activity=hostile?(actor.windup>0?"即将出招":Math.hypot(actor.x-p.x,actor.y-p.y)<185?"追击":"戒备"):
         actor.id===1?"摆摊":actor.id===4?"看守物资":actor.pause>0?(actor.activity||"歇脚"):"赶路";
-      const tagY=actor.y-(actor===s.trial.guard?37:64);
+      const tagY=Math.min(actor.y-(actor===s.trial.guard?37:64),Math.abs(actor.x-p.x)<60?p.y-67:Infinity);
       fx.words(ctx,name+" · "+activity,actor.x,tagY,hostile?"#ffc49f":"#f6efce",painted?10:12);
     }
     const occupied=[{x0:p.x-16,x1:p.x+16,y0:p.y-54,y1:p.y+8}];
@@ -7562,8 +7675,13 @@ function site(g){
 }
 function cabin(g,restButton){
   const n=g.near(),s=n.stock,night=g.s.elapsed>=rules.NIGHT;
-  const food=action("house-eat","吃口粮 ×"+s.food,glyph("food"),!s.food||g.p.hunger>=100);
-  const water=action("house-drink","喝水 ×"+s.water,glyph("water"),!s.water||g.p.thirst>=100);
+  const provision=(key,id,label,full)=>{
+    const count=s[id],bag=g.p.bag[id];
+    const sources='<small>屋内 '+count+' · 随身 '+bag+'</small>';
+    return action(key,'<span>'+label+sources+'</span>',glyph(id),full||!(count+bag),"provision");
+  };
+  const food=provision("house-eat","food","吃口粮",g.p.hunger>=100);
+  const water=provision("house-drink","water","喝水",g.p.thirst>=100);
   const kits=Object.entries(rules.CABIN_KITS).map(([id,kit])=>{
     const locked=id==="dew"&&!g.dewPlan(),full=s[kit.yield]>=2;
     const hint=locked?"北望断层 · 修台并击败巡守机关":n[id]?(full?"库存已满":"清晨自动收取"):costs(kit.cost,g.p.bag);
@@ -7575,17 +7693,17 @@ function cabin(g,restButton){
   return ["木屋",'<div class="goods">'+food+water+action("storage","储物",glyph("chest"))+'</div>'+
     '<div class="camp-kicker">营地设施</div><div class="kits">'+kits+'</div>'+
     '<div class="bedtime">'+restButton(n,!night)+call+'</div>'+
-    '<div class="camp-foot">免柴过夜。食水充足，睡满 70 秒到天亮可回 14 点生命。</div>'];
+    '<div class="camp-foot">先用屋内存粮和水。食水充足，睡满 70 秒到天亮可回 14 血。</div>'];
 }
 function hearth(g,restButton,forecast){
   const {s,p}=g,fire=g.near(),lit=fire.until>g.time,night=s.elapsed>=rules.NIGHT;
   const fuel=lit?Math.ceil(fire.until-g.time):0,left=Math.ceil((night?rules.DAY:rules.NIGHT)-s.elapsed);
   const time=(night?"距天亮 ":"距入夜 ")+left+" 秒";
   const status=lit?"余火 "+fuel+" 秒":fire.primed?"点火就绪":"火已熄灭";
-  const extra=night&&lit?Math.ceil((rules.DAY-s.elapsed+g.windLoss(fire)-(fire.until-g.time))/rules.BURN):0;
-  const wind=extra>0?"还差 "+extra+" 份柴才能睡到天亮":s.day===1&&!g.sheltered(fire)?
-    "明晚强风会损失 "+rules.wind(2)+" 秒余火，靠墙可避风。":"";
-  const supply=fire.primed?action("burn-ignite","点燃篝火　·　"+rules.BUILDINGS.hearth.cost.wood*rules.BURN+" 秒",icon("fire")):
+  const {extra,held,missing}=g.firePlan(fire);
+  const wind=extra?(night||lit?"到天亮":"入夜再点")+"需添 "+extra+" 份柴 · 随身 "+held+
+    (missing?" · 还缺 "+missing:""):"火力够到天亮";
+  const supply=fire.primed?action("burn-ignite","点引火柴　·　"+rules.STARTER+" 秒",icon("fire")):
     ["fuel","wood"].map(id=>action("burn-"+id,(lit?"添":"点燃")+ITEMS[id]+" ×"+p.bag[id],glyph(id),!p.bag[id])).join("");
   const links=g.canListen()?action("radio","听夜话",glyph("signal"))+action("market","交易大厅",glyph("market")):"";
   const craft=action("craft",'<div><b>'+(p.spear?"长矛已备好":"制作木柄长矛")+'</b><small>'+itemsText(g.craftCost())+'</small></div>',
@@ -7778,13 +7896,13 @@ function create({get,open,save,escape}){
     const say=(id,text)=>lines.push({id,text,day:s.day});
     if(topic==="catch"){
       const finds=s.recentFinds.filter(x=>x.day===s.day);
-      const unlucky=finds.length===2&&finds.every(x=>x.text.includes("碎石"));
-      say(-1,unlucky?"两竿都捞上来石头……你们呢？":finds.length?"我今天钓到 "+finds.map(x=>x.text).join("、")+"。":"今天还没下竿，你们呢？");
+      const unlucky=finds.length>=2&&finds.every(x=>x.text.includes("碎石"));
+      say(-1,unlucky?"钓了 "+finds.length+" 竿，都是石头……你们呢？":finds.length?"我今天钓到 "+finds.map(x=>x.text).join("、")+"。":"今天还没下竿，你们呢？");
       const c=s.npcs.find(n=>n.catchDay===s.day);
       const buyer=unlucky&&g.offers().find(o=>o.give==="stone"&&o.count<=2&&o.get==="scrap");
       if(buyer)say(buyer.id,"石头我收！来"+world.byId[buyer.region].name+"，给你换云铁。");
       else if(c)say(c.id,"我在"+c.catches[0].pool+"钓到了"+ITEMS[c.catches[0].item]+"。");
-      else say(2,"我也刚到岸边。明天还有两次机会。");
+      else say(2,"我也刚到岸边。明天还有三次机会。");
     }else if(topic==="price"){
       say(-1,"手上的东西能换什么？");
       const lots=g.offers().filter(o=>g.p.bag[o.give]>=o.count).sort((a,b)=>distanceTo(a)-distanceTo(b));
@@ -7817,8 +7935,8 @@ function create({get,open,save,escape}){
     const label=n?(forecast.fatal?"仍要睡下":forecast.dawn?"睡到天亮":"睡到火灭"):"等到入夜";
     const nightHint=forecast.fatal?status:indoors?
       ("免柴 · "+(forecast.heal?"生命 +"+Math.round(forecast.heal):status)):
-      (g.windLoss(fire)?"风耗 "+g.windLoss(fire)+" 秒 · ":"")+status;
-    return [indoors?"屋内夜话":"篝火夜话",'<div class="airing"><i class="meter" aria-hidden="true"></i>'+icon("signal")+'第 '+s.day+' 夜　明早 2 竿 · '+(g.p.rodUses?"耐久 "+g.p.rodUses:"缺竿")+'</div>'+
+      (g.windLoss(fire)?"<span>风耗 "+g.windLoss(fire)+" 秒</span> ":"")+"<span>"+status+"</span>";
+    return [indoors?"屋内夜话":"篝火夜话",'<div class="airing"><i class="meter" aria-hidden="true"></i>'+icon("signal")+'第 '+s.day+' 夜　明早 '+root.SkyIsland.CAST_LIMIT+' 竿 · '+(g.p.rodUses?"耐久 "+g.p.rodUses:"缺竿")+'</div>'+
       '<div id="radio-feed" tabindex="0">'+conversation()+'</div>'+
       '<div class="topics">'+act("ask-catch","晒钓获")+act("ask-price","问行情")+act("ask-road","打听路况")+
       '<button class="open-hall" data-action="market">'+icon("market")+'交易大厅</button></div>'+
@@ -7941,7 +8059,7 @@ function load() {
 }
 function freshGame(){
   if(!artStudy)return new Game();
-  const study=new Game(radioStudy?22:197),grove=world.nodeById.grove;
+  const study=new Game(radioStudy?142:197),grove=world.nodeById.grove;
   if(cabinStudy){
     // Disposable construction trial. No inventory or quest flags leak into a normal save.
     const {s,p}=study,x=world.byId.home.x-238,y=world.byId.home.y+14;
@@ -7976,7 +8094,7 @@ function freshGame(){
     return study;
   }
   if(radioStudy){
-    // A disposable unlucky first night. Roll both casts with normal pond rules.
+    // A disposable unlucky first night. Seed 142 yields two stones under the current cloud-rift table.
     study.p.bag.wood=1;study.make("rod");
     study.advanceTime(170);
     study.place("island",...world.nodeById.west.approach);
@@ -8172,7 +8290,7 @@ function drawWorkStatus(){
   const plan=site&&rules.sitePlan(site);
   const progress=task?(game.worldClock-task.time)/task.duration:site.work/plan.work;
   const verb=task?.kind==="fish"?(progress<.4/1.12?"抛竿":progress<.70/1.12?"线绷紧了…":"收线"):task?.label;
-  const text=task?verb+(task.cost?" · 耗时 "+task.cost+" 秒":""):
+  const text=task?verb+(task.cost?" · 耗时 "+Math.ceil(task.cost)+" 秒":""):
     (site.project==="cabin"?"":"搭建")+plan.name+" · 还需 "+Math.ceil(plan.work-site.work)+" 秒";
   if(workStatus.firstElementChild.textContent!==text)workStatus.firstElementChild.textContent=text;
   workStatus.lastElementChild.value=progress;
@@ -8197,6 +8315,7 @@ function drawStrike(){
   slot?.classList.toggle("striking",!!action);
 }
 
+let energySide=1;
 function drawEnergyRing(){
   const p=game.p,visible=p.energy<100;
   energyRing.classList.toggle("visible",visible);
@@ -8206,9 +8325,23 @@ function drawEnergyRing(){
     energyRing.setAttribute("aria-valuenow",String(amount));
     energyRing.style.setProperty("--sweep",(amount*3.6)+"deg");
   }
-  const c=window.SkyIslandRenderer.cameraFor(game,map);
-  energyRing.style.left=((p.x-c.x)*c.z/map.width*100)+"%";
-  energyRing.style.top=((p.y-c.y)*c.z/map.height*100)+"%";
+  if(!visible){energySide=1;return;}
+  const c=window.SkyIslandRenderer.cameraFor(game,map),scale=c.z*map.clientWidth/map.width;
+  const x=(p.x-c.x)*scale,y=(p.y-c.y)*scale,dx=Math.max(35,34*scale),dy=Math.max(34,40*scale);
+  // Keep the meter at shoulder height, switching sides only on an actual overlap.
+  const enemy=game.enemy(),wild=game.s.zone==="island"?game.s.field.beasts:[];
+  const blocked=side=>{
+    const covers=a=>a&&!a.down&&Math.abs((a.x-p.x)*scale-side*dx)<24*scale+15&&
+      Math.abs((a.y-p.y-(a.type?17:28))*scale+dy)<30*scale+15&&game.canSee(a);
+    return covers(enemy)||wild.some(covers);
+  };
+  let above=false;
+  if(blocked(energySide)){
+    if(blocked(-energySide))above=true;
+    else energySide*=-1;
+  }
+  energyRing.style.left=(x+(above?0:energySide*dx))+"px";
+  energyRing.style.top=Math.max(15,y-(above?dy*2:dy))+"px";
 }
 
 function escape(value) {
@@ -8254,7 +8387,9 @@ function campButton(fire,wait){
     return actionButton(key,title,"夜间需有火",true);
   const a=game.campForecast(fire,wait);
   if(a.fatal)return actionButton(key,title,wait?"等候中会倒下 · 先补给":"睡梦中会倒下 · 先补给",false,true);
-  const end=wait?"入夜时":a.dawn?"睡到天亮":"火灭会醒";
+  const left=rules.DAY-game.s.elapsed;
+  const end=wait?"入夜时":!a.dawn?"火灭早醒 "+Math.ceil(left-game.campDuration(fire,false))+" 秒":
+    left<70?"睡到天亮 · 不足 70 秒":"睡到天亮";
   return actionButton(key,title,end+" · 饱腹 "+a.hunger+" · 水分 "+a.thirst+
     (a.damage?" · 生命 −"+a.damage:a.heal?" · 生命 +"+Math.round(a.heal):""),false,a.damage>0);
 }
@@ -8290,7 +8425,8 @@ function homeNotes(){
     game.dewPlan()?"已掌握集露器":"北望断层 · 修台并击败巡守机关"));
   return '<section><h3>'+forecast+'</h3><p>明夜风耗 '+rules.wind(s.day+1)+' 秒余火。'+
     (home?"":"东岗有首批物资。搭好篝火就能开始盖屋。")+'</p>'+cabinCard(home)+
-    '<p>陷阱每天收一份口粮。旧补给站有集露器图纸，装上每天能接两份净水。</p>'+
+    '<p>'+(home?.snare?"绳套每天收一份口粮。":"屋旁可装绳套，每天收一份口粮。")+
+    (home?.dew?"集露器每天接两份净水。":game.dewPlan()?"回屋用一份木材和一块云铁安装集露器。":"旧补给站有集露器图纸，装上每天能接两份净水。")+'</p>'+
     (s.zone==="island"?options(buttons):"")+'</section>';
 }
 function cabinCard(site){
@@ -8303,8 +8439,13 @@ function cabinCard(site){
 }
 
 function benefit(item){
+  if(["wood","stone"].includes(item)&&game.needsBuildingAxe())return "石斧 · 木材 1、碎石 2";
   return {cloth:"挎包 · 容量 9.5 kg",scrap:"包铁斧 · 伐木 +1",
     wood:"可做钓竿",stone:"可做石斧、石刀",food:"每份饱腹 +30",water:"每份水分 +34",flint:"建篝火",fuel:"火势 +70 秒"}[item];
+}
+function tradeTool(item){
+  if((item==="wood"||item==="stone")&&game.needsBuildingAxe())return "axe";
+  return {cloth:"pack",scrap:"ironaxe",wood:"rod",stone:"knife"}[item];
 }
 function exchangeRow(m){
   const item=(key,n)=>{
@@ -8346,7 +8487,9 @@ function modalData(page) {
       fishing?actionButton("guide-fire","先备篝火","木材 "+p.bag.wood+"/"+camp.wood+" · 火石 "+p.bag.flint+"/"+camp.flint):
         actionButton("guide-pool","去云隙下竿",p.bag.rod?"在云隙试一竿":"一根落枝能做钓竿")
     ]):"";
-    return ["行路手记",appointment+"<section><h3>"+escape(tip.title)+"</h3><p>"+escape(tip.desc)+"</p></section>"+guide+
+    const east=s.day===1&&s.zone==="island"?options([actionButton("track-east",s.field.destination==="east"?"取消标记":"标记东岗补给箱",
+      "东北过桥 · 往返含首取约 2 分钟")])+"<p>西南云隙能钓到鱼、石斧或打火机。篝火用 3 木 1 火石，另留 2 份柴过夜。夜里采集更慢。</p>":"";
+    return ["行路手记",appointment+"<section><h3>"+escape(tip.title)+"</h3><p>"+escape(tip.desc)+"</p></section>"+guide+east+
       homeNotes()+
       options([...(game.canListen()?[actionButton("radio","收听篝火夜话")]:[]),actionButton("hall-mine","我的交易 · "+(s.radio.plans.length+s.radio.requests.length),"",s.zone!=="island"),actionButton("plans","查看随身图纸"),actionButton("atlas","看手绘地图","",s.zone!=="island")])];
   }
@@ -8375,7 +8518,7 @@ function modalData(page) {
     return [box?"东岗公共补给箱":"地上的物资",'<p>'+carrying()+'</p>'+
       (rows.length?options(rows.map(({key,item,count,uses})=>{
         const blocked=!game.canChange({[item]:1});
-        const detail="剩 "+count+" 份"+(box&&!s.field.opened?" · 首取 50 秒":"")+
+        const detail="剩 "+count+" 份"+(box?" · "+(s.field.opened?"再取 ":"首取 ")+Math.ceil(rules.workTime(s.field.opened?"sort":"dispatch",game.time))+" 秒":"")+
           (uses!=null?" · 耐久 "+uses+"/"+rules.ROD_LIFE:"")+" · 每份 "+rules.MASS[item]/1000+" kg";
         return actionButton("take-"+key,ITEMS[item]+" ×1",detail+(blocked?" · 随身带不下":""),blocked);
       })):'<p>这里已经空了。</p>')];
@@ -8405,7 +8548,7 @@ function modalData(page) {
     ])];
   }
   if(page==="received"){
-    const {get,id}=s.radio.last,tool={cloth:"pack",scrap:"ironaxe",wood:"rod",stone:"knife"}[get];
+    const {get,id}=s.radio.last,tool=tradeTool(get);
     const ready=tool&&has(p.bag,rules.RECIPES[tool])&&!p.bag[tool];
     const here=world.regionAt(p.x,p.y);
     const tip=here?.nodes.find(n=>n.kind==="water")||here?.nodes.find(n=>n.kind==="food");
@@ -8427,7 +8570,9 @@ function modalData(page) {
   if(page==="gate") {
     const intro=s.trial.cleared?"观风台已恢复运转。你仍可前往补给站查看进度。":s.day<2?
       "电台预计从第 2 日开放入口。可以先备好武器和补给。":"先在南侧接通备用机组，再调查东侧观风台。期间可以返回主岛整备。";
-    return ["旧补给站",'<p>'+intro+'</p><p>'+(game.dewPlan()?"已掌握屋顶集露器。":"额外图纸 · 修好观风台并击败巡守机关，可在木屋装集露器。")+'</p>'+options([
+    const seconds=game.rescueDuration(world.nodeById.gate);
+    const risk=s.day>=2&&seconds?'<p>倒下后救援需 '+seconds+' 秒，最多损失一份口粮。</p>':"";
+    return ["旧补给站",'<p>'+intro+'</p><p>'+(game.dewPlan()?"已掌握屋顶集露器。":"额外图纸 · 修好观风台并击败巡守机关，可在木屋装集露器。")+'</p>'+risk+options([
       actionButton("enter","前往旧补给站","这里的机关和调查进度会一直保留。",s.day<2)
     ])];
   }
@@ -8468,7 +8613,7 @@ function modalData(page) {
     '<section><h3>移动与行动</h3><p>WASD 或方向键移动。鼠标控制朝向。点击物品会走近并交互，点击空地使用快捷栏物品。也可走近按 E 交互。移动可中止采集。空格闪避，数字键 1 至 4 切换栏位。'+(armory?"":"点口粮或按 F 吃一份，点净水或按 R 喝一份。")+'</p></section>'+
     '<section><h3>赶路与交手</h3><p>按住 Shift 冲刺。移动中按空格，朝移动方向闪避；站定时朝面向闪避。出手时站稳，收招后按住方向即可继续走。命中或打空后都能接闪避。冲刺、攻击和闪避共用脚边的精力圈。停手或步行片刻，精力就会自动回复。耗尽时仍可步行，回满便能再次冲刺。</p></section>'+
     '<section><h3>触控设备</h3><p>左手轻推摇杆慢走，推到底全速移动。右手点冲刺切换跑步，或点闪避、交互。轻点攻击会转向够得着的威胁，拖动攻击键可以预览范围，松手出招。点地面赶路，点物品走近并交互。移动可中止采集。</p></section>'+
-    '<section><h3>进度</h3><p>按 N 打开行路手记，按 I 查看随身物资，按 C 查看图纸。一份路边落枝可做粗钓竿，每根耐久三次，每人每日可下竿两次。松树要用斧头砍。枯灌丛可捆柴，黑纹石滩可找到打火石。按 B 或点「建造」选址，每堆篝火消耗三份木材和一块打火石。到工地交材料，站定施工，再靠近按 E 点火；入夜后可在火边睡下。按 M 查阅自己的手绘地图。密林和岩壁会遮挡视线，泥地足迹能提供他人的行进方向。'+(artStudy?"试景不会写入正式存档。":"进度保存在当前浏览器。")+"</p></section>"+
+    '<section><h3>进度</h3><p>按 N 打开行路手记，按 I 查看随身物资，按 C 查看图纸。一份路边落枝可做粗钓竿，每根耐久三次，每人每日可下竿三次。松树要用斧头砍。枯灌丛可捆柴，黑纹石滩可找到打火石。按 B 或点「建造」选址，每堆篝火消耗三份木材和一块打火石。到工地交材料，站定施工。入夜后按 E 点火，引火柴能烧 40 秒。第一晚记得另备两份木材或干柴。按 M 查阅自己的手绘地图。密林和岩壁会遮挡视线，泥地足迹能提供他人的行进方向。'+(artStudy?"试景不会写入正式存档。":"进度保存在当前浏览器。")+"</p></section>"+
     options([actionButton("close","返回游戏"),actionButton("restart",artStudy?"重玩试景":"开始新存档")])];
 }
 
@@ -8534,7 +8679,7 @@ function close() {
 }
 
 function interact() {
-  if(dialogue.open||game.placement||game.fieldAction)return;
+  if(dialogue.open||game.placement||game.fieldAction||game.inCombat())return;
   game.touch=null;aimUntil=0;
   if(!game.focusNode&&game.hoverNode&&game.inReach(game.hoverNode))game.focusNode=game.hoverNode;
   const panel=game.beginInteraction();
@@ -8610,6 +8755,7 @@ function handleAction(key) {
   } else {
     switch (key) {
       case "guide-fire": case "guide-pool":
+        if(game.s.field.destination==="east")delete game.s.field.destination;
         game.s.field.firstTrail=key==="guide-fire"?"fire":"pool";
         close();save();break;
       case "travel-swap": if(game.trade("supplies"))close();else open("encounter");break;
@@ -8676,19 +8822,19 @@ function carryAdvice(need) {
 
 function firstCastAdvice(nearby) {
   const {s,p}=game,b=p.bag,west=world.nodeById.west,atBank=game.inReach(west);
-  const cast=rules.WORK.fish;
+  const cast=Math.ceil(rules.workTime("fish",game.time));
   function show(title,line,desc,symbol="rod"){
     return {title,line,desc,symbol,goals:[[false,title,desc]],next:0};
   }
-  if(!game.followsShore())return;
+  if(!game.followsShore()&&!(atBank&&b.rod&&s.field.firstTrail!=="fire"&&s.elapsed<rules.NIGHT))return;
   if(s.casts){
-    if(!atBank||!b.rod)return;
-    const left=Math.max(0,Math.ceil(rules.NIGHT-s.elapsed-cast));
-    const time=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
+    if(!atBank||!b.rod||s.casts>=CAST_LIMIT)return;
+    const left=Math.ceil(rules.NIGHT-s.elapsed-cast);
+    const time=Math.floor(Math.abs(left)/60)+":"+String(Math.abs(left)%60).padStart(2,"0");
     const found=s.recentFinds[0];
     const result=found?"刚钓到"+found.text+"。":"";
-    return show("再钓，还是备柴？","再钓后距入夜 "+time,
-      result+"今天还能钓一次，要花 "+cast+" 秒。离开崖边就能接着备柴。","rod");
+    return show("再钓，还是备柴？",(left>0?"再钓后距入夜 ":"收线时已入夜 ")+time,
+      result+"今天剩 "+(CAST_LIMIT-s.casts)+" 竿，每竿 "+cast+" 秒。搭完篝火，还得另备 2 份柴。","rod");
   }
   if(!b.rod){
     if(b.wood){
@@ -8701,8 +8847,8 @@ function firstCastAdvice(nearby) {
     return show("云下有什么？",nearby?.kind==="branch"?"拾枝 · 做根钓竿":"捡根落枝做钓竿",
       "岔路西南的断崖边挂着半截吊索。捡根落枝做钓竿，试试云里能钩到什么。");
   }
-  if(atBank)return show("往云隙里抛一竿","下竿要花 "+cast+" 秒",
-    "点云隙下竿。每天两次，云下飘过的东西都能上钩。","rod");
+  if(atBank)return show(game.shoreWindow()?"往云隙里抛一竿":"下竿可能耽误备柴","下竿要花 "+cast+" 秒",
+    "每天最多三竿。除了鱼，也许能捞到石斧或打火机。","rod");
   if(s.landmarks.west||game.canSee(west)){
     const dir=world.compass(west.x-p.x,west.y-p.y);
     return show("云里有东西…","往"+dir+"走到裂隙边","崖边挂着断绳，风正往上吹。走近些，点云隙下竿。","rod");
@@ -8720,16 +8866,25 @@ function fieldAdvice() {
   }
   if(game.canListen()){
     if(game.near().kind==="cabin")return {title:"关门过夜",line:"屋内安睡 · 免柴",desc:"在屋内等到入夜，可以直接睡下。",goals:[[false,"木屋","屋内储物和过夜"]],next:0};
+    const fire=game.near(),plan=game.firePlan(fire);
+    if(s.day===1&&plan.extra){
+      const title=plan.missing?"还缺 "+plan.missing+" 份柴":"再添 "+plan.extra+" 份柴",desc="点篝火，添木材或干柴。留意风耗和预计醒来的时间。";
+      return {goals:[[false,title,desc]],next:0,title,desc};
+    }
     const plans=s.radio.plans,title=plans.length?"明日赴约 · "+plans.length+" 笔":"听听篝火夜话";
     const desc=plans.length?"在交易大厅查看要带的材料，天亮后沿青色虚线赴约。":"点篝火听听岛上消息。交易大厅可以接单、发布求购。";
     return {goals:[[false,title,desc]],next:0,title,desc};
   }
   const target=game.trailTarget(),frames=s.field.structures.filter(n=>n.project==="cabin"||n.kind==="cabin");
   const home=frames.find(n=>n===target)||frames.at(-1);
+  if(target?.kind==="dispatch"){
+    const title="去东岗找补给",desc="沿地图橙线过桥。公共箱先到先得，首件要翻找 50 秒，之后每件 24 秒。";
+    return {goals:[[false,title,desc]],next:0,title,desc,line:"东北过桥 · 首取 50 秒"};
+  }
   if(s.day===1&&!home&&!target){
     const nearby=game.near(),site=s.field.structures.find(n=>n.kind==="site"&&n.project==="hearth");
     const hearth=game.localHearth(),built=s.field.structures.some(n=>n.kind==="hearth");
-    const shore=firstCastAdvice(nearby);
+    const shore=!site&&!built&&firstCastAdvice(nearby);
     if(shore)return shore;
     const cost=rules.BUILDINGS.hearth.cost;
     if(s.casts&&!built&&!site&&s.elapsed<rules.NIGHT&&world.regionAt(p.x,p.y)?.id==="home"){
@@ -8738,17 +8893,18 @@ function fieldAdvice() {
         p.bag.wood<cost.wood?"wood":missingFlint?"flint":null;
       if(need&&!game.canChange({[need]:1}))return carryAdvice(need);
     }
-    let title="天黑前找个落脚处",desc="篝火需要木材 3、打火石 1。沿小径拾落枝，石脊附近找黑纹石滩。点「建造」选址。";
+    let title="天黑前找个落脚处",desc="篝火需要木材 3、打火石 1。岔路东北找黑纹石滩，沿路拾枝或做斧伐木。睡到天亮还需 2 份柴。";
     if(s.casts&&!site&&!built&&s.elapsed<rules.DUSK){
       title="天黑前备好篝火";
-      desc="沿路捡落枝，在石脊方向找打火石。背不动就先选址，把材料分批送去。";
+      desc="拾枝或做斧伐木，岔路东北找打火石。背不动就先选址，把材料分批送去。";
     }
     if(nearby?.kind==="site"||site){
       const target=nearby?.kind==="site"?nearby:site,plan=rules.BUILDINGS[target.project];
       title=target.name;desc=Object.entries(plan.cost).map(([id,n])=>ITEMS[id]+" "+(target.delivered[id]||0)+"/"+n).join(" · ")+"。到工地交材料并施工，手绘地图会记住位置。";
     }else if(hearth){
-      title=hearth.until>game.time?"守着篝火":hearth.primed?"篝火已经搭好":"火堆还在";
-      desc=hearth.until>game.time?"点篝火添柴，入夜后可以睡在这里。":hearth.primed?"点篝火生火。铺好的木材会从点火时开始燃烧。":"用一份木材或干柴复燃。";
+      const need=game.firePlan(hearth).missing;
+      title=hearth.until>game.time?"守着篝火":!hearth.primed?"火堆还在":s.elapsed>=rules.NIGHT?"点燃篝火":need?"还缺 "+need+" 份柴":"可以等到入夜";
+      desc=hearth.until>game.time?"点篝火添柴，入夜后可以睡在这里。":hearth.primed?"入夜再点。引火柴只够 40 秒，另添木材或干柴，每份烧 70 秒。":"用一份木材或干柴复燃。";
     }else if(built){title="记住来路";desc="手绘地图标着你搭好的篝火。天黑前回来，或在新的空地扎营。";}
     else if(s.elapsed>=rules.DUSK){title="留意天色";desc="想好在哪里过夜。篝火需要木材 3、打火石 1，可以边找材料边送到工地。";}
     if(!built&&!site&&!nearby?.project){
@@ -8756,7 +8912,7 @@ function fieldAdvice() {
       if(ready){
         title="选一块空地搭篝火";desc="木材和打火石都齐了。点「建造」选址，交材料后站定 8 秒。搭好后可以等天黑再点火。";
       }else if(p.bag.wood>=3){
-        title="还缺一块打火石";desc="沿路牌往石脊方向找黑纹石滩。木材占负重，可以先送去工地。";
+        title="还缺一块打火石";desc="去岔路东北找黑纹石滩。木材占负重，可以先送去工地。";
       }else if(p.bag.flint){
         title="再找 "+(3-p.bag.wood)+" 份木材";desc="沿小路留意落枝。干柴束可以给火堆添柴，搭篝火要用木材。";
       }
@@ -8793,8 +8949,9 @@ function fieldAdvice() {
   const m=game.meeting();
   if(m)goals.unshift([false,"赴约 · "+m.person.name,"顺着地图青线到"+m.location+"，找青色菱形。"]);
   else if(!nearNight&&s.radio.last?.day===s.day){
-    const goal={cloth:"pack",scrap:"ironaxe"}[s.radio.last.get];
-    if(goal&&!p.bag[goal]&&p.bag[s.radio.last.get])goals.unshift([false,"制作"+ITEMS[goal],"打开图纸。需要"+itemsText(rules.RECIPES[goal])+"。"]);
+    const goal=tradeTool(s.radio.last.get);
+    if(["pack","ironaxe","axe"].includes(goal)&&!p.bag[goal]&&p.bag[s.radio.last.get])
+      goals.unshift([false,"制作"+ITEMS[goal],"打开图纸。需要"+itemsText(rules.RECIPES[goal])+"。"]);
   }
   const supplies=home?.kind==="cabin"&&!nearNight&&game.inReach(home)&&
     (home.snare&&home.stock.food||home.dew&&home.stock.water);
@@ -8841,7 +8998,7 @@ function showResult(){
   dialogBox.hidden=!(visible&&inside);sceneBox.hidden=!(visible&&!inside);
   if(!visible)return;
   const box=inside?dialogBox:sceneBox;
-  const title=casting?"钩子没入云层":event.text+(event.cost?" · 用时 "+event.cost+" 秒":"");
+  const title=casting?"钩子没入云层":event.text+(event.cost?" · 用时 "+Math.ceil(event.cost)+" 秒":"");
   const detail=casting?"正在收线…":event.brief||event.detail;
   const items=casting?[]:FieldPresentation.deltaList(event.changes);
   box.dataset.kind=event.kind;
@@ -8886,7 +9043,13 @@ function hud() {
       const name=p.hunger<=20||p.thirst<=20?m.person.name+" · ":"";
       supplies.textContent=name+dir+" · "+ITEMS[m.give]+" "+p.bag[m.give]+"/"+m.count;
     }else if(fire)supplies.textContent="取暖中 · 余火 "+Math.ceil(fire.until-game.time)+" 秒";
-    else if(built||s.day>1)supplies.textContent="查看行路手记 ›";
+    else if(built&&s.day===1){
+      const pit=game.localHearth()||s.field.structures.find(n=>n.kind==="hearth");
+      const {extra,held,missing}=game.firePlan(pit);
+      supplies.textContent=extra?"过夜添柴 "+Math.min(held,extra)+"/"+extra:"火够烧到天亮";
+      supplies.classList.toggle("ready",!missing);
+    }
+    else if(s.day>1)supplies.textContent="查看行路手记 ›";
     else if(wood<cost.wood||flint<cost.flint)
       supplies.textContent="木材 "+Math.min(cost.wood,wood)+"/"+cost.wood+"　火石 "+Math.min(cost.flint,flint)+"/"+cost.flint;
     else if(!site)supplies.textContent="篝火 · 可建造";
@@ -8911,14 +9074,19 @@ function hud() {
   }
   const node=!game.focusNode&&game.hoverNode&&game.inReach(game.hoverNode)?game.hoverNode:game.near();
   const actionLabel={brushwood:"捆柴 · 54秒",flint:"找火石 · 42秒",dispatch:"查看补给",pile:"拾回",corpse:"分解",branch:"拾枝 · 30秒",pool:p.bag.rod?"下竿 · 64秒":"查看钓点",wood:"砍树",stone:"采集",food:"采集",water:"取水",scrap:"采矿",hearth:"照看篝火",site:"查看工地",chest:"打开木箱",shelter:"查看棚屋",trade:"交谈",gate:"查看秘境",cache:"争取物资",exit:"回主岛",relay:"接通机组",station:"调查",person:"交谈",track:"辨认足迹"};
+  const timed=rules.workTime(node?.kind==="pool"?"fish":node?.kind,game.time);
+  if(timed&&node.kind!=="dispatch"&&(node.kind!=="pool"||p.bag.rod))
+    actionLabel[node.kind]=actionLabel[node.kind].split(" · ")[0]+" · "+Math.ceil(timed)+"秒";
   const busy=game.fieldAction||game.buildingSite;
   const danger=game.threat();
+  const combat=game.inCombat();
   $("dodge").classList.toggle("urgent",!!danger);
-  $("interact").disabled=!node||!!busy||!!game.attackPose();
+  $("interact").disabled=!node||!!busy||combat;
+  $("interact").hidden=combat;
   document.body.classList.toggle("in-danger",!!danger);
   document.body.classList.toggle("doing-work",!!busy);
   const label=meeting&&node?.person===meeting.person?"赴约":node?.kind==="pool"&&s.casts>=CAST_LIMIT?"查看钓次":node?.kind==="cabin"?"进屋":node?actionLabel[node.kind]:"交互";
-  $("interact-label").textContent=busy?(game.fieldAction?"进行中":"施工中"):coarse.matches?label.split(" · ")[0]:label;
+  $("interact-label").textContent=combat?"":busy?(game.fieldAction?"进行中":"施工中"):coarse.matches?label.split(" · ")[0]:label;
   $("nearby").textContent=danger?(coarse.matches?"危险 · 快闪避":"危险 · 空格闪避"):"";
   $("nearby").parentElement.classList.toggle("urgent",!!danger);
   $("attack").classList.toggle("recovering",p.cooldown>.12||p.dodge>0);
@@ -9057,7 +9225,7 @@ map.addEventListener("pointerdown",event=>{
   const point=mapPoint(event),pos=worldPoint(point),touch=event.pointerType==="touch";
   if(game.placement){event.preventDefault();placeAt(pos);return;}
   const actor=pointAtActor(pos);
-  const target=!actor&&targetAt(pos,touch);
+  const target=!actor&&!game.inCombat()&&targetAt(pos,touch);
   if(target){approach(target);return;}
   clearRoute();
   if(touch&&!actor){
@@ -9074,6 +9242,7 @@ map.addEventListener("pointerdown",event=>{
 function followRoute(){
   const route=game.touch;
   if(!route)return null;
+  if(route.node&&game.inCombat()){clearRoute();return null;}
   if(game.attackPose()){route.lastProgress=game.worldClock;return null;}
   const {node}=route;
   if(node?.kind==="person"){
