@@ -120,8 +120,9 @@ kbd{font:600 11px/1.35 system-ui,sans-serif;border-radius:4px;padding:1px 4px;ba
 .result-card small{margin-top:2px;color:#efdbb6}
 .result-items{display:flex;gap:6px;margin-top:4px}
 .result-items .gain{color:#c5eb9c}.result-items .spent{color:#ffab80}
-.energy-ring{position:absolute;width:24px;height:24px;border-radius:50%;transform:translate(-50%,-50%);background:conic-gradient(var(--energy,#9ce167) var(--sweep,360deg),#30291d 0);border:2px solid #30261e;box-shadow:0 1px 3px #21191699;opacity:0;transition:opacity .2s}
+.energy-ring{position:absolute;width:24px;height:24px;border-radius:50%;transform:translate(-50%,-50%);background:conic-gradient(var(--energy,#9ce167) var(--sweep,360deg),#30291d 0 var(--limit,360deg),#a7aab0 0);border:2px solid #30261e;box-shadow:0 1px 3px #21191699;opacity:0;transition:opacity .2s}
 .energy-ring:after{content:"";position:absolute;inset:4px;border-radius:50%;background:#2b2d21}
+.energy-ring.tired:before{content:"";position:absolute;z-index:1;left:38%;top:26%;width:34%;height:34%;border-radius:50%;box-shadow:-2px 2px 0 #f6d8a0}
 .energy-ring.visible{opacity:1}.energy-ring.winded{--energy:#f7b761}
 .action-buttons #interact[hidden]{display:none}
 /* Journal pages and pausing menus */
@@ -954,6 +955,33 @@ body:has(#dialog.camp[open]) .viewport>:not(#map){visibility:hidden}
 .bedtime [data-action=radio]{background:#ffffff14;padding-inline:16px}
 .fire-time{font-size:17px;font-weight:550;color:#ffda9b;margin-top:-4px}
 .weather small{display:block}
+#dialog.camp .nap .option:not(.risk):enabled{background:#b4dfc3;color:#1b342b}
+#dialog.camp .nap .option:enabled small{color:#24332a}
+#dialog.camp .nap.pair .option{flex:1 1 0;min-width:0;grid-template-columns:1fr;text-align:center;padding-inline:4px}
+#dialog.camp .nap.pair .option .line-art{display:none}
+#dialog.camp .nap.pair .option>:is(strong,small){grid-column:1}
+#dialog.camp .nap.pair [data-action="camp-short"]:enabled:not(.risk){background:#e7d9ac}
+#observe{position:absolute;top:calc(100% + 7px);right:0;display:flex;gap:5px;align-items:center;justify-content:center;
+  height:37px;padding:0 10px;border:1px solid #e2d2a886;border-radius:6px;color:#ffefce;background:#242827db;
+  font-size:13px;font-weight:600;box-shadow:0 2px 4px #17161242;touch-action:manipulation}
+#observe[hidden]{display:none}
+#observe small{font-size:11px;font-weight:500;color:#e9d7ad}
+#observe svg{width:18px}
+#sprint.loaded span{color:#ffda98;font-size:10px}
+#observe:disabled{opacity:.6}
+#observe:active{background:#435348}
+@media (max-height:430px),(max-width:600px){
+  #observe{height:33px;padding:0 6px;gap:3px;font-size:12px}
+  #observe svg{width:15px}
+  #dialog.camp .bedtime.nap.pair .option small{font-size:11px}
+}
+.rest-status{margin:10px 0 14px;padding:9px 12px;background:#ffffff0c;border-left:2px solid #9bc6ac}
+.rest-status>div:first-child{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px}
+.rest-status .line-art{width:18px;height:18px}
+.rest-status span{margin-left:auto;color:#b4dfc3;font-size:13px}
+.rest-track{height:4px;border-radius:2px;overflow:hidden;background:#868b90;margin:7px 0 5px}
+.rest-track i{display:block;height:100%;background:#9bd57d}
+.rest-status small{font-size:12px;color:#d3d7cd}
 .fire-actions .stock-art{width:33px;height:30px}
 .fire-actions button{width:auto}
 .fire-actions button small{display:block}
@@ -1215,6 +1243,82 @@ body:has(#dialog.camp[open]) .viewport>:not(#map){visibility:hidden}
 #dialog #dialog-result{border:0;border-radius:6px;box-shadow:none}
 #dialog.camp .main-act:enabled:is(:hover,:active),#dialog.camp .bedtime .option:enabled:is(:hover,:active){background:var(--accent)}
 #dialog.camp .bedtime .option.risk:enabled:is(:hover,:active){background:#f6aa90}
+@media(orientation:landscape) and (max-height:430px){
+  #dialog.camp .modal:has(.nap){padding-block:4px}
+  #dialog.camp .modal:has(.nap) .modal-heading{margin-bottom:3px}
+  #dialog.camp #modal-body:has(.nap){gap:6px}
+  #dialog.camp #modal-body:has(.nap) .kit{padding-block:5px}
+  #dialog.camp #modal-body:has(.nap) .camp-kicker{margin-bottom:-4px}
+}
+@media(orientation:landscape) and (max-height:350px){
+  #dialog.camp #modal-body:has(.nap){gap:4px}
+  #dialog.camp #modal-body:has(.nap) .bedtime .option{padding-block:3px;min-height:43px}
+  #dialog.camp #modal-body:has(.nap) .weather{line-height:1.15}
+}
+
+</style>
+  <style>
+/* Breathing room in the middle for the sleeper and the approaching silhouette. */
+.sleeping .viewport>:not(#map){visibility:hidden!important}
+#sleep{
+  position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;align-items:center;
+  padding:max(10px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+  gap:10px;pointer-events:auto;color:#efe6d3;--edge:1px solid #e5d0a54d;
+  --night:linear-gradient(110deg,#22282df7,#1b2027f7);font-size:14px;
+}
+#sleep:before{content:"";position:absolute;inset:0;z-index:-1;
+  background:radial-gradient(ellipse at center,#111a290a 9%,#1319297a 50%,#0a101deb);
+  animation:drowsy 3.5s ease-out}
+@keyframes drowsy{from{opacity:0}to{opacity:1}}
+#sleep[data-cue=danger]:before{background:radial-gradient(ellipse at center,transparent 19%,#311d2999 62%,#241417f2)}
+#sleep .line-art{display:inline-block;width:1.24em;height:1.24em;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linejoin:round;stroke-linecap:round}
+#sleep button,#sleep-title,.sleep-dest{display:flex;align-items:center;justify-content:center;gap:.45em}
+#sleep button{font-weight:600;white-space:nowrap;border-radius:7px;padding:0 13px;min-height:39px}
+.dream-tools,.sleep-sheet,#sleep-pane,#sleep-cue{background:var(--night);border:var(--edge);border-radius:11px;box-shadow:0 4px 20px #080c1255}
+.dream-tools{display:flex;align-items:center;gap:2px;padding:3px}
+#sleep [aria-pressed=true]{background:#4e4a40;color:#ffda91}
+.sleep-bottom{margin-top:auto;width:min(100%,398px);flex:none}
+.sleep-sheet{padding:14px;display:flex;align-items:center;gap:18px}
+.sleep-info{flex:1;min-width:0}
+.sleep-info>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:3px}
+#sleep-title{font-size:16px;white-space:nowrap;font-family:var(--serif);letter-spacing:.03em;color:#f6d8a4}
+#sleep-clock,#sleep-detail{font-size:13px;color:#d1cabc;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sleep-rail{height:4px;margin:9px 0 6px;background:#080f17;border-radius:2px;overflow:hidden}
+#sleep-fill{display:block;height:100%;background:#e8bf7f}
+#sleep #wake{min-width:78px;min-height:54px;font-size:18px;font-family:var(--serif);letter-spacing:.08em;background:#eec587;color:#2b2117}
+#sleep-cue{margin:0 auto 7px;padding:7px 15px;width:fit-content;border-radius:25px;font-weight:600;color:#ffdc97}
+#sleep[data-cue=danger] #sleep-cue,#sleep[data-cue=beast] #sleep-cue,#sleep[data-cue=health] #sleep-cue{background:#6f2e22f2;color:#ffead0;border-color:#da875c}
+#sleep-pane{min-height:0;flex:1;max-height:480px;width:min(96%,660px);display:flex;flex-direction:column;align-items:stretch;overflow:hidden;padding:9px 14px;margin:auto 0}
+#sleep-pane:not([hidden])+.sleep-bottom{margin-top:0}
+#sleep-pane header,.sleep-dest{flex:none;display:flex;align-items:center;gap:8px;min-height:33px;justify-content:space-between;color:#dfcfb1}
+#sleep-pane header span{font-size:12px}
+#sleep-lots,.sleep-dest{overflow:auto;overscroll-behavior:contain}
+#sleep-lots{touch-action:pan-y}
+#sleep-lots article{min-height:51px;display:grid;grid-template-columns:1fr 1.25fr 15px 1.2fr;align-items:center;border-top:var(--edge);gap:3px;font-size:14px}
+#sleep-lots small{color:#c5b491;font-size:11px;display:block}
+#sleep-lots span{display:flex;align-items:center;gap:4px}
+#sleep-lots .stock-art,#sleep-lots svg{width:29px;height:27px;flex:none}
+#sleep-pane:has(#sleep-sheet){max-height:min(480px,calc(56vw + 64px))}
+#sleep-sheet{flex:1;min-height:0;object-fit:contain;max-width:100%}
+#sleep .sleep-dest{justify-content:flex-start;white-space:nowrap;touch-action:pan-x;padding-top:5px}
+#sleep .sleep-dest button{background:#34393a}
+#sleep .sleep-dest [aria-pressed=true]{background:#f4ce91;color:#2b2117}
+@media(max-height:465px),(max-width:510px){
+  #sleep{font-size:12px;gap:5px;padding-block:max(5px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-bottom))}
+  #sleep button{min-height:34px;padding:0 9px}
+  .dream-tools{padding:2px}
+  .sleep-sheet{padding:8px 11px;gap:12px}
+  #sleep-title{font-size:14px}
+  #sleep-detail,#sleep-clock{font-size:12px}
+  #sleep #wake{min-height:48px;min-width:65px;font-size:16px}
+  .sleep-rail{margin:6px 0 4px}
+  #sleep-cue{margin-bottom:4px;padding:5px 11px}
+  #sleep-pane{padding:5px 8px;width:100%}
+  #sleep-lots article{font-size:12px;gap:1px;min-height:48px}
+  #sleep-lots .stock-art,#sleep-lots svg{width:21px;height:22px}
+}
+@media(max-width:355px){#sleep-title .line-art{display:none}#sleep-clock{font-size:11px}#sleep button{padding:0 6px}}
+@media(prefers-reduced-motion:reduce){#sleep:before{animation:none}}
 
 </style>
 </head>
@@ -1365,6 +1469,9 @@ body:has(#dialog.camp[open]) .viewport>:not(#map){visibility:hidden}
         <span class="compass"><canvas id="compass-map" width="200" height="200"></canvas><span>北</span></span>
         <strong id="location"></strong>
       </button>
+      <button type="button" id="observe" title="停步观察远处 · Q · 移动取消" aria-label="停步观察远处，耗时12秒">
+        <svg viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M1 9Q12 -6 23 9Q12 24 1 9Z"/><circle cx="12" cy="9" r="3.5"/></svg>观察 <small>12秒</small>
+      </button>
     </div>
     <div id="energy-ring" class="energy-ring" role="meter" aria-label="瞬时精力" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div>
     <div id="work-status" role="status" hidden><strong></strong><progress aria-label="动作进度" max="1"></progress></div>
@@ -1389,6 +1496,26 @@ body:has(#dialog.camp[open]) .viewport>:not(#map){visibility:hidden}
     <div id="scene-result" class="result-card" role="status" aria-live="polite" hidden></div>
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   </main>
+
+  <aside id="sleep" aria-label="睡眠" hidden>
+    <div class="dream-tools">
+      <button id="sleep-chart" aria-pressed="false">地图与路线</button>
+      <button id="sleep-market" aria-pressed="false">交易大厅</button>
+      <button id="sleep-sound" aria-pressed="false">音效关</button>
+    </div>
+    <section id="sleep-pane" hidden></section>
+    <div class="sleep-bottom">
+      <div id="sleep-cue" role="status" hidden></div>
+      <div class="sleep-sheet">
+        <div class="sleep-info">
+          <div><b id="sleep-title"></b><span id="sleep-clock"></span></div>
+          <div class="sleep-rail"><i id="sleep-fill"></i></div>
+          <span id="sleep-detail"></span>
+        </div>
+        <button id="wake">醒来</button>
+      </div>
+    </div>
+  </aside>
 
   <dialog id="dialog" aria-labelledby="modal-title">
     <div class="modal">
@@ -1750,6 +1877,29 @@ function branchSites(seed){
   }
   return out;
 }
+// One physical find on each outer island. A separate stream keeps existing
+// wildlife, first-day branches and public dispatch stock unchanged.
+function lostSites(seed){
+  const rng=stream(seed^0x4ca938),out=[];
+  for(const r of world.REGIONS){
+    if(r.id==="home")continue;
+    const anchors=r.nodes.filter(n=>n.kind==="wood"||n.kind==="stone");
+    // One of the two stone banks overlooking the East Ridge path.
+    const choices=r.id==="pine"?anchors.filter(n=>n.id==="pine-wild-5"||n.id==="pine-wild-2"):anchors;
+    const anchor=choices[Math.floor(rng()*choices.length)];
+    const loot=["fuel","flint","cloth","scrap"][Math.floor(rng()*4)];
+    for(let trial=0;trial<24;trial++){
+      const angle=rng()*Math.PI*2,radius=74+rng()*66;
+      const x=Math.round(anchor.x+Math.cos(angle)*radius),y=Math.round(anchor.y+Math.sin(angle)*radius);
+      if(!world.walkable(x,y)||world.regionAt(x,y)!==r||
+         r.nodes.some(n=>Math.hypot(x-n.x,y-n.y)<70))continue;
+      out.push({id:"lost-"+r.id,x,y,region:r.id,kind:"pile",zone:"island",lost:true,
+        name:"遗落的物资箱",stock:{[loot]:1}});
+      break;
+    }
+  }
+  return out;
+}
 function start(seed){
   const rng=stream(seed^98237),stock={flask:1,cloth:2,scrap:1},trips={};
   for(const i of [2,6]){
@@ -1771,18 +1921,30 @@ function start(seed){
   }
   return {stock,trips,beasts,branches:{},drops:[],nextDrop:1,madeRod:false,drank:false};
 }
+// Return just the time with both needs above the warning line. A long
+// action can run out of provisions midway through the time it consumes.
 function needs(player,seconds,moving){
+  let fed=seconds;
   for(const [key,rate,damage] of [["hunger",moving?.185:.17,.32],["thirst",moving?.26:.23,.26]]){
     const before=player[key];
+    fed=Math.min(fed,(before-20)/rate);
     player[key]=Math.max(0,before-seconds*rate);
     player.hp-=Math.max(0,seconds-before/rate)*damage;
   }
+  return Math.max(0,fed);
+}
+const SLEEP={short:20,full:70,missed:30,limit:40,passive:.1,hearth:.5,cabin:1};
+const TREK={grace:3200,restPerSecond:160,light:.45,heavy:1.1,freshRate:9,freshMax:240};
+// Partial sleep pays down existing fatigue too. One good night clears it.
+function dawnFatigue(debt,seconds){
+  const fraction=Math.min(1,seconds/SLEEP.full);
+  return Math.min(SLEEP.limit,Math.round((debt+SLEEP.missed)*(1-fraction*fraction)));
 }
 const DUSK=280,NIGHT=354,BURN=70,STARTER=40;
 const WORK={branch:30,brushwood:54,flint:42,fish:64,dispatch:50,sort:24,wood:36,stone:24};
 // Only the part spent working in darkness runs at two thirds speed.
-function workTime(kind,time){
-  const cost=WORK[kind]||0,start=time%DAY;
+function workTime(kind,time,factor=1){
+  const cost=(WORK[kind]||0)*factor,start=time%DAY;
   const light=Math.max(0,NIGHT-start);
   const slow=Math.min(Math.max(0,cost-light),(DAY-Math.max(start,NIGHT))*2/3);
   return cost+slow/2;
@@ -1798,7 +1960,7 @@ function climate(p,elapsed,dt,heat){
     p.hp-=coldTime*.24;
   }
 }
-const api={DUSK,NIGHT,BURN,STARTER,WORK,workTime,climate,DAY,ROD_LIFE,CORPSE_LIFE,ITEMS,MASS,RECIPES,BUILDINGS,empty,loadout,issue,branchSites,start,needs,
+const api={DUSK,NIGHT,BURN,STARTER,WORK,workTime,climate,SLEEP,TREK,lostSites,dawnFatigue,DAY,ROD_LIFE,CORPSE_LIFE,ITEMS,MASS,RECIPES,BUILDINGS,empty,loadout,issue,branchSites,start,needs,
   sitePlan,CABIN_KITS,GUST,WINDBREAK,wind};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.SurvivalRules=api;
 })(typeof window==="undefined"?globalThis:window);
@@ -2050,6 +2212,7 @@ const CAST_LIMIT = 3;
 const WALK_SPEED=205, SPRINT_SPEED=335;
 const ENERGY={max:100,sprintPerSecond:40,dodge:35,delay:.7,recovery:32};
 const INPUT_BUFFER=.12;
+const SIGNALS={lost:"箱扣反光",boar:"野猪蹄印",hare:"野兔足迹",water:"水声",flint:"石滩反光",scrap:"矿脉闪光",food:"红果",track:"新鲜脚印"};
 // Animation time in seconds. WORK specifies the separate cost on the island clock.
 const FIELD_ACTIONS={
   branch:["拾起落枝",.64], flint:["寻找打火石",.88], brushwood:["捆扎干柴",1.02],
@@ -2162,6 +2325,13 @@ class Game {
   constructor(seed = Date.now(), saved = null) {
     this.s = saved || initialState(seed);
     this.p.warmth ??= 82;
+    this.p.fatigue=clamp(Number(this.p.fatigue)||0,0,rules.SLEEP.limit);
+    this.p.march=clamp(Number(this.p.march)||0,0,rules.TREK.grace);
+    this.p.freshUntil=clamp(Number(this.p.freshUntil)||0,0,this.time+rules.TREK.freshMax);
+    this.s.field.lost ??= rules.lostSites(this.s.initialSeed);
+    this.p.nightSleep=clamp(Number(this.p.nightSleep)||0,0,DAY-rules.NIGHT);
+    this.p.energy=Math.min(this.p.energy??ENERGY.max,this.energyMax());
+    if(this.p.energy===this.energyMax())this.p.winded=false;
     this.s.field.structures ??= [];
     delete this.s.campLevel; // Old saves used a spear flag for camp development.
     this.s.field.nextStructure ??= 1;
@@ -2192,7 +2362,7 @@ class Game {
       this.p.swingWeapon=this.weapon(this.p.queuedSlot);
       if(this.p.attack>0)this.p.attackRange=MELEE[this.p.swingWeapon].reach;
     }
-    this.sprinting=false;
+    this.sprinting=false;this.jogging=false;this.runDistance=0;
     this.flash = null;
     this.revision = 0;
     this.worldClock = 0;
@@ -2209,6 +2379,12 @@ class Game {
     this.branchSites=rules.branchSites(this.s.initialSeed);
     this.fieldNodes=[...ISLAND_NODES.filter(n=>n.kind!=="trailhead"),...this.branchSites,...this.s.field.structures];
     for(const structure of this.s.field.structures)this.s.landmarks[structure.id]=true;
+    const sleep=this.s.sleep,place=this.sleepPlace();
+    if(sleep&&(!place||!this.inReach(place)||!["night","short","nap"].includes(sleep.kind)||
+      !(sleep.started<=this.time&&sleep.until>this.time&&sleep.until-sleep.started<=DAY)||
+      (sleep.kind==="night")!==(this.s.elapsed>=rules.NIGHT)||
+      sleep.until>(this.s.day-1)*DAY+(sleep.kind==="night"?DAY:rules.NIGHT)+1e-6))delete this.s.sleep;
+    this.indoors=!!this.s.sleep&&place.kind==="cabin";
     this.survey();
     if (!saved) this.log("电台","公共补给已投放在云岬岔路东北的东岗。各人自行前往，库存有限。位置已标在地图上。");
     if (!saved) this.log("电台","云岬岛已开放。64 名幸存者陆续开始行动。");
@@ -2338,6 +2514,39 @@ class Game {
     this.s.rankVersion++;
   }
   loadout(){return rules.loadout(this.p.bag,this.p.spear);}
+  strain(fatigue=this.p.fatigue){return Math.min(1,fatigue/rules.SLEEP.missed);}
+  loadStrain(){
+    const {grams,maxGrams}=this.loadout();
+    return clamp((grams/maxGrams-.65)/.35,0,1);
+  }
+  freshLeft(){return Math.max(0,this.p.freshUntil-this.time);}
+  sprintFactor(){
+    return this.p.fatigue?1+.5*this.loadStrain()*this.strain()*(this.freshLeft()>0 ? .4 : 1):1;
+  }
+  // Charge distance actually traversed. Pushing a wall, a dodge, teleporting
+  // and work-time compression cannot add mileage.
+  travel(moved){
+    if(this.s.zone!=="island"||moved<=0)return;
+    const p=this.p,t=rules.TREK;
+    const far=Math.max(0,p.march+moved-t.grace);
+    p.march=Math.min(t.grace,p.march+moved);
+    if(!far)return;
+    const effort=(t.light+t.heavy*this.loadStrain())*(this.freshLeft()>0 ? .35 : 1);
+    p.fatigue=Math.min(rules.SLEEP.limit,p.fatigue+far*effort/1000);
+  }
+  // Average speed of a full sprint/recovery cycle, with one dodge in reserve.
+  paceSpeed(){
+    const cap=this.energyMax(),burst=cap/(ENERGY.sprintPerSecond*this.sprintFactor());
+    const recover=ENERGY.delay+cap/(ENERGY.recovery*this.recoveryFactor());
+    return WALK_SPEED+(SPRINT_SPEED-WALK_SPEED)*burst/(burst+recover);
+  }
+  heavyFactor(fatigue){return 1+.25*this.strain(fatigue);}
+  workTime(kind,start=this.time,fatigue=this.p.fatigue){
+    return rules.workTime(kind,start,kind==="wood"||kind==="stone"?this.heavyFactor(fatigue):1);
+  }
+  buildSeconds(site){
+    return Math.ceil((rules.sitePlan(site).work-site.work)*this.heavyFactor()-1e-7);
+  }
   canChange(changes,spear=this.p.spear){
     const bag={...this.p.bag};
     changeBag(bag,changes);
@@ -2350,6 +2559,7 @@ class Game {
     return this.deny(rules.issue(bag,spear)||"材料不足。");
   }
   make(tool){
+    if(this.s.sleep)return false;
     const cost=RECIPES[tool],p=this.p;
     if(!cost||p.bag[tool]||!has(p.bag,cost))return this.deny("查看图纸上的材料和已有工具。");
     const changes={[tool]:1};
@@ -2360,6 +2570,7 @@ class Game {
     return this.report("craft",p,ITEMS[tool]+"做好了",tool==="rod"?"可下竿 "+ROD_LIFE+" 次，损坏后可重做。":"已随身携带。",changes);
   }
   salvageFlint(){
+    if(this.s.sleep)return false;
     if(!this.p.bag.lighter||!this.fits({lighter:-1,flint:1}))return false;
     this.p.bag.lighter--;this.p.bag.flint++;
     return this.report("craft",this.p,"取出打火石","可交付给篝火工地。",{lighter:-1,flint:1});
@@ -2370,6 +2581,7 @@ class Game {
     f.drops.push(pile);return pile;
   }
   drop(item){
+    if(this.s.sleep)return false;
     if(!ITEMS[item]||!this.p.bag[item])return false;
     if(item==="pack"||item==="flask"){if(!this.fits({[item]:-1}))return false;}
     this.p.bag[item]--;
@@ -2397,6 +2609,7 @@ class Game {
     return [...rows.values()];
   }
   take(item,kind,uses){
+    if(this.s.sleep)return false;
     const anchor=this.near(),f=this.s.field;
     if(!anchor||anchor.kind!==kind||!["dispatch","pile"].includes(kind))return false;
     const piles=kind==="pile"?this.nearbyPiles(anchor):[];
@@ -2448,11 +2661,32 @@ class Game {
     });
   }
 
+  findRange(active=false){
+    const light=this.sight()/world.SIGHT;
+    const reach=active?480:148-88*this.strain()+(this.freshLeft()>0?165:0);
+    return Math.max(55,reach*light);
+  }
+  searchFinds(active=false){
+    if(this.s.zone!=="island")return null;
+    const f=this.s.field,p=this.p,reach=this.findRange(active);
+    const index=f.lost.findIndex(n=>distance(p,n)<=reach&&world.regionAt(p.x,p.y)?.id===n.region&&
+      world.visible(p.x,p.y,n.x,n.y,reach));
+    if(index<0)return null;
+    const [n]=f.lost.splice(index,1);
+    // Discovered finds use the regular pickup, weight and save system.
+    f.drops.push(n);
+    this.log("你",world.byId[n.region].name+" · 发现遗落的物资箱，已标在地图上。",!active);
+    return n;
+  }
   survey() {
     if(this.s.zone!=="island")return;
     const p=this.p,s=this.s,cell=world.CELL;
-    if(this.lastSurvey&&distance(p,this.lastSurvey)<22)return;
+    if(this.lastSurvey&&distance(p,this.lastSurvey)<22){
+      if(s.field.lost.some(n=>Math.abs(n.x-p.x)<52&&Math.abs(n.y-p.y)<52))this.searchFinds();
+      return;
+    }
     this.lastSurvey={x:p.x,y:p.y};
+    this.searchFinds();
     const span=Math.ceil(world.SIGHT/cell),cx=Math.floor(p.x/cell),cy=Math.floor(p.y/cell);
     for(let x=cx-span;x<=cx+span;x++)for(let y=cy-span;y<=cy+span;y++){
       const key=x+","+y;
@@ -2519,6 +2753,7 @@ class Game {
 
   // Buffer only the last deliberate press near the end of an animation.
   requestAction(action,angle=this.p.facing){
+    if(this.s.sleep)return false;
     const p=this.p;
     this.pendingAction=null;
     const remaining=Math.max(p.dodge,action==="dodge"?p.attack:p.cooldown);
@@ -2531,6 +2766,7 @@ class Game {
   }
 
   use(slot,angle=this.p.facing) {
+    if(this.s.sleep)return false;
     const p=this.p;
     if (!this.armory&&(slot===3||slot===4)) {
       const food=slot===3;
@@ -2561,6 +2797,7 @@ class Game {
   }
 
   dodge(angle=this.p.facing) {
+    if(this.s.sleep)return false;
     const p=this.p;
     const cost=p.talent==="steady"?ENERGY.dodge/2:ENERGY.dodge;
     if(p.dodge>0||p.attack>0||!this.spendEnergy(cost))return false;
@@ -2669,6 +2906,7 @@ class Game {
   }
 
   fish(node,elapsed=0) {
+    if(this.s.sleep)return false;
     const issue=this.fishingIssue();
     if(issue)return this.deny(issue);
     this.s.casts++;
@@ -2690,7 +2928,8 @@ class Game {
     return ok;
   }
 
-  gather(node,elapsed=0) {
+  gather(node,elapsed=0,cost) {
+    if(this.s.sleep)return false;
     if(node.kind==="water")return this.spring(true);
     const issue=this.harvestIssue(node);
     if(issue)return this.deny(issue);
@@ -2711,7 +2950,7 @@ class Game {
       this.p.bag.wood++;this.s.field.branches[node.id]=this.s.day+3;this.s.harvests++;
       return this.report("gather",node,"拾起一根落枝","可送到篝火工地，或在「图纸」里制作工具。",{wood:1});
     }
-    if((node.kind==="wood"||node.kind==="stone")&&!this.work(node.kind,elapsed))return false;
+    if((node.kind==="wood"||node.kind==="stone")&&!this.work(node.kind,elapsed,cost))return false;
     const state=this.s.gathered[node.id]||{day:this.s.day,count:0};
     if (state.day!==this.s.day) { state.day=this.s.day; state.count=0; }
     const amount=this.carryYield(node),left=this.yieldCount(node)-amount;
@@ -2732,7 +2971,7 @@ class Game {
 
   offers(){return this.market.offers();}
   meeting(id){return this.market.active(id);}
-  book(id,token){return this.market.book(id,token);}
+  book(id,token){return !this.s.sleep&&this.market.book(id,token);}
 
   // Cross water only on authored bridges. No exploration cells are marked by the guide.
   meetingRoute(){
@@ -2810,6 +3049,7 @@ class Game {
   }
 
   trade(kind) {
+    if(this.s.sleep)return false;
     const at=this.near();
     if(this.s.zone!=="island"||!["trade","person"].includes(at?.kind))return false;
     const merchant=at.kind==="trade"?this.s.npcs[0]:at.person;
@@ -2843,6 +3083,7 @@ class Game {
   craftCost() { return this.p.talent==="artisan"?{wood:1,stone:1}:PREPARE; }
 
   craft() {
+    if(this.s.sleep)return false;
     if (this.near()?.kind!=="hearth"||this.p.spear||!has(this.p.bag,this.craftCost())) return false;
     if(!this.fits(Object.fromEntries(Object.entries(this.craftCost()).map(([k,v])=>[k,-v])),true))return false;
     changeBag(this.p.bag,this.craftCost(),-1);
@@ -2852,6 +3093,7 @@ class Game {
   }
 
   campMeal() {
+    if(this.s.sleep)return false;
     if (this.near()?.kind!=="hearth"||this.p.talent!=="artisan"||this.p.bag.wood<1||this.s.mealDay===this.s.day) return false;
     if(!this.fits({wood:-1,food:1}))return false;
     this.p.bag.wood--; this.p.bag.food++; this.s.mealDay=this.s.day;
@@ -2859,6 +3101,7 @@ class Game {
   }
 
   bank(item,withdraw=false) {
+    if(this.s.sleep)return false;
     const chest=this.near();
     if(!["chest","cabin"].includes(chest?.kind)||!Object.hasOwn(ITEMS,item))return false;
     const p=this.p, from=withdraw?chest.stock:p.bag, to=withdraw?p.bag:chest.stock;
@@ -2877,6 +3120,7 @@ class Game {
   }
 
   claimCache() {
+    if(this.s.sleep)return false;
     if(this.s.day===1)return this.deny("矿屿补给将从第二天开放。首批物资在云岬岛东岗。");
     if(this.s.cacheDay===this.s.day)return this.deny("今天的公共物资已取走。");
     if(!this.fits({food:1,scrap:1}))return false;
@@ -2893,9 +3137,58 @@ class Game {
     return this.report("cache",this.p,"取得公共物资","物资已放入背包",{scrap:1,food:1});
   }
 
-  // Browser input starts an interruptible gesture. The existing interaction
-  // methods remain the single place that settles time, durability and rewards.
+  senseRange(active=false){
+    return (active?960:620-320*this.strain()+(this.freshLeft()>0?240:0))*this.sight()/world.SIGHT;
+  }
+
+  // Direction only. Never write a landmark or uncover the fog of war.
+  signals(active=false){
+    if(this.s.zone!=="island")return [];
+    const p=this.p,region=world.regionAt(p.x,p.y);
+    if(!region)return [];
+    const range=this.senseRange(active),seen=new Map(),sight=this.sight();
+    const consider=(n,kind)=>{
+      const d=distance(p,n);
+      if(!SIGNALS[kind]||d<=sight||d>range||d>=seen.get(kind)?.distance)return;
+      if(kind==="food"&&this.s.day===1)return;
+      if(kind==="track"){
+        if(this.worldClock-n.time>=48||world.regionAt(n.x,n.y)!==region)return;
+      }else{
+        const gathered=this.s.gathered[n.id];
+        if(!this.present(n)||(gathered?.day===this.s.day&&gathered.count>=2))return;
+      }
+      if(kind!=="water"&&!world.visible(p.x,p.y,n.x,n.y,range))return;
+      const dir=world.compass(n.x-p.x,n.y-p.y);
+      seen.set(kind,{kind,dir,distance:d,text:dir+"有"+SIGNALS[kind]});
+    };
+    for(const n of region.nodes)consider(n,n.kind);
+    const field=this.s.field;
+    for(const n of field.lost)if(n.region===region.id&&(active||distance(p,n)<=this.findRange()*1.85))consider(n,"lost");
+    for(const b of field.beasts){
+      if(b.down||Math.hypot(p.x-b.homeX,p.y-b.homeY)>range||world.regionAt(b.homeX,b.homeY)!==region)continue;
+      // Spoor indicates habitat, never the animal's live movement.
+      consider({x:b.homeX,y:b.homeY},b.type);
+    }
+    for(const t of this.tracks)consider(t,"track");
+    // A constant stream of footsteps shouldn't drown out food and water.
+    const priority={lost:-2,boar:1,hare:1,track:2};
+    const nearby=[...seen.values()].sort((a,b)=>(priority[a.kind]||0)-(priority[b.kind]||0)||a.distance-b.distance);
+    return active?nearby:nearby.slice(0,2);
+  }
+
+  beginObservation(){
+    if(this.s.sleep)return false;
+    if(this.s.zone!=="island"||this.placement||this.fieldAction||this.buildingSite||this.inCombat()||this.attackPose())return false;
+    this.touch=null;this.pendingAction=null;this.flash=null;
+    const {x,y}=this.p;
+    this.fieldAction={kind:"observe",node:{kind:"observe",id:"observe",x,y},label:"停步观察",
+      duration:.85,cost:12,time:this.worldClock,zone:this.s.zone,x,y,fromX:x,fromY:y};
+    return true;
+  }
+
+  // Interaction settlement remains shared between the browser and the simulation.
   beginInteraction(){
+    if(this.s.sleep)return false;
     if(this.fieldAction||this.buildingSite)return null;
     const n=this.near(),action=FIELD_ACTIONS[n?.kind];
     if(!action)return this.interact();
@@ -2908,7 +3201,7 @@ class Game {
     this.touch=null;this.pendingAction=null;
     const [label,duration]=action;
     const kind=n.kind==="pool"?"fish":"gather";
-    const cost=rules.workTime(kind==="fish"?"fish":n.kind,this.time);
+    const cost=this.workTime(kind==="fish"?"fish":n.kind);
     this.p.facing=Math.atan2(n.y-this.p.y,n.x-this.p.x);
     this.fieldAction={node:n,kind,label,duration,cost,time:this.worldClock,zone:this.s.zone,
       x:n.x,y:n.y,fromX:this.p.x,fromY:this.p.y};
@@ -2952,16 +3245,22 @@ class Game {
     const task=this.fieldAction;
     if(!task)return;
     if(interrupted){this.cancelFieldAction("受到伤害，动作中断");return;}
-    if(!this.inReach(task.node)){this.cancelFieldAction("目标已离开或被拾走");return;}
+    if(task.kind!=="observe"&&!this.inReach(task.node)){this.cancelFieldAction("目标已离开或被拾走");return;}
     const elapsed=this.worldClock-task.time;
     if(elapsed<task.duration)return;
     this.fieldAction=null;
     // A tap locks the target for a single completed action.
     if(this.focusNode===task.node)this.focusNode=null;
     const previous=this.receipt;
-    if(task.kind==="fish")this.fish(task.node,elapsed);
+    if(task.kind==="observe"){
+      if(!this.advanceTime(Math.max(0,task.cost-elapsed)))return;
+      const found=this.searchFinds(true);
+      const hints=this.signals(true).map(n=>n.text);
+      if(found)this.report("observe",this.p,"发现遗落的物资箱",world.compass(found.x-this.p.x,found.y-this.p.y)+"方 · 已标在地图上");
+      else this.report("observe",this.p,hints.length?"远处的动静":"四周很安静",hints.join(" · ")||"没有发现远处的线索");
+    }else if(task.kind==="fish")this.fish(task.node,elapsed);
     else if(task.node.kind==="corpse")this.butcher(task.node);
-    else this.gather(task.node,elapsed);
+    else this.gather(task.node,elapsed,task.cost);
     if(this.receipt!==previous&&this.receipt?.kind===task.kind){
       this.receipt.performed=true;
       this.receipt.cost=task.cost;
@@ -2969,6 +3268,7 @@ class Game {
   }
 
   interact() {
+    if(this.s.sleep)return false;
     const node=this.near();
     if (!node) { this.alert("靠近云隙、资源点或设施再交互。"); return null; }
     switch(node.kind) {
@@ -3069,12 +3369,15 @@ class Game {
     for(const [dx,dy] of [[0,0],[w,0],[-w,0],[0,h],[0,-h],[w,h],[-w,h],[w,-h],[-w,-h]]){
       if(world.regionAt(x+dx,y+dy)!==region||!world.walkable(x+dx,y+dy))return "需要一块平整的陆地。";
     }
+    if(this.s.field.drops.some(n=>n.lost&&distance(point,n)<80))return "太靠近遗落的物资箱。";
+    if(this.s.field.lost.some(n=>distance(point,n)<80))return "地面不平，再换一处。";
     if(this.fieldNodes.some(n=>this.present(n)&&distance(point,n)<(n.kind==="pool"?world.rim(n,point.x-n.x,point.y-n.y)+(cabin?66:27):
       cabin||n.kind==="cabin"||n.project==="cabin"?80:42)))return "太靠近资源或设施，另选一块空地。";
     return "";
   }
 
   markSite(project,x,y){
+    if(this.s.sleep)return false;
     if(!this.knowsBuilding(project))return this.deny("尚未掌握这张建造图纸。");
     const issue=this.siteIssue(x,y,project);
     if(issue)return this.deny(issue);
@@ -3087,6 +3390,7 @@ class Game {
   }
 
   workSite(){
+    if(this.s.sleep)return false;
     const site=this.near();
     if(site?.kind!=="site")return false;
     const plan=rules.sitePlan(site),paid={};
@@ -3104,6 +3408,7 @@ class Game {
   }
 
   cancelSite(){
+    if(this.s.sleep)return false;
     const site=this.near();
     if(site?.kind!=="site")return false;
     const refund={...site.delivered};
@@ -3127,7 +3432,8 @@ class Game {
       return;
     }
     const plan=rules.sitePlan(site);
-    site.work=Math.min(plan.work,site.work+dt);this.revision++;
+    site.work+=dt/this.heavyFactor();this.revision++;
+    if(site.work>=plan.work-1e-7)site.work=plan.work;
     if(site.work<plan.work)return;
     this.buildingSite=null;
     const building=rules.BUILDINGS[site.project];
@@ -3150,6 +3456,7 @@ class Game {
   dewPlan(){return this.s.trial.cleared&&this.s.trial.guard.down;}
 
   installKit(id){
+    if(this.s.sleep)return false;
     const home=this.near(),kit=rules.CABIN_KITS[id];
     if(home?.kind!=="cabin"||!Object.hasOwn(rules.CABIN_KITS,id)||home[id])return false;
     if(id==="dew"&&!this.dewPlan())return this.deny("修好观风台并击败巡守机关，获得集露图纸。");
@@ -3159,6 +3466,7 @@ class Game {
   }
 
   useProvisions(item){
+    if(this.s.sleep)return false;
     const home=this.near();
     if(home?.kind!=="cabin"||!["food","water"].includes(item))return false;
     const drink=item==="water",key=drink?"thirst":"hunger";
@@ -3241,6 +3549,7 @@ class Game {
   }
 
   fuelFire(id){
+    if(this.s.sleep)return false;
     const hearth=this.near();
     if(hearth?.kind!=="hearth")return this.deny("走到建好的篝火旁操作。");
     const burning=hearth.until>this.time;
@@ -3254,19 +3563,38 @@ class Game {
     return this.report("campfire",hearth,burning?"添柴完成":"篝火重新点燃",ITEMS[id]+"可燃 "+rules.BURN+" 秒。",{[id]:-1});
   }
 
-  work(kind,elapsed=0){
-    return this.advanceTime(Math.max(0,rules.workTime(kind,this.time-elapsed)-elapsed));
+  work(kind,elapsed=0,cost=this.workTime(kind,this.time-elapsed)){
+    if(this.s.sleep)return false;
+    return this.advanceTime(Math.max(0,cost-elapsed),{activity:kind});
+  }
+
+  // Walking, work and rest must all pay the same food, water and time costs.
+  // Only actual sleep counts. Waiting by the fire or a rescue never counts as a nap.
+  advanceNeeds(dt,moving,start,activity){
+    const p=this.p,fed=rules.needs(p,dt,moving);
+    if(activity==="sleep")p.nightSleep+=dt;
+    const asleep=activity==="hearth"||activity==="cabin"||activity==="sleep";
+    if(!moving&&(asleep||!activity))p.march=Math.max(0,p.march-rules.TREK.restPerSecond*dt);
+    if(!p.fatigue||start>=rules.NIGHT||activity==="rescue"||
+      activity==="wood"||activity==="stone"||activity==="build")return;
+    const light=Math.min(dt,rules.NIGHT-start);
+    const relief=activity==="hearth"||activity==="cabin"?light*rules.SLEEP[activity]:
+      Math.min(fed,light)*rules.SLEEP.passive*(moving?1-this.loadStrain():1);
+    p.fatigue=Math.max(0,p.fatigue-relief);
+    if(p.fatigue<1e-6)p.fatigue=0;
   }
 
   // Advance deliberate work and rest through the same needs, cold, fuel and day boundaries as walking.
-  advanceTime(seconds,{rescue=false}={}){
+  advanceTime(seconds,{rescue=false,activity,sleeping=false}={}){
+    if(this.s.sleep&&!sleeping)return false;
     this.pendingAction=null;
+    if(seconds>0){this.runDistance=0;this.jogging=false;}
     let left=seconds;
     while(left>.000001){
       const s=this.s,fire=this.localFire(),t=s.elapsed;
       const boundary=t<rules.DUSK?rules.DUSK:t<rules.NIGHT?rules.NIGHT:t<rules.GUST?rules.GUST:DAY;
       const dt=Math.min(left,boundary-t,fire?fire.until-this.time:Infinity,.5);
-      rules.needs(this.p,dt,false);
+      this.advanceNeeds(dt,false,t,rescue?"rescue":activity);
       if(!rescue&&s.zone==="island")rules.climate(this.p,t,dt,!!fire||this.indoors);
       this.recoverEnergy(dt);
       if(!rescue)this.advanceCombat(dt);
@@ -3274,6 +3602,11 @@ class Game {
       const beforeHit=this.p.hp;
       this.updateScene(dt,t+dt);
       if(!rescue&&!this.indoors)this.wave(this.enemy(),dt);
+      else if(this.indoors&&this.enemy()){
+        // A shut door breaks pursuit. Never freeze a strike to deliver it on waking.
+        const guard=this.enemy();
+        guard.windup=0;guard.cooldown=Math.max(0,guard.cooldown-dt);
+      }
       this.nightWind(t,t+dt);
       const interrupted=this.p.hp<beforeHit;
       s.elapsed+=dt;left-=dt;
@@ -3281,7 +3614,7 @@ class Game {
       // A rescue still advances hunger, appointments, fuel and day boundaries.
       // Resolve the player's recovery only once, on arrival.
       if(rescue)continue;
-      if(this.p.hp<=0){this.defeat();return false;}
+      if(this.p.hp<=0){if(this.s.sleep)this.wake("defeat");this.defeat();return false;}
       if(interrupted)return this.deny("受到袭击，动作中断。先脱离危险。");
     }
     return true;
@@ -3303,22 +3636,48 @@ class Game {
     const {hp,hunger,thirst}=this.p,after={hp,hunger,thirst};
     rules.needs(after,seconds,false);
     const fatal=after.hp<=0,dawn=!wait&&!fatal&&seconds>=DAY-this.s.elapsed-1e-6;
-    const cozy=dawn&&seconds>=70&&after.hunger>0&&after.thirst>0;
+    const cozy=dawn&&seconds>=rules.SLEEP.full&&after.hunger>0&&after.thirst>0;
     const heal=cozy?Math.min(100-after.hp,fire.kind==="cabin"?14:4):0;
     return {
-      fatal,dawn,heal,cozy,
+      fatal,dawn,heal,cozy,seconds,
+      morningLimit:wait?null:ENERGY.max-rules.dawnFatigue(this.p.fatigue,this.p.nightSleep+seconds),
       hunger:Math.round(after.hunger),thirst:Math.round(after.thirst),
       damage:Math.round(hp-after.hp)
     };
   }
 
-  passAtCamp(place,seconds){
+  passAtCamp(place,seconds,activity){
     this.indoors=place.kind==="cabin";
-    try{return this.advanceTime(seconds);}
+    try{return this.advanceTime(seconds,{activity});}
     finally{this.indoors=false;}
   }
 
+  napForecast(place,short=false){
+    const p=this.p,daylight=rules.NIGHT-this.s.elapsed;
+    if(!p.fatigue||daylight<=0||!["hearth","cabin"].includes(place?.kind))return null;
+    const rate=rules.SLEEP[place.kind];
+    const available=place.kind==="cabin"?daylight:Math.min(daylight,place.until-this.time);
+    if(!(available>0))return null;
+    const seconds=Math.min(available,short?rules.SLEEP.short:Infinity,Math.ceil(p.fatigue/rate-1e-6));
+    const {hp,hunger,thirst}=p,after={hp,hunger,thirst};
+    rules.needs(after,seconds,false);
+    const debt=Math.max(0,p.fatigue-rate*seconds);
+    const fresh=Math.min(rules.TREK.freshMax,Math.max(0,this.freshLeft()-seconds)+seconds*rules.TREK.freshRate);
+    return {seconds,fresh,limit:this.energyMax(debt),chop:Math.ceil(this.workTime("wood",this.time+seconds,debt)-1e-7),
+      damage:Math.round(hp)-Math.round(after.hp),fatal:after.hp<=0,
+      hunger:Math.round(after.hunger),thirst:Math.round(after.thirst)};
+  }
+
+  nap(short=false){
+    if(this.s.sleep)return false;
+    const place=this.near(),plan=this.napForecast(place,short);
+    if(!plan)return this.deny("白天疲劳时，可以在木屋或燃烧的篝火旁补觉。");
+    if(plan.fatal)return this.deny("补觉期间会因饥渴倒下，先补充食水。");
+    return this.startSleep(place,short?"short":"nap",plan.seconds);
+  }
+
   waitNight(){
+    if(this.s.sleep)return false;
     const fire=this.near();
     if(!["cabin","hearth"].includes(fire?.kind)||this.s.elapsed>=rules.NIGHT)return false;
     if(!this.passAtCamp(fire,this.campDuration(fire,true)))return false;
@@ -3327,33 +3686,110 @@ class Game {
   }
 
   rest(){
+    if(this.s.sleep)return false;
     const fire=this.near();
     if((fire?.kind!=="cabin"&&(fire?.kind!=="hearth"||fire.until<=this.time))||this.s.elapsed<rules.NIGHT)
       return this.deny("入夜后才能在燃烧的篝火旁睡下。");
-    const start=this.s.day,food=Math.round(this.p.hunger),water=Math.round(this.p.thirst);
-    const forecast=this.campForecast(fire),inside=fire.kind==="cabin";
-    this.s.field.lastRest=fire.id;
-    if(!this.passAtCamp(fire,this.campDuration(fire,false)))return false;
-    const detail="暖意 "+Math.round(this.p.warmth)+" · 饱腹 "+food+" → "+Math.round(this.p.hunger)+
-      " · 水分 "+water+" → "+Math.round(this.p.thirst);
-    // dawn() owns the day-change receipt. The journal keeps full before/after figures.
-    if(this.s.day>start){
-      const date=this.meeting();
-      this.p.hp=Math.min(100,this.p.hp+forecast.heal);
-      const summary=inside?"屋内安睡 · 没烧柴":forecast.cozy?"篝火旁睡暖了":"露营过夜";
-      this.receipt.detail=summary+(forecast.heal?" · 生命 +"+Math.round(forecast.heal):"")+" · "+
-        (date?date.person.name+"在"+date.location+"等你 · 带"+itemsText(date.cost):detail);
-      if(inside&&!date)this.receipt.brief="免柴"+(forecast.heal?" · 生命 +"+Math.round(forecast.heal):"")+
-        " · 饱腹 "+Math.round(this.p.hunger)+" · 水分 "+Math.round(this.p.thirst);
-      this.log("你",this.receipt.detail);
-      this.flash=null;
-      return true;
+    return this.startSleep(fire,"night",DAY-this.s.elapsed);
+  }
+
+  sleepPlace(){
+    const id=this.s.sleep?.id;
+    return id&&this.s.field.structures.find(n=>n.id===id&&["hearth","cabin"].includes(n.kind));
+  }
+
+  startSleep(place,kind,seconds){
+    if(this.s.sleep||this.buildingSite||this.fieldAction||this.p.attack>0||this.p.dodge>0||!(seconds>0))return false;
+    const p=this.p;
+    if(kind==="night")this.s.field.lastRest=place.id;
+    this.s.sleep={id:place.id,kind,started:this.time,until:this.time+seconds,
+      cap:this.energyMax(),food:Math.round(p.hunger),water:Math.round(p.thirst),hp:Math.round(p.hp)};
+    this.indoors=place.kind==="cabin";
+    this.pendingAction=this.aimPreview=this.flash=this.receipt=this.lastWakeReason=null;
+    this.sprinting=this.jogging=false;
+    this.runDistance=0;
+    return true;
+  }
+
+  sleepCue(){
+    const place=this.sleepPlace();
+    if(!place||this.indoors)return null;
+    const rival=this.enemy(),p=this.p;
+    const direction=n=>world.compass(n.x-p.x,n.y-p.y)+"侧";
+    if(rival&&!rival.down&&distance(p,rival)<220&&this.canSee(rival))
+      return {kind:"danger",text:direction(rival)+(rival.windup>0?"有人要动手！":"有急促的脚步声")};
+    const beast=this.s.field.beasts.find(n=>n.type==="boar"&&!n.down&&distance(n,p)<86&&this.canSee(n));
+    if(beast)return {kind:"beast",text:direction(beast)+(beast.windup>0?"野猪要冲过来了！":"传来野猪的低吼")};
+    const night=this.s.sleep.kind==="night";
+    const fuel=night?this.campDuration(place,false):place.until-this.time;
+    if(fuel<=10&&(night?fuel+1e-6<this.s.sleep.until-this.time:place.until<=this.s.sleep.until+1e-6))return {kind:"ember",text:"火快灭了，起身添柴"};
+    const guest=this.s.npcs.find(n=>!n.down&&distance(p,n)<97&&this.canSee(n));
+    return guest?{kind:"steps",text:direction(guest)+"有人走动"}:null;
+  }
+
+  sleepTick(dt){
+    const sleep=this.s.sleep,place=this.sleepPlace();
+    if(!sleep)return;
+    if(!place||!this.inReach(place))return this.wake();
+    const end=Math.min(sleep.until,this.indoors?Infinity:place.until);
+    const left=end-this.time;
+    if(left>1e-6){
+      const step=dt+1e-6>=left?left:dt;
+      const ok=this.advanceTime(step,{sleeping:true,activity:sleep.kind==="night"?"sleep":place.kind});
+      if(!this.s.sleep)return; // Rescue already resolved.
+      if(!ok)return this.wake("hit");
+      if(this.time+1e-6<sleep.until&&(this.indoors||this.time+1e-6<place.until))return;
     }
-    return this.report("campfire",fire,"火灭了，你醒来了",detail+" · 可添柴复燃");
+    if(sleep.kind!=="night"&&!this.indoors&&this.time+1e-6>=place.until)return this.wake("fire");
+    if(this.time+1e-6>=sleep.until)return this.wake(sleep.kind==="night"?"dawn":"done");
+    return this.wake("fire");
+  }
+
+  wake(reason="manual"){
+    const sleep=this.s.sleep,place=this.sleepPlace(),p=this.p;
+    if(!sleep)return false;
+    const inside=this.indoors,spent=Math.max(0,this.time-sleep.started);
+    delete this.s.sleep;
+    this.indoors=false;
+    this.lastWakeReason=reason;
+    if(reason==="defeat")return false;
+    if(place&&this.inReach(place))this.focusNode=place;
+    const title={manual:"你醒了",hit:"遭到袭击，惊醒了",fire:"火灭了，你醒来了",done:sleep.kind==="short"?"小憩结束":"补觉结束"}[reason];
+    const elapsed=Math.floor(spent+1e-6);
+    if(sleep.kind!=="night"){
+      p.freshUntil=this.time+Math.min(rules.TREK.freshMax,this.freshLeft()+spent*rules.TREK.freshRate);
+      const damage=sleep.hp-Math.round(p.hp);
+      return this.report("campfire",place||p,title+" · "+elapsed+" 秒","上限 "+sleep.cap+" → "+this.energyMax()+
+        " · 精神充沛 "+Math.floor(this.freshLeft()+1e-6)+" 秒"+(damage>0?" · 生命 −"+damage:"")+
+        " · 饱腹 "+Math.round(p.hunger)+" · 水分 "+Math.round(p.thirst));
+    }
+    const detail="暖意 "+Math.round(p.warmth)+" · 饱腹 "+sleep.food+" → "+Math.round(p.hunger)+
+      " · 水分 "+sleep.water+" → "+Math.round(p.thirst);
+    if(reason!=="dawn")return this.report("campfire",place||p,title,"本夜已睡 "+Math.floor(p.nightSleep+1e-6)+" 秒 · "+detail);
+    const deep=spent>=rules.SLEEP.full-1e-6;
+    if(deep)p.freshUntil=this.time+rules.TREK.freshMax;
+    const cozy=deep&&p.hunger>0&&p.thirst>0;
+    const heal=cozy?Math.min(100-p.hp,inside?14:4):0;
+    p.hp+=heal;
+    const date=this.meeting(),summary=inside?"屋内安睡 · 没烧柴":cozy?"篝火旁睡暖了":"露营过夜";
+    this.receipt.detail=summary+(heal?" · 生命 +"+Math.round(heal):"")+" · "+
+      (date?date.person.name+"在"+date.location+"等你 · 带"+itemsText(date.cost):detail);
+    if(inside&&!date)this.receipt.brief="免柴"+(heal?" · 生命 +"+Math.round(heal):"")+
+      " · 饱腹 "+Math.round(p.hunger)+" · 水分 "+Math.round(p.thirst);
+    this.log("你",this.receipt.detail);
+    this.flash=null;
+    return true;
   }
 
   dawn() {
     const s=this.s,p=this.p;
+    const wasFull=p.energy===this.energyMax();
+    p.fatigue=rules.dawnFatigue(p.fatigue,p.nightSleep);
+    const cap=this.energyMax();
+    s.field.lastNight={day:s.day,seconds:Math.floor(p.nightSleep+1e-6),limit:cap};
+    p.energy=wasFull&&p.nightSleep>0?cap:Math.min(p.energy,cap);
+    if(p.energy>=cap)p.winded=false;
+    p.nightSleep=0;
     for (const npc of s.npcs) {
       const actions=this.market.plan(npc.id)?3:npc.actions;
       for(let left=actions;left<2;left++) this.npcAction(npc);
@@ -3387,7 +3823,15 @@ class Game {
     s.gathered={}; s.hints={};
 
     this.log("电台","日结完成。幸存者带着前一日的装备与库存继续行动。");
-    return this.report("dawn",p,"第 "+s.day+" 日 · 天亮了","钓次恢复到 "+CAST_LIMIT+" / "+CAST_LIMIT+"，时间与幸存者的行动继续推进");
+    const morning=this.morningText();
+    this.report("dawn",p,"第 "+s.day+" 日 · 天亮了",morning+" · 钓次恢复至 "+CAST_LIMIT);
+    if(p.fatigue)this.receipt.brief=morning+" · 白天可补觉";
+    return true;
+  }
+
+  morningText(){
+    const last=this.s.field.lastNight;
+    return (last.seconds?"昨夜睡了 "+last.seconds+" 秒":"昨夜没睡")+" · 精力上限 "+last.limit;
   }
 
   enterTrial() {
@@ -3400,7 +3844,7 @@ class Game {
   }
 
   place(zone,x,y) {
-    this.pendingAction=null;
+    this.pendingAction=null;this.runDistance=0;this.jogging=false;
     Object.assign(this.p,{x,y,attack:0,dodge:0,cooldown:0});
     this.s.zone=zone;
     this.buildingSite=null;this.placement=null;
@@ -3476,7 +3920,7 @@ class Game {
     if(wasTrial)this.s.trial.guard.windup=0;
     if(seconds)this.advanceTime(seconds,{rescue:true});
     this.p.hp=63;this.p.warmth=Math.max(55,this.p.warmth);
-    this.p.energy=ENERGY.max;this.p.energyDelay=0;this.p.winded=false;
+    this.p.energy=this.energyMax();this.p.energyDelay=0;this.p.winded=false;
     this.p.hunger=Math.max(28,this.p.hunger);
     this.p.thirst=Math.max(28,this.p.thirst);
     this.s.npcs[3].windup=0;
@@ -3571,12 +4015,14 @@ class Game {
       }
       return;
     }
-    if (d>185||!this.canSee(enemy)) return;
-    if (d>47) this.moveActor(enemy,(p.x-enemy.x)/d,(p.y-enemy.y)/d,trial?81:92,dt);
-    else if (enemy.cooldown===0) enemy.windup=ENEMY_ATTACK.guard.duration;
+    const approaching=this.s.sleep&&!trial;
+    if (d>(approaching?215:185)||!this.canSee(enemy)) return;
+    if (d>47) this.moveActor(enemy,(p.x-enemy.x)/d,(p.y-enemy.y)/d,trial?81:approaching?38:92,dt);
+    else if (enemy.cooldown===0) enemy.windup=approaching?2:ENEMY_ATTACK.guard.duration;
   }
 
   butcher(node){
+    if(this.s.sleep)return false;
     const b=this.s.field.beasts.find(a=>a.id===node.id);
     if(!b?.down||b.removed||this.time-b.diedAt>=CORPSE_LIFE)return this.deny("尸体已经腐坏。");
     if(!this.p.bag.knife)return this.deny("需要石刀分解。随身图纸需要一份木材、一份碎石。");
@@ -3614,8 +4060,11 @@ class Game {
         }
       }else if(b.type==="hare"&&d<84&&d>0&&homeDist<170&&this.canSee(b)){
         this.moveActor(b,-dx/d,-dy/d,79,dt);
+      }else if(this.s.sleep&&!this.indoors&&b.type==="boar"&&d>48&&d<86&&homeDist<105&&this.canSee(b)){
+        // A wary boar keeps clear of the flames. Close encounters and charges still land.
+        this.moveActor(b,-dx/d,-dy/d,32,dt);
       }else if(!this.indoors&&b.type==="boar"&&d<(this.s.day<=7?72:100)&&homeDist<110&&this.canSee(b)){
-        if(d<=MELEE.fist.reach){if(!b.cooldown)b.windup=ENEMY_ATTACK.boar.duration;}
+        if(d<=MELEE.fist.reach){if(!b.cooldown)b.windup=this.s.sleep?2:ENEMY_ATTACK.boar.duration;}
         else this.moveActor(b,dx/d,dy/d,49,dt);
       }else if(homeDist>4&&d>110){
         this.moveActor(b,(b.homeX-b.x)/homeDist,(b.homeY-b.y)/homeDist,27,dt);
@@ -3708,6 +4157,30 @@ class Game {
         const branch=this.branchSites.find(b=>this.branchFree(b)&&distance(n,b)<48);
         if(branch)this.collectBranch(n,branch);
       }
+      // A passing traveller can leave the route to warm up, then retrace the same clear line.
+      if(n.fireVisit){
+        const visit=n.fireVisit,fire=this.sleepPlace();
+        const returning=!fire||fire.id!==visit.id||this.indoors||!!plan||this.time>=visit.until;
+        const target=returning?visit:fire,d=distance(n,target);
+        if(returning&&d<=48*dt){n.x=visit.x;n.y=visit.y;delete n.fireVisit;}
+        else if(returning||d>46){
+          const step=Math.min(48*dt,d)/d;
+          n.x+=(target.x-n.x)*step;n.y+=(target.y-n.y)*step;
+        }
+        continue;
+      }
+      if(!plan&&local&&this.s.sleep?.kind==="night"&&!this.indoors&&n.visitedFire!==this.s.day&&
+        !n.fishingTrip&&n.relation>=0&&distance(this.p,n)<155&&this.canSee(n)){
+        const fire=this.sleepPlace();
+        const clear=()=>{for(let i=1;i<=14;i++){
+          if(!world.walkable(n.x+(fire.x-n.x)*i/14,n.y+(fire.y-n.y)*i/14))return false;
+        }return true;};
+        if(distance(fire,n)<135&&world.visible(n.x,n.y,fire.x,fire.y,135)&&clear()){
+          n.visitedFire=this.s.day;
+          n.fireVisit={id:fire.id,x:n.x,y:n.y,until:this.time+6};
+          continue;
+        }
+      }
       if(n.pause>0){n.pause-=dt;continue;}
       const dest=route[n.leg],dx=dest.x-n.x,dy=dest.y-n.y,d=Math.hypot(dx,dy);
       const speed=43+(i%7)*4;
@@ -3766,11 +4239,20 @@ class Game {
     return true;
   }
 
+  energyMax(fatigue=this.p.fatigue){
+    return ENERGY.max-Math.ceil(Math.max(0,fatigue-1e-6));
+  }
+
+  recoveryFactor(){
+    return (1-.2*this.strain())*(this.freshLeft()>0 ? 1.15 : 1);
+  }
+
   recoverEnergy(dt){
     const p=this.p,wait=Math.min(dt,p.energyDelay);
     p.energyDelay-=wait;
-    p.energy=Math.min(ENERGY.max,p.energy+ENERGY.recovery*(dt-wait));
-    if(p.energy===ENERGY.max)p.winded=false;
+    const cap=this.energyMax();
+    p.energy=Math.min(cap,p.energy+ENERGY.recovery*this.recoveryFactor()*(dt-wait));
+    if(p.energy===cap)p.winded=false;
   }
 
   advanceCombat(dt){
@@ -3787,6 +4269,7 @@ class Game {
     const p=this.p, s=this.s;
     const {dx=0,dy=0,aim}=input;
     dt=clamp(dt,0,.055);
+    if(s.sleep)return this.sleepTick(dt);
     this.worldClock+=dt;
     const startElapsed=s.elapsed,fire=this.localFire();
     s.elapsed+=dt;
@@ -3806,25 +4289,36 @@ class Game {
     }
     if(this.focusNode&&!this.inReach(this.focusNode))this.focusNode=null;
     this.sprinting=false;
+    if(!input.sprint||!moveSize||p.dodge>0||strike||s.zone!=="island")this.runDistance=0;
+    if(!this.runDistance)this.jogging=false;
     if (p.dodge>0) this.moveActor(p,Math.cos(p.facing),Math.sin(p.facing),498,Math.min(dt,p.dodge));
     else if (moveSize>0) {
       if (!input.manualAim) p.facing=Math.atan2(dy,dx);
       const run=input.sprint&&!p.winded&&p.energy>0;
-      const speed=run?SPRINT_SPEED:WALK_SPEED;
+      const nextCost=ENERGY.sprintPerSecond*moveDt*this.sprintFactor();
+      // The first sprint stays manual. On a sustained hold outside combat,
+      // settle into a steady run instead of repeatedly draining the ring.
+      if(this.runDistance>=950&&run&&(this.jogging||!this.inCombat())){
+        if(p.energy>=ENERGY.dodge&&p.energy<=ENERGY.dodge+nextCost)this.jogging=true;
+      }else this.jogging=false;
+      const speed=this.jogging?this.paceSpeed():run?SPRINT_SPEED:WALK_SPEED;
       const x=p.x,y=p.y,step=Math.min(speed*moveDt*Math.min(1,moveSize),input.travelLimit??Infinity);
       this.moveActor(p,dx/moveSize,dy/moveSize,step,1);
       const moved=Math.hypot(p.x-x,p.y-y);
+      if(input.sprint&&s.zone==="island")this.runDistance+=moved;
       if(run&&moved>0){
         this.sprinting=true;
-        this.drainEnergy(ENERGY.sprintPerSecond*moved/SPRINT_SPEED);
-      }
+        if(!this.jogging)this.drainEnergy(ENERGY.sprintPerSecond*moved/SPRINT_SPEED*this.sprintFactor());
+      }else if(!moved){this.jogging=false;this.runDistance=0;}
+      this.travel(moved);
     }
     if(fire&&!moveSize&&!strike)this.clearFlames(fire,dt);
+    this.advanceNeeds(dt,moveSize>0,startElapsed,this.buildingSite?"build":this.fieldAction?.node.kind);
     if(!this.sprinting)this.recoverEnergy(dt);
+    else p.energy=Math.min(p.energy,this.energyMax());
     this.advanceCombat(dt);
     const next=this.pendingAction;
     if(next&&p.dodge<=0&&(next.action==="dodge"?p.attack:p.cooldown)<=0)this.requestAction(next.action,next.angle);
-    rules.needs(p,dt,moveSize>0);
     if(s.zone==="island")rules.climate(p,startElapsed,dt,!!fire);
     this.nightWind(startElapsed,s.elapsed);
     // Starvation, thirst and cold still cost health but must not block self-rescue.
@@ -3903,9 +4397,10 @@ const verbs={flint:"挑选打火石 · 42秒",brushwood:"捆一束柴 · 54秒",
 
 function prompt(game,node){
   if(!node)return "";
+  if(node.lost)return node.name;
   if(node.kind==="cabin")return game.s.elapsed>=gameRules.NIGHT?"进屋过夜":"进屋 · 储物";
+  if(node===game.buildingSite)return "施工还需 "+game.buildSeconds(node)+" 秒";
   if(node.project==="cabin")return "木屋 · "+gameRules.sitePlan(node).name;
-  if(node===game.buildingSite)return "施工 "+Math.floor(node.work)+" / "+window.SkyIsland.rules.BUILDINGS[node.project].work;
   if(node.kind==="hearth")return node.primed?"点燃篝火":node.until>game.time?"照看篝火":"余烬 · 重新生火";
   if(node.kind==="pool"&&game.s.casts>=CAST_LIMIT)return "今日钓次已用尽";
   if(node.kind==="pool"&&!game.p.bag.rod)return "先用落枝制作钓竿";
@@ -3916,7 +4411,7 @@ function prompt(game,node){
   }
   if(node.kind==="food"&&game.s.day===1)return "果实未熟";
   if((game.s.gathered[node.id]?.count||0)>=2)return "已采完 · 明日恢复";
-  const cost=gameRules.workTime(node.kind==="pool"?"fish":node.kind,game.time);
+  const cost=game.workTime(node.kind==="pool"?"fish":node.kind);
   if(cost&&node.kind!=="dispatch"){
     const verb=node.kind==="wood"?"伐木 ×"+game.yieldCount(node):verbs[node.kind].split(" · ")[0];
     return verb+" · "+Math.ceil(cost)+"秒";
@@ -4117,6 +4612,15 @@ function effectLayer(ctx,game){
   const task=game.fieldAction;
   const lastSwing=game.effects.findLast(e=>e.kind==="swing"&&e.zone===game.s.zone);
   const hitLabels=[];
+  if(task?.kind==="observe"){
+    const t=Math.min(1,(game.worldClock-task.time)/task.duration);
+    ctx.save();ctx.strokeStyle="#f7eec4";ctx.lineWidth=1.6;
+    for(const k of [t,t-.27])if(k>0){
+      ctx.globalAlpha=.8*(1-k);
+      ctx.beginPath();ctx.ellipse(task.x,task.y,16+110*k,9+66*k,0,0,Math.PI*2);ctx.stroke();
+    }
+    ctx.restore();
+  }
   if(task?.kind==="fish")cast(ctx,game,task,(game.worldClock-task.time)/task.duration*1.12);
   for(const e of game.effects){
     const age=game.worldClock-e.time;
@@ -5347,6 +5851,12 @@ function chart(c,g,x,y,w,h,large){
     square(a-3,b-3,6,color);
     if(large&&a>0&&a<w&&b>0&&b<h&&["site","hearth","chest","shelter","cabin"].includes(n.kind)&&n!==target)text(n.name,a+27,b+14,color,12);
   }
+  for(const n of s.field.drops){
+    if(!n.lost)continue;
+    const [a,b]=point(n.x,n.y);
+    square(a-4,b-4,8,"#5b412b");square(a-2,b-2,4,"#ffcc67");
+    if(large&&a>0&&a<w&&b>0&&b<h)text("遗落物资",a,b-12,"#714123",12);
+  }
   const [px,py]=point(p.x,p.y);
   const pin=(node,color)=>{
     const [a,b]=point(node.x,node.y);
@@ -5410,7 +5920,7 @@ function keyframe(age,ends){
 function fishingFrame(age){return keyframe(age,CAST_TIMES);}
 function aimAt(event){return Math.atan2(event.y-event.fromY,event.x-event.fromX);}
 function recentWork(game){
-  if(game.fieldAction)return game.fieldAction;
+  if(game.fieldAction)return game.fieldAction.kind==="observe"?null:game.fieldAction;
   return game.effects.findLast(e=>!e.performed&&(e.kind==="fish"||e.kind==="gather")&&e.zone===game.s.zone&&
     game.worldClock-e.time<(e.kind==="fish"?CAST_TIMES[3]:GATHER_TIMES[3])&&
     Math.hypot(game.p.x-e.fromX,game.p.y-e.fromY)<15);
@@ -6787,6 +7297,13 @@ const nodePrints={
 };
 function paintNode(ctx,n,depleted=false,day=1){
   const {kind,x,y}=n;
+  if(n.lost){
+    oval(ctx,x+2,y+2,26,6,"#36241661");
+    if(!root.InkCrew.prop(ctx,0,x,y,50,.79))box(ctx,x,y,15,"#c79a5c");
+    fillPoly(ctx,[[x+11,y-38],[x+12.5,y-32],[x+17,y-31],[x+12.5,y-30],
+      [x+11,y-24],[x+10,y-30],[x+5,y-31],[x+10,y-32]],"#fff0b8");
+    return;
+  }
   if(!depleted){
     if(kind==="hearth"&&bank){bank.firepit(ctx,x,y);return;}
     if(bank&&["branch","pool","water","dispatch","chest","shelter"].includes(kind)){
@@ -7097,6 +7614,32 @@ function shadeHorizon(ctx,p,view){
   g.addColorStop(0,"rgba(18,39,44,0)");g.addColorStop(.58,"rgba(48,75,73,.18)");g.addColorStop(1,"rgba(41,70,73,.82)");
   ctx.fillStyle=g;ctx.fillRect(view.x0,view.y0,view.x1-view.x0,view.y1-view.y0);
 }
+function sleepingFigure(c,p,fire,time){
+  // Head turned away from the light, feet towards the fire. Keep the shadow pinned.
+  c.save();c.translate(p.x,p.y);c.scale(fire.x<p.x?-1:1,1);c.rotate(-.16);
+  oval(c,0,1,27,7,"#1a141585");
+  c.translate(0,-2);c.scale(1,1+.025*Math.sin(time*2.6));
+  const patch=(path,fill,stroke="#392927")=>{
+    const shape=new Path2D(path);
+    c.fillStyle=fill;c.fill(shape);
+    c.lineWidth=.88;c.strokeStyle=stroke;c.stroke(shape);
+  };
+  patch("M-22 1Q-27 -6 -21 -10L-5 -11 0 3 -18 4Z","#956344");
+  const jog=document.getElementById("ink-jog");
+  if(jog?.naturalWidth){
+    c.save();c.translate(-16,-5);c.rotate(-.94);
+    c.drawImage(jog,1120,0,280,124,-28,-13.2,56,24.8);c.restore();
+  }else oval(c,-15,-6,9,8,"#3c2926");
+  patch("M-10 -12Q-5 -17 2 -16Q-1 -5 -8 2L-12 -1Z","#c06337");
+  patch("M-8 2Q-5 -3 -5 -12Q-3 -18 8 -17Q18 -15 22 -7L24 -2Q21 6 7 4L-4 5Z","#635449");
+  patch("M-6 -1Q-1 -5 -2 -13Q0 -19 8 -16L16 -12 20 -8 17 -4Q6 0 -6 -1Z","#a1835b","#73523a");
+  patch("M-9 1Q-4 -4 -5 -13L-2 -16Q-1 -3 -6 4Z","#d4ac76");
+  line(c,[[3,-13],[9,-8],[7,-5]],"#785945",.8);
+  line(c,[[3,2],[11,0],[16,-5]],"#433532",.8);
+  line(c,[[1,-15],[6,-16],[11,-14]],"#dfb777",.8);
+  c.restore();
+}
+
 function character(ctx,actor,kind,color,heading,walk,game) {
   const player=kind==="player", hostile=kind==="hostile";
   const held=player?(actor.attack>0?actor.swingWeapon:game.weapon()):null;
@@ -7285,6 +7828,25 @@ function createRenderer(canvas,study=null) {
 
         if(n.kind==="cache"&&s.cacheDay!==s.day)root.InkCrew.prop(ctx,0,n.x,n.y,63);
       }
+      // Pairs of split hoofprints or long rabbit prints near occupied habitat.
+      for(const b of s.field.beasts){
+        if(b.down||!onScreen(b.homeX,b.homeY,view,55))continue;
+        const x=b.homeX-34,y=b.homeY+19;
+        if(!game.canSee({x,y}))continue;
+        ctx.save();ctx.translate(x,y);ctx.rotate(-.46);
+        for(let i=0;i<3;i++){
+          const u=i*11,v=(i%2)*5;
+          ctx.globalAlpha=.35+.1*i;
+          if(b.type==="boar"){
+            oval(ctx,u,v-1.5,3,1.1,"#44322b",.22);
+            oval(ctx,u,v+1.5,3,1.1,"#44322b",-.22);
+          }else{
+            oval(ctx,u,v,3.2,1.2,"#594936");
+            oval(ctx,u+4,v-3,1.3,1.1,"#594936");
+          }
+        }
+        ctx.restore();
+      }
       for(const track of game.tracks){
         if(!onScreen(track.x,track.y,view)||!game.canSee(track))continue;
         ctx.save();ctx.translate(track.x,track.y);ctx.rotate(track.angle);ctx.globalAlpha=.67*(1-(t-track.time)/52);
@@ -7304,7 +7866,7 @@ function createRenderer(canvas,study=null) {
     const flames=trial?[]:s.field.structures.filter(f=>f.kind==="hearth"&&f.until>game.time&&
       onScreen(f.x,f.y,view,140)&&game.canSee(f));
     const combat=game.inCombat();
-    const busy=inspection||game.fieldAction||game.buildingSite||combat;
+    const busy=inspection||s.sleep||game.fieldAction||game.buildingSite||combat;
     const near=busy||game.placement?null:game.touch?.node||game.hoverNode||game.near();
     if(game.touch){
       const dest=game.touch,d=Math.hypot(dest.x-p.x,dest.y-p.y);
@@ -7337,10 +7899,10 @@ function createRenderer(canvas,study=null) {
     // Fishing and trading can put two people on precisely the same approach.
     // Keep the survivor readable without moving a pickup or combat target.
     const sharedSpot=(actor,kind)=>kind==="npc"&&Math.abs(actor.x-p.x)<18&&Math.abs(actor.y-p.y)<28;
-    const depth=([actor,kind])=>sharedSpot(actor,kind)?Math.min(actor.y,p.y-1):actor.y+(kind==="flame"?12:0);
+    const depth=([actor,kind])=>game.indoors&&actor.id===s.sleep?.id?Infinity:sharedSpot(actor,kind)?Math.min(actor.y,p.y-1):actor.y+(kind==="flame"?12:0);
     const scene=[...scenery,...actors,...flames.map(f=>[f,"flame"])].sort((a,b)=>depth(a)-depth(b));
     for(const [actor,kind,color,heading] of scene) {
-      if(kind==="cabin"){root.CabinArt.draw(ctx,actor,p,dusk,fx.smooth?t:0,inspection?.node===actor);continue;}
+      if(kind==="cabin"){root.CabinArt.draw(ctx,actor,p,dusk,fx.smooth?t:0,inspection?.node===actor||game.indoors&&actor.id===s.sleep?.id);continue;}
       if(kind==="tree"){actor.windPhase=t;drawTree(ctx,actor,p,nearby,canopyLayer);continue;}
       if(kind==="prop"){paintNode(ctx,actor,s.gathered[actor.id]?.count>=2,s.day);continue;}
       if(kind==="flame"){
@@ -7357,7 +7919,11 @@ function createRenderer(canvas,study=null) {
         }
         continue;
       }
-      if(kind==="hostile"&&actor.windup>0)fx.windup(ctx,actor);
+      if(kind==="player"&&s.sleep){
+        if(!game.indoors)sleepingFigure(ctx,actor,game.sleepPlace(),fx.smooth?t:0);
+        continue;
+      }
+      if(!game.indoors&&kind==="hostile"&&actor.windup>0)fx.windup(ctx,actor);
       const last=motion.get(actor);
       const dist=last?Math.hypot(actor.x-last.x,actor.y-last.y):0;
       const moving=dist>.025&&dist<40;
@@ -7371,7 +7937,7 @@ function createRenderer(canvas,study=null) {
       if(kind==="wildlife"){
         const art=document.getElementById("wildlife-art"),hare=actor.type==="hare";
         if(!painted)oval(ctx,actor.x+2,actor.y+3,hare?11:19,hare?3.6:5.2,"#2439325b");
-        if(actor.windup>0)fx.windup(ctx,actor);
+        if(!game.indoors&&actor.windup>0)fx.windup(ctx,actor);
         const frame=actor.down?3:actor.windup>0?2:moving&&fx.smooth?1+Math.floor(walk.phase*2):0;
         if(art.naturalWidth){
           const w=art.naturalWidth/4,h=art.naturalHeight/2,size=painted?(hare?32:49):(hare?45:61);
@@ -7421,7 +7987,7 @@ function createRenderer(canvas,study=null) {
       }
     }
     const guest=game.meeting()?.person;
-    if(!inspection)for(const [actor,kind,, ,name] of actors) {
+    if(!inspection&&!game.indoors)for(const [actor,kind,, ,name] of actors) {
       if(kind==="npc"&&(combat||trial&&Math.hypot(actor.x-s.trial.guard.x,actor.y-s.trial.guard.y)<90&&!s.trial.guard.down))continue;
       if(!actor.down&&(guest===actor||kind==="npc"&&game.meeting(actor.id))){
         fx.words(ctx,"◆ "+name+" · 赴约",actor.x,actor.y-72,"#91ffda",14);continue;
@@ -7669,11 +8235,11 @@ function site(g){
   const caption=cabin?["打好地基，准备立墙","为附近的篝火挡风","关门安睡，过夜免柴"][n.stage]:n.project==="hearth"?"生火取暖，解锁木屋":"把多余的物资留在营地";
   const label=ready?'继续施工':canFinish?'交料并施工':useful?'交付随身材料':'还缺材料';
   return [cabin?plan.name:"搭建"+plan.name,'<div class="camp-caption">'+caption+'</div>'+(cabin?progress(n.stage):'')+'<div class="material-list">'+rows+'</div>'+
-    '<div class="work-info">还需施工 '+Math.ceil(plan.work-n.work)+' 秒　·　移动可暂停</div>'+
+    '<div class="work-info">还需施工 '+g.buildSeconds(n)+' 秒　·　移动可暂停</div>'+
     action("work-site",label,glyph("tools"),!useful&&!ready,"main-act")+
     '<div class="undo">'+action("cancel-site","撤销工地","")+'<small>材料会留在脚边</small></div>'];
 }
-function cabin(g,restButton){
+function cabin(g,restButton,napButton){
   const n=g.near(),s=n.stock,night=g.s.elapsed>=rules.NIGHT;
   const provision=(key,id,label,full)=>{
     const count=s[id],bag=g.p.bag[id];
@@ -7692,16 +8258,27 @@ function cabin(g,restButton){
   const call=g.canListen()?action("radio","听夜话",glyph("signal")):"";
   return ["木屋",'<div class="goods">'+food+water+action("storage","储物",glyph("chest"))+'</div>'+
     '<div class="camp-kicker">营地设施</div><div class="kits">'+kits+'</div>'+
-    '<div class="bedtime">'+restButton(n,!night)+call+'</div>'+
-    '<div class="camp-foot">先用屋内存粮和水。食水充足，睡满 70 秒到天亮可回 14 血。</div>'];
+    napButton(n)+'<div class="bedtime">'+restButton(n,!night)+call+'</div>'+
+    '<div class="camp-foot">'+restTip(g,n,"先用屋内存粮和水。食水充足，连续睡满 70 秒到天亮可回 14 血。")+'</div>'];
 }
-function hearth(g,restButton,forecast){
+function restTip(g,place,otherwise){
+  const plan=g.napForecast(place);
+  if(!plan)return otherwise;
+  const brief=g.napForecast(place,true);
+  return "精神充沛 · "+(brief.seconds<plan.seconds?"小憩 "+Math.floor(brief.fresh)+" 秒 / ":"")+
+    "补觉 "+Math.floor(plan.fresh)+" 秒 · 远行省力";
+}
+function hearth(g,restButton,forecast,napButton){
   const {s,p}=g,fire=g.near(),lit=fire.until>g.time,night=s.elapsed>=rules.NIGHT;
   const fuel=lit?Math.ceil(fire.until-g.time):0,left=Math.ceil((night?rules.DAY:rules.NIGHT)-s.elapsed);
   const time=(night?"距天亮 ":"距入夜 ")+left+" 秒";
   const status=lit?"余火 "+fuel+" 秒":fire.primed?"点火就绪":"火已熄灭";
   const {extra,held,missing}=g.firePlan(fire);
-  const wind=extra?(night||lit?"到天亮":"入夜再点")+"需添 "+extra+" 份柴 · 随身 "+held+
+  const nap=g.napForecast(fire);
+  const wind=nap?(nap.limit<100&&fire.until-g.time<rules.NIGHT-s.elapsed?"余火不够补满，添柴可多睡一会儿":
+      (nap.seconds>rules.SLEEP.short?"小憩后余火 "+Math.ceil(fire.until-g.time-rules.SLEEP.short)+" 秒 · ":"")+
+      "补觉后余火 "+Math.ceil(Math.max(0,fire.until-g.time-nap.seconds))+" 秒"):
+    extra?(night||lit?"到天亮":"入夜再点")+"需添 "+extra+" 份柴 · 随身 "+held+
     (missing?" · 还缺 "+missing:""):"火力够到天亮";
   const supply=fire.primed?action("burn-ignite","点引火柴　·　"+rules.STARTER+" 秒",icon("fire")):
     ["fuel","wood"].map(id=>action("burn-"+id,(lit?"添":"点燃")+ITEMS[id]+" ×"+p.bag[id],glyph(id),!p.bag[id])).join("");
@@ -7711,10 +8288,10 @@ function hearth(g,restButton,forecast){
   const cook=p.talent==="artisan"?action("meal",'<div><b>准备口粮</b><small>木材 ×1 · 每日一次</small></div>',glyph("food"),!p.bag.wood||s.mealDay===s.day):"";
   return ["篝火",'<div class="fire-time">'+status+'　'+time+'</div><div class="weather">'+forecast(fire)+
     (wind?'<small>'+wind+'</small>':'')+'</div><div class="goods fire-actions">'+supply+'</div>'+
-    '<div class="goods fire-actions">'+craft+cook+'</div>'+
+    napButton(fire)+'<div class="goods fire-actions">'+craft+cook+'</div>'+
     (links?'<div class="goods fire-actions">'+links+'</div>':'')+
     '<div class="bedtime">'+restButton(fire,!night)+'</div>'+
-    '<div class="camp-foot">每份柴续燃 '+rules.BURN+' 秒。睡满 70 秒到天亮，食水有余可回 4 点生命。</div>'];
+    '<div class="camp-foot">'+restTip(g,fire,"每份柴续燃 "+rules.BURN+" 秒。连续睡满 70 秒到天亮，食水有余可回 4 点生命。")+'</div>'];
 }
 function storage(g){
   const n=g.near(),bag=g.p.bag;
@@ -8009,6 +8586,143 @@ root.HallUI={create};
 
 </script>
   <script>
+/* A live, non-modal camp view. The main frame remains the sole owner of game time. */
+window.SleepUI=(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const {ITEMS,rules}=window.SkyIsland;
+const {icon,paint}=window.IslandIllustrations;
+const glyph=window.CampUI.glyph;
+const clock=t=>Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
+
+// Short filtered noise envelopes, through the same opt-in audio context as combat.
+function noise(ctx,kind){
+  const beast=kind==="beast",rush=kind==="danger";
+  for(const delay of beast?[0]:[0,rush?.31:.49]){
+    const at=ctx.currentTime+delay,duration=beast?.62:.135;
+    const data=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duration),ctx.sampleRate);
+    const samples=data.getChannelData(0);
+    for(let i=0;i<samples.length;i++){
+      const t=i/ctx.sampleRate;
+      samples[i]=(Math.random()*2-1)*(beast?.65+.35*Math.sin(t*165):1);
+    }
+    const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+    src.buffer=data;filter.type="lowpass";filter.Q.value=beast?8:3;
+    filter.frequency.setValueAtTime(beast?260:625,at);
+    filter.frequency.exponentialRampToValueAtTime(beast?110:118,at+duration);
+    gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(beast?.48:rush?.87:.46,at+(beast?.14:.014));
+    gain.gain.exponentialRampToValueAtTime(.002,at+duration);
+    src.connect(filter);filter.connect(gain);gain.connect(ctx.destination);src.start(at);
+  }
+}
+
+function create({get,save,clearMovement,escape,sound}){
+  const layer=$("sleep"),pane=$("sleep-pane"),world=document.querySelector("main.viewport");
+  let view="",next=0,lastCue="",nextNoise=0,lastOffers="";
+  for(const [id,art] of [["sleep-chart","plan"],["sleep-market","market"]])
+    $(id).insertAdjacentHTML("afterbegin",glyph(art));
+
+  function market(g){
+    const lots=g.offers().map(o=>g.market.describe(o));
+    const key=lots.map(o=>o.token).join("|");
+    if(key===lastOffers&&$("sleep-lots"))return;
+    lastOffers=key;
+    const pos=$("sleep-lots")?.scrollTop||0;
+    lots.sort((a,b)=>Number(g.p.bag[b.give]>=b.count)-Number(g.p.bag[a.give]>=a.count));
+    pane.innerHTML='<header><b>交易大厅 · '+lots.length+' 笔</b><span>醒来后可接单</span></header>'+
+      '<div id="sleep-lots">'+(lots.map(o=>'<article><div><b>'+escape(o.person.name)+'</b><small>'+escape(o.spot.name)+
+        '</small></div><span>'+icon(o.give)+ITEMS[o.give]+' ×'+o.count+'</span> → <span>'+icon(o.get)+ITEMS[o.get]+
+        ' ×'+o.amount+'</span></article>').join("")||"暂时没人挂单")+'</div>';
+    paint(pane);$("sleep-lots").scrollTop=pos;
+  }
+
+  function chart(g){
+    const targets=[["east","东岗"],["north","旧补给站"],...g.s.field.structures
+      .filter(n=>n.kind==="hearth"||n.kind==="cabin").map(n=>[n.id,n.name])];
+    pane.innerHTML='<canvas id="sleep-sheet" width="760" height="430" aria-label="已探索的岛屿"></canvas>'+
+      '<div class="sleep-dest">醒后去'+targets.map(([id,label])=>'<button data-dest="'+escape(id)+
+        '" aria-pressed="'+(g.s.field.destination===id)+'">'+escape(label)+'</button>').join("")+'</div>';
+    const canvas=$("sleep-sheet");
+    window.SkyIslandRenderer.drawChart(canvas.getContext("2d"),g,0,0,canvas.width,canvas.height,true);
+  }
+  function browse(which){
+    if(!get().s.sleep)return;
+    view=which===view?"":which;
+    for(const id of ["chart","market"])$("sleep-"+id).setAttribute("aria-pressed",String(id===view));
+    pane.hidden=!view;
+    if(view==="chart")chart(get());
+    if(view==="market")market(get());
+    if(!view)pane.replaceChildren();
+  }
+  pane.addEventListener("click",e=>{
+    const id=e.target.closest("[data-dest]")?.dataset.dest;
+    if(!id||!get().s.sleep)return;
+    const f=get().s.field;
+    f.destination=f.destination===id?null:id;
+    chart(get());save();
+  });
+  function wake(){
+    if(!get().s.sleep)return;
+    get().wake();update(performance.now());
+  }
+  $("wake").addEventListener("click",wake);
+  $("sleep-chart").addEventListener("click",()=>browse("chart"));
+  $("sleep-market").addEventListener("click",()=>browse("market"));
+  $("sleep-sound").addEventListener("click",()=>$("sound").click());
+
+  function update(now){
+    const g=get(),s=g.s.sleep;
+    if(!s){
+      if(!layer.hidden){
+        world.inert=false;document.body.classList.remove("sleeping");
+        layer.hidden=true;view="";pane.hidden=true;pane.replaceChildren();
+        $("map").focus({preventScroll:true});save();
+      }
+      return;
+    }
+    if(layer.hidden){
+      clearMovement();
+      world.inert=true;document.body.classList.add("sleeping");
+      layer.hidden=false;next=nextNoise=0;lastCue="";
+      browse("");$("wake").focus({preventScroll:true});
+    }
+    if(now<next)return;
+    next=now+100;
+    const place=g.sleepPlace(),night=s.kind==="night",spent=g.time-s.started;
+    const total=night?spent+g.campDuration(place,false):s.until-s.started;
+    const left=Math.max(0,Math.ceil(total-spent));
+    const dawn=night&&Math.abs(total+s.started-s.until)<.001;
+    const end=night?(dawn?"天亮":"火灭"):!g.indoors&&place.until<=s.until+1e-6?"火灭":"醒来";
+    $("sleep-title").innerHTML=glyph("moon")+(g.indoors?"屋内":"火边")+(night?(g.indoors?"安睡":"露宿"):s.kind==="short"?"小憩":"补觉");
+    $("sleep-clock").textContent=clock(Math.floor(spent))+" · "+clock(left)+" 后"+end;
+    $("sleep-fill").style.width=100*Math.min(1,spent/Math.max(.01,total))+"%";
+    const cap="精力上限 "+g.energyMax();
+    $("sleep-detail").textContent=night?
+      (!dawn?"余火不足 · 醒来可添柴":total<rules.SLEEP.full?"睡到天亮 · 累计恢复精力":
+        spent<rules.SLEEP.full?"再睡 "+Math.ceil(rules.SLEEP.full-spent)+" 秒进入深睡":"深睡中 · 坚持到天亮"):
+      cap+" · 已恢复 "+Math.max(0,g.energyMax()-s.cap);
+    let cue=g.sleepCue();
+    if((!cue||cue.kind==="steps")&&(g.p.hunger<=0||g.p.thirst<=0))
+      cue={kind:"health",text:(g.p.thirst<=0?"缺水":"饥饿")+" · 生命降至 "+Math.ceil(g.p.hp)};
+    const warn=$("sleep-cue"),audio=sound();
+    if(warn.textContent!==(cue?.text||""))warn.textContent=cue?.text||"";
+    warn.hidden=!cue;layer.dataset.cue=cue?.kind||"";
+    if(audio&&!document.hidden&&cue&&["beast","danger","steps"].includes(cue.kind)&&(lastCue!==cue.kind||now>=nextNoise)){
+      noise(audio,cue.kind);
+      nextNoise=now+(cue.kind==="danger"?1260:4100);
+    }
+    lastCue=cue?.kind||"";
+    $("sleep-sound").textContent=$("sound").textContent;
+    $("sleep-sound").setAttribute("aria-pressed",String(!!audio));
+    if(view==="market")market(g);
+  }
+  return {update,wake,browse};
+}
+return {create};
+})();
+
+</script>
+  <script>
 /* Browser controls, HUD, dialogs and local persistence. */
 (function () {
 "use strict";
@@ -8029,7 +8743,7 @@ const woodcut=location.pathname.split("/").includes("woodcut");
 const storageKey=woodcut?"all-survivors-sky-island-woodcut-v1":"all-survivors-sky-island-v1";
 const sceneParams=new URLSearchParams(location.search);
 const sceneName=sceneParams.get("scene")||document.body.dataset.scene;
-const cabinStudy=sceneName==="cabin",groveStudy=sceneName==="grove",radioStudy=sceneName==="radio"||sceneName==="market",artStudy=groveStudy||radioStudy||sceneName==="camp"||cabinStudy;
+const sleepStudy=sceneName==="sleep",trekStudy=sceneName==="trek",cabinStudy=sceneName==="cabin",groveStudy=sceneName==="grove",radioStudy=sceneName==="radio"||sceneName==="market",artStudy=sleepStudy||trekStudy||groveStudy||radioStudy||sceneName==="camp"||cabinStudy;
 const keys=new Set(),tappedKeys=new Set();
 const controls={up:["w","arrowup"],down:["s","arrowdown"],left:["a","arrowleft"],right:["d","arrowright"]};
 const motionKeys=Object.values(controls).flat();
@@ -8059,6 +8773,31 @@ function load() {
 }
 function freshGame(){
   if(!artStudy)return new Game();
+  if(sleepStudy){
+    const g=new Game(197),{s,p}=g;
+    s.elapsed=rules.NIGHT+14;
+    const x=world.byId.home.x-205,y=world.byId.home.y+45;
+    Object.assign(p,{x,y,hp:80,thirst:90,hunger:90,facing:0});
+    p.bag.wood=2;
+    s.field.structures.push({id:"build-1",kind:"hearth",name:"篝火",x:x+36,y:y+14,until:g.time+165},
+      {id:"build-2",kind:"cabin",name:"木屋",x:x-112,y:y-25,stock:rules.empty(),rodUses:0});
+    s.field.nextStructure=3;
+    Object.assign(s.npcs[3],{x:x+178,y,relation:-1,windup:0,cooldown:0});
+    return Game.restore(JSON.stringify(s));
+  }
+  if(trekStudy){
+    // A disposable, identical load for every attempt. The test fire already has fuel.
+    const g=new Game(2247955725),{s,p}=g,{pine,home}=world.byId;
+    s.day=2;
+    s.field.lastNight={day:1,seconds:0,limit:70};
+    Object.assign(p,{x:pine.x+1080,y:pine.y-471,energy:70,fatigue:30,hunger:65,thirst:90});
+    Object.assign(p.bag,{axe:1,wood:2,cloth:1});
+    s.field.stock.cloth--;
+    s.field.structures.push({id:"build-1",kind:"hearth",name:"东岗篝火",x:p.x+44,y:p.y+10,until:g.time+140},
+      {id:"build-2",kind:"cabin",name:"云岬木屋",x:home.x+148,y:home.y-64,stock:rules.empty(),rodUses:0});
+    s.field.nextStructure=3;s.field.destination="build-2";
+    return Game.restore(JSON.stringify(s));
+  }
   const study=new Game(radioStudy?142:197),grove=world.nodeById.grove;
   if(cabinStudy){
     // Disposable construction trial. No inventory or quest flags leak into a normal save.
@@ -8114,7 +8853,7 @@ const restored=artStudy?null:load();
 let game=restored||freshGame();
 if(artStudy){
   $("save").disabled=true;
-  $("save").textContent=cabinStudy?"木屋试住":groveStudy?"林间试景":"营火试景";
+  $("save").textContent=sleepStudy?"夜袭试睡":trekStudy?"满载返程":cabinStudy?"木屋试住":groveStudy?"林间试景":"营火试景";
   $("save").title="重新打开即可重玩此场景";
 }
 let mode=null;
@@ -8220,7 +8959,7 @@ for(const event of ["fullscreenchange","webkitfullscreenchange"]){
   document.addEventListener(event,()=>setGameScreen(nativeFullscreen()===page));
 }
 window.addEventListener("keydown",event=>{
-  if(event.key==="Escape"&&page.classList.contains("game-full")&&!game.placement&&!game.touch&&!game.fieldAction&&!game.buildingSite&&!dialogue.open&&!nativeFullscreen()){
+  if(!game.s.sleep&&event.key==="Escape"&&page.classList.contains("game-full")&&!game.placement&&!game.touch&&!game.fieldAction&&!game.buildingSite&&!dialogue.open&&!nativeFullscreen()){
     setGameScreen(false);event.preventDefault();event.stopImmediatePropagation();
   }
 });
@@ -8291,7 +9030,7 @@ function drawWorkStatus(){
   const progress=task?(game.worldClock-task.time)/task.duration:site.work/plan.work;
   const verb=task?.kind==="fish"?(progress<.4/1.12?"抛竿":progress<.70/1.12?"线绷紧了…":"收线"):task?.label;
   const text=task?verb+(task.cost?" · 耗时 "+Math.ceil(task.cost)+" 秒":""):
-    (site.project==="cabin"?"":"搭建")+plan.name+" · 还需 "+Math.ceil(plan.work-site.work)+" 秒";
+    (site.project==="cabin"?"":"搭建")+plan.name+" · 还需 "+game.buildSeconds(site)+" 秒";
   if(workStatus.firstElementChild.textContent!==text)workStatus.firstElementChild.textContent=text;
   workStatus.lastElementChild.value=progress;
   const c=SkyIslandRenderer.cameraFor(game,map);
@@ -8317,7 +9056,13 @@ function drawStrike(){
 
 let energySide=1;
 function drawEnergyRing(){
-  const p=game.p,visible=p.energy<100;
+  const p=game.p,cap=game.energyMax(),visible=p.energy<100||cap<100;
+  if(energyRing.getAttribute("aria-valuemax")!==String(cap)){
+    energyRing.setAttribute("aria-valuemax",String(cap));
+    energyRing.setAttribute("aria-label",cap<100?"疲劳中，精力上限 "+cap:"瞬时精力");
+    energyRing.style.setProperty("--limit",(cap*3.6)+"deg");
+    energyRing.classList.toggle("tired",cap<100);
+  }
   energyRing.classList.toggle("visible",visible);
   energyRing.classList.toggle("winded",p.winded);
   const amount=Math.round(p.energy);
@@ -8369,7 +9114,7 @@ function save(show=false) {
 }
 
 function actionButton(key,title,hint="",disabled=false,risk=false) {
-  const art=key==="camp-rest"||key==="wait-dark"?window.CampUI.glyph("moon"):window.IslandIllustrations.action(key);
+  const art=key==="camp-rest"||key==="camp-nap"||key==="camp-short"||key==="wait-dark"?window.CampUI.glyph("moon"):window.IslandIllustrations.action(key);
   return '<button type="button" class="option'+(art?" illustrated":"")+(risk?" risk":"")+'" data-action="'+key+'"'+(disabled?" disabled":"")+'>'+art+'<strong>'+escape(title)+'</strong>'+
     (hint?'<small>'+escape(hint)+'</small>':"")+'</button>';
 }
@@ -8379,6 +9124,41 @@ function options(items) { return '<div class="options">'+items.join("")+'</div>'
 function carrying(){
   const l=game.loadout();
   return (game.p.bag.pack?"挎包":"无背包")+" · "+(l.grams/1000).toFixed(2)+" / "+l.maxGrams/1000+" kg · "+l.slots+"/"+l.maxSlots+" 类";
+}
+function durationText(seconds){
+  const t=Math.ceil(seconds);
+  return Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
+}
+function restStatus(){
+  const {p,s}=game,last=s.field.lastNight,cap=game.energyMax();
+  const fresh=game.freshLeft(),rate=Math.round((game.recoveryFactor()-1)*100);
+  if(!last&&cap===100&&!fresh)return "";
+  const sleep=last?(last.seconds?"昨夜睡了 "+last.seconds+" 秒":"昨夜没睡"):"休息状况";
+  const fed=p.hunger>20&&p.thirst>20,night=s.elapsed>=rules.NIGHT;
+  const hint=(fresh?"精神充沛 "+durationText(fresh)+" · 更易发现遗落物资和兽迹，远行少累积 65% 疲劳。":
+    cap<100?"线索变近了，可停步观察。":"精力上限已恢复。")+
+    (cap<100?"重活多耗时 "+Math.ceil((game.heavyFactor()-1)*100-1e-7)+"%。":"")+
+    (game.loadStrain()>0?"重载赶路更累，卸到 65% 可减负。"+(game.sprintFactor()>1?"重载冲刺多耗 "+Math.ceil((game.sprintFactor()-1)*100)+"% 精力。":""):"")+
+    (night?"连续睡足 70 秒到天亮，醒来精神充沛。":fed?"停步可歇脚，火边可小憩。":"饱腹、水分都高于 20 才能自然恢复。");
+  return '<section class="rest-status"><div>'+window.CampUI.glyph("moon")+'<b>'+sleep+'</b><span>精力上限 '+cap+
+    (rate?' · 回速 '+(rate>0?'+':'−')+Math.abs(rate)+'%':'')+'</span></div>'+
+    '<div class="rest-track"><i style="width:'+cap+'%"></i></div><small>'+hint+'</small></section>';
+}
+function napButton(place){
+  if(!game.p.fatigue||game.s.elapsed>=rules.NIGHT)return "";
+  const plan=game.napForecast(place),cap=game.energyMax();
+  if(!plan)return '<div class="camp-foot">精力上限 '+cap+' · 点燃篝火就能补觉</div>';
+  const brief=game.napForecast(place,true),pair=brief.seconds<plan.seconds;
+  function choice(n,short){
+    const label=(short?"小憩 ":"补觉 ")+Math.ceil(n.seconds)+" 秒";
+    let detail="";
+    if(n.damage)detail=" · −"+n.damage+"血";
+    else if(!short&&n.limit<100)detail=game.s.elapsed+n.seconds>=rules.NIGHT?" · 入夜":" · 火灭";
+    else if(game.p.bag.axe||game.p.bag.ironaxe)detail=" · 伐木"+n.chop+"秒";
+    const tip=n.fatal?"会倒下，先补食水":"上限 "+cap+" → "+n.limit+detail;
+    return actionButton(short?"camp-short":"camp-nap",label,tip,n.fatal,n.damage>0);
+  }
+  return '<div class="bedtime nap'+(pair?' pair':'')+'">'+(pair?choice(brief,true):"")+choice(plan,false)+'</div>';
 }
 function campButton(fire,wait){
   const key=wait?"wait-dark":"camp-rest", title=wait?"等到入夜":fire.kind==="cabin"?"关门睡下":"在火边睡下";
@@ -8391,7 +9171,8 @@ function campButton(fire,wait){
   const end=wait?"入夜时":!a.dawn?"火灭早醒 "+Math.ceil(left-game.campDuration(fire,false))+" 秒":
     left<70?"睡到天亮 · 不足 70 秒":"睡到天亮";
   return actionButton(key,title,end+" · 饱腹 "+a.hunger+" · 水分 "+a.thirst+
-    (a.damage?" · 生命 −"+a.damage:a.heal?" · 生命 +"+Math.round(a.heal):""),false,a.damage>0);
+    (a.damage?" · 生命 −"+a.damage:a.heal?" · 生命 +"+Math.round(a.heal):"")+
+    (!wait&&a.morningLimit<100?" · 预计上限 "+a.morningLimit:""),false,a.damage>0);
 }
 function advanceCamp(wait,confirmed){
   const fire=game.near();
@@ -8464,7 +9245,7 @@ function modalData(page) {
   }
   if(page==="build")return window.CampUI.build(game);
   if(page==="site")return window.CampUI.site(game);
-  if(page==="cabin")return window.CampUI.cabin(game,campButton);
+  if(page==="cabin")return window.CampUI.cabin(game,campButton,napButton);
   if(page==="radio"&&game.canListen())return hall.radio();
   if(page==="market")return hall.panel();
   if(page==="confirm-wait"||page==="confirm-rest"){
@@ -8475,7 +9256,20 @@ function modalData(page) {
         actionButton(wait?"force-wait":"force-rest",wait?"仍要等待":"仍要睡下","倒下会损失至多一份口粮")
       ])];
   }
-  if(page==="hearth")return window.CampUI.hearth(game,campButton,forecastLine);
+  if(page==="hearth"&&sleepStudy&&s.elapsed===rules.NIGHT+14){
+    return ["夜袭试睡",'<div class="fire-time">木屋在西边，东边有人靠近</div>'+
+      '<div class="weather">听到脚步可以醒来，向左闪避。<small>点开地图或交易大厅，时间也会继续走。</small></div>'+
+      '<div class="bedtime">'+actionButton("camp-rest","在火边睡下","试试提前醒来，或等敌人靠近")+'</div>'+
+      '<div class="bedtime">'+actionButton("close","先去木屋","靠近后点交互，关门睡下")+'</div>'+
+      '<div class="camp-foot">刷新即可重试，不影响正式存档。</div>'];
+  }
+  if(page==="hearth"&&trekStudy&&s.day===2&&!s.elapsed){
+    return ["满载返程",'<div class="fire-time">3.40 / 3.50 kg　·　精力上限 70</div>'+
+      '<div class="weather">昨夜没睡。沿小地图橙线往西南，过桥回木屋。<small>火里已有柴，休息只花时间和食水。</small></div>'+
+      '<div class="bedtime">'+actionButton("close","直接出发","精力上限 70 · 沿路可以停步观察")+'</div>'+
+      napButton(game.near())+'<div class="camp-foot">精神充沛 · 小憩 180 秒 / 补足 240 秒。刷新重试，保留原存档。</div>'];
+  }
+  if(page==="hearth")return window.CampUI.hearth(game,campButton,forecastLine,napButton);
   if(page==="notes"){
     const tip=fieldAdvice(),m=game.meeting();
     const appointment=m?'<section class="appointment"><h3>'+escape(m.person.name)+' · '+m.location+'</h3>'+
@@ -8489,7 +9283,7 @@ function modalData(page) {
     ]):"";
     const east=s.day===1&&s.zone==="island"?options([actionButton("track-east",s.field.destination==="east"?"取消标记":"标记东岗补给箱",
       "东北过桥 · 往返含首取约 2 分钟")])+"<p>西南云隙能钓到鱼、石斧或打火机。篝火用 3 木 1 火石，另留 2 份柴过夜。夜里采集更慢。</p>":"";
-    return ["行路手记",appointment+"<section><h3>"+escape(tip.title)+"</h3><p>"+escape(tip.desc)+"</p></section>"+guide+east+
+    return ["行路手记",appointment+restStatus()+"<section><h3>"+escape(tip.title)+"</h3><p>"+escape(tip.desc)+"</p></section>"+guide+east+
       homeNotes()+
       options([...(game.canListen()?[actionButton("radio","收听篝火夜话")]:[]),actionButton("hall-mine","我的交易 · "+(s.radio.plans.length+s.radio.requests.length),"",s.zone!=="island"),actionButton("plans","查看随身图纸"),actionButton("atlas","看手绘地图","",s.zone!=="island")])];
   }
@@ -8515,7 +9309,7 @@ function modalData(page) {
     const box=page==="dispatch";
     const rows=box?Object.entries(s.field.stock).filter(([,n])=>n>0)
       .map(([item,count])=>({key:item,item,count})):game.pickupOptions();
-    return [box?"东岗公共补给箱":"地上的物资",'<p>'+carrying()+'</p>'+
+    return [box?"东岗公共补给箱":game.near()?.lost?"遗落的物资箱":"地上的物资",'<p>'+carrying()+'</p>'+
       (rows.length?options(rows.map(({key,item,count,uses})=>{
         const blocked=!game.canChange({[item]:1});
         const detail="剩 "+count+" 份"+(box?" · "+(s.field.opened?"再取 ":"首取 ")+Math.ceil(rules.workTime(s.field.opened?"sort":"dispatch",game.time))+" 秒":"")+
@@ -8590,7 +9384,7 @@ function modalData(page) {
   if(page==="journal") {
     const history=s.recentFinds.map(entry=>'<div class="list-line"><span>第 '+entry.day+' 日 · '+escape(entry.pool)+'</span><b>'+escape(entry.text)+'</b></div>').join("");
     const talent=p.talent?'<p><b>'+TALENTS[p.talent].name+'</b> · '+TALENTS[p.talent].description+'</p>':'<p>完成补给站试炼后可选择天赋。</p>';
-    return ["物资与天赋",'<section><h3>'+carrying()+'</h3>'+Object.keys(ITEMS).filter(id=>p.bag[id]).map(id=>'<div class="list-line"><span class="inventory-item">'+icon(id)+ITEMS[id]+' ×'+p.bag[id]+(id==="rod"?" · 耐久 "+p.rodUses+"/"+rules.ROD_LIFE:"")+'</span><button data-action="drop-'+id+'">'+(id==="water"?"倒掉":"放下")+'一份</button></div>').join("")+options([...(p.bag.lighter?[actionButton("salvage-flint","从打火机取出打火石","打火机 ×1 → 火石 ×1")]:[]),actionButton("plans","打开图纸")])+
+    return ["物资与天赋",(p.fatigue||game.freshLeft()?restStatus():"")+'<section><h3>'+carrying()+'</h3>'+Object.keys(ITEMS).filter(id=>p.bag[id]).map(id=>'<div class="list-line"><span class="inventory-item">'+icon(id)+ITEMS[id]+' ×'+p.bag[id]+(id==="rod"?" · 耐久 "+p.rodUses+"/"+rules.ROD_LIFE:"")+'</span><button data-action="drop-'+id+'">'+(id==="water"?"倒掉":"放下")+'一份</button></div>').join("")+options([...(p.bag.lighter?[actionButton("salvage-flint","从打火机取出打火石","打火机 ×1 → 火石 ×1")]:[]),actionButton("plans","打开图纸")])+
       '</section><section><h3>外套</h3>'+options([actionButton("wear-jacket","米白短夹克","",p.outfit!=="coat"),actionButton("wear-coat","苔绿雨衣","",p.outfit==="coat")])+
       '</section><section><h3>垂钓记录</h3>'+(history||'<p>还没有垂钓记录。</p>')+
       '</section><section><h3>长期天赋</h3>'+talent+(s.trial.picks.length?options([actionButton("talent","领取待选天赋")]):"")+'</section>'];
@@ -8613,7 +9407,7 @@ function modalData(page) {
     '<section><h3>移动与行动</h3><p>WASD 或方向键移动。鼠标控制朝向。点击物品会走近并交互，点击空地使用快捷栏物品。也可走近按 E 交互。移动可中止采集。空格闪避，数字键 1 至 4 切换栏位。'+(armory?"":"点口粮或按 F 吃一份，点净水或按 R 喝一份。")+'</p></section>'+
     '<section><h3>赶路与交手</h3><p>按住 Shift 冲刺。移动中按空格，朝移动方向闪避；站定时朝面向闪避。出手时站稳，收招后按住方向即可继续走。命中或打空后都能接闪避。冲刺、攻击和闪避共用脚边的精力圈。停手或步行片刻，精力就会自动回复。耗尽时仍可步行，回满便能再次冲刺。</p></section>'+
     '<section><h3>触控设备</h3><p>左手轻推摇杆慢走，推到底全速移动。右手点冲刺切换跑步，或点闪避、交互。轻点攻击会转向够得着的威胁，拖动攻击键可以预览范围，松手出招。点地面赶路，点物品走近并交互。移动可中止采集。</p></section>'+
-    '<section><h3>进度</h3><p>按 N 打开行路手记，按 I 查看随身物资，按 C 查看图纸。一份路边落枝可做粗钓竿，每根耐久三次，每人每日可下竿三次。松树要用斧头砍。枯灌丛可捆柴，黑纹石滩可找到打火石。按 B 或点「建造」选址，每堆篝火消耗三份木材和一块打火石。到工地交材料，站定施工。入夜后按 E 点火，引火柴能烧 40 秒。第一晚记得另备两份木材或干柴。按 M 查阅自己的手绘地图。密林和岩壁会遮挡视线，泥地足迹能提供他人的行进方向。'+(artStudy?"试景不会写入正式存档。":"进度保存在当前浏览器。")+"</p></section>"+
+    '<section><h3>进度</h3><p>按 N 打开行路手记，按 I 查看随身物资，按 C 查看图纸。一份路边落枝可做粗钓竿，每根耐久三次，每人每日可下竿三次。松树要用斧头砍。枯灌丛可捆柴，黑纹石滩可找到打火石。按 B 或点「建造」选址，每堆篝火消耗三份木材和一块打火石。到工地交材料，站定施工。入夜后按 E 点火，引火柴能烧 40 秒。第一晚记得另备两份木材或干柴。精力圈灰色部分代表疲劳。火边或木屋小憩，能更早发现遗落物资。Q 停步观察，长按冲刺远行可转为缓跑。重载时卸货能减轻疲劳。按 M 查阅自己的手绘地图。密林和岩壁会遮挡视线，泥地足迹能提供他人的行进方向。'+(artStudy?"试景不会写入正式存档。":"进度保存在当前浏览器。")+"</p></section>"+
     options([actionButton("close","返回游戏"),actionButton("restart",artStudy?"重玩试景":"开始新存档")])];
 }
 
@@ -8634,6 +9428,7 @@ function placeAt(point){
   hud();
 }
 function open(page) {
+  if(game.s.sleep)return;
   endPlacement();
   game.cancelFieldAction("");
   if (page==="talent" && !game.s.trial.picks.length) return;
@@ -8675,7 +9470,8 @@ function close() {
   inspection=null;
   if (dialogue.open) dialogue.close();
   mode=null;
-  map.focus({preventScroll:true});
+  if(game.s.sleep)sleepView.update(performance.now());
+  else map.focus({preventScroll:true});
 }
 
 function interact() {
@@ -8761,6 +9557,8 @@ function handleAction(key) {
       case "travel-swap": if(game.trade("supplies"))close();else open("encounter");break;
       case "salvage-flint": if(game.salvageFlint())modalReceiptId=game.receipt.id;open("journal");break;
       case "craft": if(game.craft())modalReceiptId=game.receipt.id;open("hearth");break;
+      case "camp-short": case "camp-nap":
+        game.nap(key==="camp-short");close();save();break;
       case "wait-dark": case "force-wait": advanceCamp(true,key==="force-wait");break;
       case "camp-rest": case "force-rest": advanceCamp(false,key==="force-rest");break;
       case "meal": game.campMeal();open("hearth");break;
@@ -8863,6 +9661,18 @@ function fieldAdvice() {
     const title=game.dewPlan()?"已学会集露器":s.trial.cleared?"可挑战巡守机关":s.trial.relayOn?"调查东侧观风台":"接通南侧机组";
     const desc=game.dewPlan()?"回木屋用一份木材和一块云铁安装。":"修好观风台并击败巡守机关可学会集露器。也可以先回岛整备，进度保留。";
     return {goals:[[game.dewPlan(),title,desc]],next:0,title,desc};
+  }
+  if(trekStudy){
+    const cabin=s.field.structures.find(n=>n.kind==="cabin");
+    if(!game.arrival&&cabin&&game.inReach(cabin)){
+      game.arrival={seconds:Math.ceil(game.time-rules.DAY),cap:game.energyMax(),load:(game.loadout().grams/1000).toFixed(2)};
+      game.report("campfire",cabin,"已回到云岬木屋","连休息共 "+game.arrival.seconds+" 秒 · 负重 "+game.arrival.load+" kg · 上限 "+game.arrival.cap);
+    }
+    const a=game.arrival;
+    const title=a?"已回营 · "+a.seconds+" 秒":"满载回营 · 西南";
+    const desc=a?"抵达时精力上限 "+a.cap+"，负重 "+a.load+" kg。刷新可换一种睡法。":
+      "沿橙线往西南，过桥回木屋。长按冲刺会转为缓跑。留意路边反光，装不下可以在物资里放下木材。";
+    return {title,desc,goals:[[!!a,title,desc]],next:0};
   }
   if(game.canListen()){
     if(game.near().kind==="cabin")return {title:"关门过夜",line:"屋内安睡 · 免柴",desc:"在屋内等到入夜，可以直接睡下。",goals:[[false,"木屋","屋内储物和过夜"]],next:0};
@@ -9056,6 +9866,15 @@ function hud() {
     else if(game.buildingSite===site)supplies.textContent="篝火 · 施工中";
     else supplies.textContent=has(site.delivered,cost)?"篝火 · 可施工":"篝火 · 可交料";
   }
+  if(s.zone==="island"&&!meeting&&s.day>1){
+    const fresh=game.freshLeft(),heavy=game.loadStrain()>0;
+    const status=fresh?"精神充沛 "+durationText(fresh):heavy?"重载":game.jogging?"缓跑":p.fatigue?"疲劳":"";
+    if(status){
+      const note=fire?"余火 "+Math.ceil(fire.until-game.time)+"秒":(fresh&&heavy?"重载 · ":"")+"上限 "+game.energyMax();
+      supplies.textContent=status+" · "+note;
+      supplies.classList.toggle("ready",!!fresh);
+    }
+  }
   $("population").textContent="区域幸存者 "+(s.npcs.length+1);
   $("cast-count").textContent="今日钓次 "+(CAST_LIMIT-s.casts)+" / "+CAST_LIMIT;
   const isTrial=s.zone==="trial";
@@ -9074,7 +9893,7 @@ function hud() {
   }
   const node=!game.focusNode&&game.hoverNode&&game.inReach(game.hoverNode)?game.hoverNode:game.near();
   const actionLabel={brushwood:"捆柴 · 54秒",flint:"找火石 · 42秒",dispatch:"查看补给",pile:"拾回",corpse:"分解",branch:"拾枝 · 30秒",pool:p.bag.rod?"下竿 · 64秒":"查看钓点",wood:"砍树",stone:"采集",food:"采集",water:"取水",scrap:"采矿",hearth:"照看篝火",site:"查看工地",chest:"打开木箱",shelter:"查看棚屋",trade:"交谈",gate:"查看秘境",cache:"争取物资",exit:"回主岛",relay:"接通机组",station:"调查",person:"交谈",track:"辨认足迹"};
-  const timed=rules.workTime(node?.kind==="pool"?"fish":node?.kind,game.time);
+  const timed=game.workTime(node?.kind==="pool"?"fish":node?.kind);
   if(timed&&node.kind!=="dispatch"&&(node.kind!=="pool"||p.bag.rod))
     actionLabel[node.kind]=actionLabel[node.kind].split(" · ")[0]+" · "+Math.ceil(timed)+"秒";
   const busy=game.fieldAction||game.buildingSite;
@@ -9085,7 +9904,7 @@ function hud() {
   $("interact").hidden=combat;
   document.body.classList.toggle("in-danger",!!danger);
   document.body.classList.toggle("doing-work",!!busy);
-  const label=meeting&&node?.person===meeting.person?"赴约":node?.kind==="pool"&&s.casts>=CAST_LIMIT?"查看钓次":node?.kind==="cabin"?"进屋":node?actionLabel[node.kind]:"交互";
+  const label=node?.lost?"开箱":meeting&&node?.person===meeting.person?"赴约":node?.kind==="pool"&&s.casts>=CAST_LIMIT?"查看钓次":node?.kind==="cabin"?"进屋":node?actionLabel[node.kind]:"交互";
   $("interact-label").textContent=combat?"":busy?(game.fieldAction?"进行中":"施工中"):coarse.matches?label.split(" · ")[0]:label;
   $("nearby").textContent=danger?(coarse.matches?"危险 · 快闪避":"危险 · 空格闪避"):"";
   $("nearby").parentElement.classList.toggle("urgent",!!danger);
@@ -9093,25 +9912,33 @@ function hud() {
   $("dodge").classList.toggle("recovering",p.attack>.12||p.dodge>.12);
   // Reading the shore does not require equipping a rod or selecting the gap over a twig.
   const bank=isTrial?null:world.pools.find(n=>game.inReach(n)&&game.clue(n.id));
-  const clue=bank?game.clue(bank.id):"";
+  $("observe").hidden=isTrial||combat||!!game.placement;
+  $("observe").disabled=!!busy;
+  const clues=!isTrial&&!busy&&!combat&&!game.placement&&!meeting&&!bank&&node?.kind!=="pool"?
+    game.signals().map(n=>n.text).join(" · "):"";
+  const find=!isTrial&&!busy&&!combat&&!game.placement&&!meeting&&s.field.drops.find(n=>n.lost&&
+    Math.hypot(n.x-p.x,n.y-p.y)<550&&!game.inReach(n));
+  const clue=bank?game.clue(bank.id):find?world.compass(find.x-p.x,find.y-p.y)+" · 遗落的物资箱":clues;
   $("map-context").parentElement.classList.toggle("has-clue",!!clue&&!game.placement);
   $("map-context").textContent=clue||(node?.kind==="pool"?"今日余竿 "+(CAST_LIMIT-s.casts)+" / "+CAST_LIMIT:isTrial?
     (s.trial.cleared?"观风台已修复":s.trial.relayOn?"东侧观风台已供电":"先到南侧接通机组"):
     meeting?meeting.location+" · 赴约还剩 "+Math.ceil(rules.DUSK-s.elapsed)+" 秒":
     (node?.kind==="scrap"&&s.gathered[node.id]?.count>=2?"矿坑已空 · 明日再探":
-      region?.nodes.some(n=>n.kind==="water"&&Math.hypot(p.x-n.x,p.y-n.y)<380)?"附近石缝间传来水声":
       region&&Math.hypot(p.x-region.x,p.y-region.y)<220?
         region.neighbors.map(n=>world.compass(n.x-region.x,n.y-region.y)+"往"+n.name).join("　·　"):
         (region?"沿土径寻找岔路和水源":"沿桥前行可抵达另一处岛岸")));
 
-  const currentBar=[p.slot,p.spear,p.rodUses,...Object.values(p.bag)].join("/");
+  const loaded=game.loadStrain()>0;
+  const currentBar=[p.slot,p.spear,p.rodUses,loaded,game.jogging,...Object.values(p.bag)].join("/");
   if (currentBar!==barSignature) {
     barSignature=currentBar;
     const weapon=game.weapon(game.attackSlot);
     $("attack").querySelector("span").textContent={fist:"出拳",club:"挥棍",spear:"刺击",dagger:"短刺",pistol:"射击"}[weapon];
     $("attack").firstElementChild.outerHTML=window.CampUI.glyph(weapon);
     paint($("attack"));
-    $("journal").title=carrying()+" · I";
+    $("sprint").querySelector("span").textContent=(loaded?"重载":"")+(game.jogging?"缓跑":"冲刺");
+    $("sprint").classList.toggle("loaded",loaded);
+    $("journal").title=carrying()+(loaded?" · 重载赶路更累":"")+" · I";
     $("hotbar").innerHTML=slotNames.map((base,i)=>{
       const id=i+1;
       const slot=id===1&&!armory&&p.bag.club?{icon:"club",name:"短木棍",hint:"近战 · 快速"}:
@@ -9281,6 +10108,14 @@ function requestDodge(){
 window.addEventListener("keydown",event=>{
   if(event.ctrlKey||event.metaKey||event.altKey||dialogue.open||event.target instanceof HTMLInputElement)return;
   const key=event.key.toLowerCase();
+  if(game.s.sleep){
+    if(!event.repeat&&["escape","e"," ","m","t"].includes(key)){
+      event.preventDefault();
+      if(key==="m"||key==="t")sleepView.browse(key==="m"?"chart":"market");
+      else sleepView.wake();
+    }
+    return;
+  }
   if(key==="escape"&&(game.touch||game.fieldAction||game.buildingSite)){
     event.preventDefault();manualMove();return;
   }
@@ -9299,6 +10134,7 @@ window.addEventListener("keydown",event=>{
     if(!event.repeat){keys.add(key);tappedKeys.add(key);manualMove();map.focus({preventScroll:true});}
   }
   if(event.repeat)return;
+  if (key==="q") {event.preventDefault();observe();}
   if (key==="e") {event.preventDefault();interact();}
   if (key===" "&&!(event.target instanceof HTMLButtonElement)) {event.preventDefault();requestDodge();}
   if (/^[1-4]$/.test(key)||armory&&key==="5") selectSlot(Number(key));
@@ -9312,6 +10148,10 @@ window.matchMedia("(orientation:landscape)").addEventListener("change",clearMove
 window.addEventListener("pagehide",()=>{if(!document.hidden||savedRevision!==game.revision||performance.now()-savedAt>3000)save();});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){clearMovement();save();}});
 
+function observe(){
+  if(!dialogue.open&&game.beginObservation())clearRoute();
+}
+actionControl("observe",observe);
 actionControl("interact",interact);
 actionControl("attack",angle=>{
   clearRoute();
@@ -9401,11 +10241,17 @@ function soundEvents(){
   }
 }
 
+const sleepView=window.SleepUI.create({
+  get:()=>game,save,clearMovement,escape,
+  sound:()=>soundOn?soundContext:null
+});
+
 function frame(now) {
   const dt=lastFrame?Math.min(.055,(now-lastFrame)/1000):0;
   lastFrame=now;
   if(dialogue.open&&!document.hidden)hall.update(mode,dt);
-  if(!dialogue.open&&!document.hidden){
+  if(game.s.sleep&&!document.hidden)game.tick(dt);
+  else if(!dialogue.open&&!document.hidden){
     const input=movement();
     const manualAim=game.aimPreview!==null||now<aimUntil;
     game.looking=manualAim&&!game.fieldAction;
@@ -9423,6 +10269,7 @@ function frame(now) {
     }
   }
   if(!game.placement&&!$("placement-bar").hidden)$("placement-bar").hidden=true;
+  sleepView.update(now);
   render(game,inspection);
   drawEnergyRing();
   drawStrike();
@@ -9438,6 +10285,7 @@ if(restored)game.alert("已载入第 "+game.s.day+" 日的本地存档。");
 if(cabinStudy)game.alert("试住 · 点左侧工地，交料立墙，再封顶。");
 if(!storageAvailable)$("save-status").textContent="存档不可用";
 if(game.s.trial.picks.length)open("talent");
+else if(trekStudy||sleepStudy)open("hearth");
 else if(radioStudy)open(sceneName==="market"?"market":"radio");
 hud();
 requestAnimationFrame(frame);
